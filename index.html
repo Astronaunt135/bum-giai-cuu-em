@@ -135,6 +135,25 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .spot.locked{background:#d9d4e3;border-color:#a99fbd}
 .spot.locked .ic{filter:grayscale(1) brightness(.8);opacity:.55}
 .spot.locked::after{content:"🔒";position:absolute;right:-18px;bottom:-10px;font-size:58px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+#chNav{position:absolute;top:50%;z-index:6;width:118px;height:118px;margin-top:-59px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffd23f 60%,#ffb020);border:6px solid #fff;box-shadow:0 8px 0 rgba(43,33,64,.25),0 0 0 0 rgba(255,210,63,.7);display:flex;align-items:center;justify-content:center;font-size:58px;line-height:1;animation:chGlow 1.6s ease-in-out infinite}
+#chNav.r{right:14px}#chNav.l{left:14px}
+#chNav i{position:absolute;font-style:normal;font-size:40px;color:#2b2140;text-shadow:0 2px 0 #fff;bottom:-8px}
+#chNav.r i{right:-6px}#chNav.l i{left:-6px}
+#chNav b{position:absolute;top:-10px;width:40px;height:40px;border-radius:50%;background:#ff7aa2;color:#fff;font-size:26px;line-height:40px;border:3px solid #fff}
+#chNav.r b{left:-8px}#chNav.l b{right:-8px}
+#chNav:active{transform:scale(.94)}
+@keyframes chGlow{50%{box-shadow:0 8px 0 rgba(43,33,64,.25),0 0 0 18px rgba(255,210,63,0)}0%{box-shadow:0 8px 0 rgba(43,33,64,.25),0 0 0 0 rgba(255,210,63,.7)}}
+.spot.s2{width:100px;height:100px;margin:-50px 0 0 -50px;font-size:48px}
+.spot.s2.done::after{content:"🚩"}
+.spot.s2 .lbl{top:98px;font-size:18px}.spot.s2 .lbl.up{bottom:98px}
+.spot.s2 .lbl b{font-size:22px}
+#map:not(.w3d) .spot.s2 .lbl b{display:none}
+.spot.today{border-color:#7dff6a;box-shadow:0 8px 0 rgba(0,0,0,.2),0 0 0 10px rgba(125,255,106,.45)}
+#map .w3reg{position:absolute;left:0;top:0;z-index:2;pointer-events:none;white-space:nowrap;background:rgba(255,250,240,.92);border:4px solid #2b2140;border-radius:999px;padding:2px 18px 2px 10px;font-size:24px;font-weight:800;box-shadow:0 4px 0 rgba(43,33,64,.3)}
+#map .w3reg b{font-size:30px;margin-right:6px}
+#map.w3d #spots .spot.s2 .lbl{font-size:16px;padding:0 10px 0 6px;top:calc(100% - 10px)}
+#map.w3d #spots .spot.s2 .lbl b{font-size:24px;margin-right:4px}
+#map.w3d #spots .spot.today .lbl{background:#c9ffbf;box-shadow:0 0 0 6px rgba(125,255,106,.55)}
 #hand{position:absolute;font-size:80px;z-index:6;pointer-events:none;display:none;animation:handp .7s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
 @keyframes handp{50%{transform:translate(-10px,-16px)}}
 #me{position:absolute;width:130px;height:170px;margin:-170px 0 0 -65px;pointer-events:none;z-index:3}
@@ -239,6 +258,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div id="me"></div>
   <div id="hand">👆</div>
   <div id="doneBadge">🏆 Hành trình hoàn thành!</div>
+  <button id="chNav" aria-label="Đổi chương"></button>
   <div class="top">
     <button class="ibtn" id="toCreator" aria-label="Nhân vật">👕</button>
     <div class="pill"><span>⭐ <b id="starN">0</b></span><span class="keys" id="keyRow"></span></div>
@@ -10296,7 +10316,7 @@ button.${P}-tile{cursor:pointer}
       this.C.push(c.r, c.g, c.b); this.I.push(isl);
       if (this.U) {
         let u = ua ? ua.getX(i) : 0, v = ua ? ua.getY(i) : 0;
-        if (o.cell != null) { const cx = o.cell % 4, cy = Math.floor(o.cell / 4); u = (cx + 0.08 + u * 0.84) / 4; v = 1 - (cy + 0.08 + (1 - v) * 0.84) / 3; }
+        if (o.cell != null) { const cx = o.cell % 4, cy = Math.floor(o.cell / 4); u = (cx + 0.08 + u * 0.84) / 4; v = 1 - (cy + 0.08 + (1 - v) * 0.84) / 4; }
         else { u = 0.995; v = 0.005; }   // plain (white corner of atlas)
         this.U.push(u, v);
       }
@@ -10334,7 +10354,7 @@ button.${P}-tile{cursor:pointer}
   function toonPatch(m) {
     m.onBeforeCompile = sh => {
       sh.uniforms.uSat = { value: uSat }; sh.uniforms.uLit = { value: uLit };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float isl;\nuniform float uSat[7];\nuniform float uLit[7];\nvarying float vSat;\nvarying float vLit;')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float isl;\nuniform float uSat[24];\nuniform float uLit[24];\nvarying float vSat;\nvarying float vLit;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nint ii = int(isl + 0.5); vSat = uSat[ii]; vLit = uLit[ii];');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSat;\nvarying float vLit;')
         .replace('#include <color_fragment>', '#include <color_fragment>\nfloat gy = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\ndiffuseColor.rgb = mix(vec3(gy) * vec3(0.95, 0.95, 1.08) + 0.06, diffuseColor.rgb, vSat) * (1.0 + vLit);');
@@ -10361,12 +10381,12 @@ button.${P}-tile{cursor:pointer}
   // ---------- canvas textures
   function cv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function texOf(c) { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; disposables.push(t); return t; }
-  const LETTERS = ['a', 'ă', 'â', 'e', 'ê', 'ư', 'b', 'm', 'ẹ', 'o', 'ô', 'i'];
+  const LETTERS = ['a', 'ă', 'â', 'e', 'ê', 'ư', 'b', 'm', 'ẹ', 'o', 'ô', 'i', 'A', 'B', '1', '2'];
   function atlas() {
-    const c = cv(512, 384), x = c.getContext('2d');
-    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 384);
+    const c = cv(512, 512), x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 512);
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    const cols = ['#e8473f', '#3f7cff', '#8e44d9', '#ff7a1a', '#1fa05a', '#d6336c', '#3f7cff', '#e8473f', '#8e44d9', '#1fa05a', '#ff7a1a', '#d6336c'];
+    const cols = ['#e8473f', '#3f7cff', '#8e44d9', '#ff7a1a', '#1fa05a', '#d6336c', '#3f7cff', '#e8473f', '#8e44d9', '#1fa05a', '#ff7a1a', '#d6336c', '#e8473f', '#3f7cff', '#1fa05a', '#ff7a1a'];
     LETTERS.forEach((l, i) => {
       const cx = (i % 4) * 128 + 64, cy = Math.floor(i / 4) * 128 + 64;
       x.fillStyle = cols[i]; x.font = '800 92px "Baloo 2", "Nunito", Arial, sans-serif';
@@ -10440,8 +10460,8 @@ button.${P}-tile{cursor:pointer}
     }
     return true;
   }
-  function tree(m, i, x, z, s, leaf) {
-    const g = ground(i, x, z);
+  function tree(m, i, x, z, s, leaf, y0) {
+    const g = y0 != null ? y0 : ground(i, x, z);
     m.add(new T.CylinderGeometry(0.09 * s, 0.15 * s, 1.0 * s, 7), [x, g + 0.45 * s, z], null, 1, '#a0693a', i);
     const L = leaf || ['#4fbf5a', '#66d17a', '#3fae55'];
     m.add(jit(new T.SphereGeometry(0.62 * s, 12, 9), 0.08), [x, g + 1.25 * s, z], null, [1, 0.9, 1], L[0], i, { vary: 0.04 });
@@ -10459,7 +10479,7 @@ button.${P}-tile{cursor:pointer}
       m.add(new T.SphereGeometry(0.03, 6, 4), [x, g + 0.21, z + 0.02], null, 1, '#ffd23f', i);
     });
   }
-  function bush(m, i, x, z, s) { if (!clear(i, x, z, 0.5)) return; const g = ground(i, x, z); m.add(jit(new T.SphereGeometry(0.3 * s, 10, 8), 0.05), [x, g + 0.12 * s, z], null, [1.2, 0.85, 1], '#58c46a', i, { vary: 0.05 }); }
+  function bush(m, i, x, z, s, y0) { if (y0 == null && !clear(i, x, z, 0.5)) return; const g = y0 != null ? y0 : ground(i, x, z); m.add(jit(new T.SphereGeometry(0.3 * s, 10, 8), 0.05), [x, g + 0.12 * s, z], null, [1.2, 0.85, 1], '#58c46a', i, { vary: 0.05 }); }
   function bundle(m, i, x, z, len, lean, cols, y0) {
     const g = y0 != null ? y0 : ground(i, x, z);
     const rot = [lean[0], 0, lean[1]];
@@ -10733,7 +10753,7 @@ button.${P}-tile{cursor:pointer}
   let islands = [], castle, keysIM, keysOut, flagsIM, flagsOut, arrow, ring, lock, lockHalo, door, sparks, sparkMat, clouds, birds, butter, monster, monsterFace, faceA, faceB, water, waterMat;
   let dino, dinoLegs = [], dinoTail, shadows = [], floaters = [];
   const st = { done: [0, 0, 0, 0, 0], next: 0, all: false, rescued: false, fly: -1, slotShown: [0, 0, 0, 0, 0], slotPop: [0, 0, 0, 0, 0] };
-  const sat = new Float32Array(7).fill(1), lit = new Float32Array(7);
+  const sat = new Float32Array(24).fill(1), lit = new Float32Array(24);
   const SAT_LOW = 0.5;
 
   function keyGeo() {
@@ -10804,15 +10824,15 @@ button.${P}-tile{cursor:pointer}
   }
 
   function waterMaterial() {
-    const isl = []; for (const I of ISL) isl.push(new T.Vector3(I.x, I.z, I.r * 1.18));
+    const isl = []; for (let k = 0; k < 16; k++) { const I = ISL[k]; isl.push(I ? new T.Vector3(I.x, I.z, I.r * 1.18) : new T.Vector3(0, 0, -50)); }
     return new T.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uIs: { value: isl }, uCam: { value: new T.Vector3() } },
+      uniforms: { uT: { value: 0 }, uIs: { value: isl }, uN: { value: 5 }, uCam: { value: new T.Vector3() } },
       vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: `
-uniform float uT; uniform vec3 uIs[5]; uniform vec3 uCam; varying vec3 vW;
+uniform float uT; uniform vec3 uIs[16]; uniform int uN; uniform vec3 uCam; varying vec3 vW;
 void main(){
   float dmin = 100.0;
-  for (int i = 0; i < 5; i++) { float d = length(vW.xz - uIs[i].xy) - uIs[i].z; dmin = min(dmin, d); }
+  for (int i = 0; i < 16; i++) { if (i >= uN) break; float d = length(vW.xz - uIs[i].xy) - uIs[i].z; dmin = min(dmin, d); }
   vec3 deep = vec3(0.22, 0.64, 0.92), shal = vec3(0.50, 0.90, 0.95);
   float sh = 1.0 - smoothstep(0.0, 2.6, dmin);
   vec3 col = mix(deep, shal, sh);
@@ -10831,11 +10851,12 @@ void main(){
 }`,
     });
   }
-  function sparkMaterial() {
+  function sparkMaterial(n) {
+    n = n || 7;
     return new T.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uOn: { value: new Float32Array(7) }, uScale: { value: 400 } },
+      uniforms: { uT: { value: 0 }, uOn: { value: new Float32Array(n) }, uScale: { value: 400 } },
       vertexShader: `
-attribute float ph; attribute float isl; uniform float uT; uniform float uOn[7]; uniform float uScale; varying float vA;
+attribute float ph; attribute float isl; uniform float uT; uniform float uOn[${n}]; uniform float uScale; varying float vA;
 void main(){
   vec3 p = position; float k = fract(uT * 0.32 + ph);
   p.y += k * 1.7; p.x += sin(uT * 1.7 + ph * 21.0) * 0.18; p.z += cos(uT * 1.3 + ph * 17.0) * 0.18;
@@ -10884,7 +10905,7 @@ void main(){
     buildPaths();
     for (let i = 0; i < 5; i++) { const g = buildIsland(i); scene.add(g); islands.push(g); }
     castle = buildCastle(); scene.add(castle);
-    buildBridges();
+    const brMesh = buildBridges();
 
     // keys: 0-4 island keys, 5-9 castle slots, 10 flying
     const kg = keyGeo(); disposables.push(kg);
@@ -10913,6 +10934,7 @@ void main(){
     const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3)); sg.setAttribute('ph', new T.BufferAttribute(ph, 1)); sg.setAttribute('isl', new T.BufferAttribute(il, 1));
     sparkMat = sparkMaterial(); disposables.push(sg, sparkMat);
     sparks = new T.Points(sg, sparkMat); sparks.frustumCulled = false; scene.add(sparks);
+
 
     // floaters: music notes over the ear island, hearts over the castle (after rescue)
     const notes = [glyphTex('♪', '#8e44d9'), glyphTex('♫', '#3f7cff'), glyphTex('♪', '#ff5a8a')], heart = heartTex();
@@ -10965,6 +10987,10 @@ void main(){
     const shg = new T.CircleGeometry(0.5, 20); shg.rotateX(-PI / 2); disposables.push(shg);
     const shm = new T.MeshBasicMaterial({ color: 0x2b2140, transparent: true, opacity: 0.22, depthWrite: false, fog: false }); disposables.push(shm);
     for (let k = 0; k < 3; k++) { const s = new T.Mesh(shg, shm); s.renderOrder = 1; scene.add(s); shadows.push(s); }
+    // chapter 1 objects in one group (hidden while chapter 2 is shown), then chapter 2
+    ch1G = new T.Group(); scene.add(ch1G);
+    for (const o of [...islands, castle, brMesh, keysIM, keysOut, flagsIM, flagsOut, lock, lockHalo, door, sparks, monster, ...floaters.map(f => f.sp)]) ch1G.add(o);
+    buildCh2();
   }
   function floater(tex, x, y, z, s, ph, isl) {
     const m = new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }); disposables.push(m);
@@ -10972,10 +10998,335 @@ void main(){
     return { sp, x, y, z, ph, isl };
   }
 
+  // ======================= CHƯƠNG 2 =======================
+  // 15 islands in three regions (Biển Chữ, Núi Số, Rừng Khám Phá) + Lễ Hội Ngôi Sao, far to the east (+X2).
+  const X2 = 64;
+  const N2 = [
+    // Biển Chữ (letters)
+    ['boat', -13.2, 4.8, 0], ['rhyme', -9.4, 3.0, 0], ['read', -13.2, 0.6, 0], ['caps', -9.6, -1.8, 0], ['memory', -12.2, -5.2, 0],
+    // Núi Số (math)
+    ['bond', -5.6, -6.0, 1], ['compare', -1.6, -4.2, 1], ['tens', -4.6, -1.0, 1], ['hop', -0.8, 1.2, 1], ['pattern', -3.6, 4.6, 1],
+    // Rừng Khám Phá (discovery)
+    ['phonics', 3.7, 5.6, 2], ['beans', 7.5, 3.6, 2], ['sort', 4.7, 0.4, 2], ['story', 8.7, -1.6, 2], ['simon', 6.1, -5.0, 2],
+  ].map(([id, x, z, reg]) => ({ id, x: X2 + x, z, reg, r: 1.75, top: 1.9 }));
+  N2.push({ id: 'fest', x: X2 + 11.6, z: -6.6, reg: 3, r: 2.3, top: 3.4 });      // index 15
+  W.ch2Layout = () => N2.map(n => ({ id: n.id, x: n.x - X2, z: n.z, reg: n.reg }));
+  // voice lines for the chapter-2 map (shell uses W3D.lines; dựng sẵn qua G.addPhrases)
+  const nm = () => (window.G && G.state) || {};
+  W.lines = {
+    ch2Intro: () => `Chương hai! Biển Chữ, Núi Số và Rừng Khám Phá đang chờ ${nm().heroName || 'Bum'} và ${nm().sibName || 'Bean'} đó!`,
+    ch1Back: () => `Về chương một, lâu đài trên mây nào!`,
+    beansToday: () => `Hôm nay mình chưa chăm vườn đậu thần đó!`,
+    festLocked: () => `Con đi hết mười lăm đảo thì lễ hội ngôi sao sẽ sáng lên nhé!`,
+    ch2Done: () => `Hoan hô! Con đã đi hết chương hai! Lễ hội ngôi sao bắt đầu rồi!`,
+  };
+  if (window.G && G.addPhrases) G.addPhrases(() => Object.values(W.lines).map(f => f()));
+  const ISL2 = j => 7 + j;                       // island id in the shared saturation uniform (festival = 22)
+  const REG2 = [{ name: 'Biển Chữ', ic: '🌊' }, { name: 'Núi Số', ic: '⛰️' }, { name: 'Rừng Khám Phá', ic: '🌳' }];
+  const REGCOL = [['#a6e27a', '#ffe7a8'], ['#8fd46a', '#e9dcc8'], ['#5fc25a', '#ffe3a3'], ['#ffd6ec', '#fff1c4']];
+  const ground2 = (j, lx, lz) => { const r = N2[j].r, d = Math.hypot(lx, lz) / r; return BASE + DOME * Math.sqrt(Math.max(0, 1 - d * d)); };
+  const STAND2 = [0.1, 0.42];
+  let chap = 1, entered = false, ch1G = null, ch2G = null, islands2 = [], festG = null, flags2IM, flags2Out, sparks2, spark2Mat, sprout, todayRing, festStar, regEls = [];
+  const st2 = { done: new Array(16).fill(0), next: 0, all: false, beansDays: 0, beansToday: true, shown: new Array(16).fill(0), pop: new Array(16).fill(0) };
+  const BR2 = [], SEG2 = [];
+
+  function stand2(j, out) { const n = N2[j]; return out.set(n.x + STAND2[0] * n.r, ground2(j, STAND2[0] * n.r, STAND2[1] * n.r), n.z + STAND2[1] * n.r); }
+  function buildPaths2() {
+    for (let k = 0; k < 15; k++) {
+      const A = N2[k], B = N2[k + 1];
+      const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+      const ax = A.x + ux * A.r * 0.86, az = A.z + uz * A.r * 0.86, bx = B.x - ux * B.r * 0.86, bz = B.z - uz * B.r * 0.86;
+      const ay = ground2(k, ax - A.x, az - A.z) + 0.02, by = ground2(k + 1, bx - B.x, bz - B.z) + 0.02;
+      const P = { ax, ay, az, by, dx: bx - ax, dz: bz - az, len: Math.hypot(bx - ax, bz - az), arc: 0.3 + Math.min(0.4, L * 0.03) };
+      BR2.push(P);
+      const pts = [stand2(k, new T.Vector3())];
+      for (let j = 0; j <= 8; j++) { const q = brPoint(P, j / 8, new T.Vector3()); q.y += 0.05; pts.push(q); }
+      pts.push(stand2(k + 1, new T.Vector3()));
+      const cu = new T.CatmullRomCurve3(pts, false, 'centripetal'); cu.getLength(); SEG2.push(cu);
+    }
+  }
+  function pathAt2(s, out) {
+    s = Math.max(0, Math.min(15, s));
+    const k = Math.min(14, Math.floor(s)), f = s - k;
+    if (f < 1e-4 && s < 15) return stand2(k, out);
+    return SEG2[k].getPointAt(Math.min(1, f), out);
+  }
+  function bridgeInto(m, P, isl) {
+    const n = Math.max(6, Math.round(P.len / 0.3)), ang = Math.atan2(P.dx, P.dz);
+    for (let j = 0; j <= n; j++) {
+      const u = j / n; brPoint(P, u, tv);
+      const slope = Math.atan(brSlope(P, u));
+      m.add(new T.BoxGeometry(0.85, 0.07, 0.22), null, null, 1, j % 2 ? '#c08a4f' : '#b07a45', isl, { vary: 0.03, matrix: mtx([tv.x, tv.y, tv.z], [0, ang, 0], 1).multiply(new T.Matrix4().makeRotationX(-slope)) });
+    }
+    for (const side of [-1, 1]) {
+      const ox = Math.cos(ang) * 0.43 * side, oz = -Math.sin(ang) * 0.43 * side;
+      let prev = null;
+      for (let j = 0; j <= 4; j++) {
+        brPoint(P, j / 4, tv);
+        const cur = new T.Vector3(tv.x + ox, tv.y + 0.34, tv.z + oz);
+        if (j === 0 || j === 4) m.add(new T.CylinderGeometry(0.05, 0.06, 0.46, 6), [cur.x, tv.y + 0.18, cur.z], null, 1, '#8a5a2b', isl);
+        if (prev) {
+          const d = cur.clone().sub(prev), L = d.length(), mid = cur.clone().add(prev).multiplyScalar(0.5);
+          const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
+          m.add(new T.CylinderGeometry(0.018, 0.018, L, 4), null, null, 1, '#f5e6c8', isl, { matrix: new T.Matrix4().compose(mid, q, new T.Vector3(1, 1, 1)) });
+        }
+        prev = cur;
+      }
+    }
+  }
+  function tile(mt, x, y, z, cell, size, col, isl, rot) { mt.add(new T.BoxGeometry(size, size, size), [x, y + size / 2, z], rot || [0, (rnd() - 0.5) * 0.5, 0], 1, col, isl, { cell }); }
+  function buildIsland2(j) {
+    const N = N2[j], m = new Merge(false), mt = new Merge(true), i = ISL2(j), r = N.r, g = (x, z) => ground2(j, x, z);
+    seed = 300 + j * 31;
+    const [grass, sand] = j === 15 ? REGCOL[3] : REGCOL[N.reg];
+    m.add(jit(new T.CylinderGeometry(r * 1.1, r * 1.2, 0.42, 20, 1), 0.05), [0, 0.02, 0], null, 1, sand, i);
+    m.add(jit(new T.CylinderGeometry(r * 1.18, r * 0.5, 1.6, 14, 1), 0.18), [0, -1.0, 0], null, 1, '#b99a7a', i);
+    m.add(jit(new T.SphereGeometry(1, 22, 9, 0, PI * 2, 0, PI / 2), 0.03, 3), [0, BASE, 0], null, [r, DOME, r], grass, i);
+    for (let k = 0; k < 3; k++) { const a = rnd() * PI * 2; if (Math.sin(a) > 0.3) continue; m.add(jit(new T.SphereGeometry(0.15, 7, 5), 0.05), [Math.cos(a) * r * 1.08, 0.22, Math.sin(a) * r * 1.08], null, [1.3, 0.8, 1], '#c9b9a6', i); }
+    const id = N.id;
+    if (id === 'boat') {
+      for (let k = 0; k < 4; k++) m.add(new T.BoxGeometry(0.22, 0.06, 0.7), [-0.9 + k * 0.24, 0.32, -1.85], null, 1, k % 2 ? '#c08a4f' : '#b07a45', i);
+      m.add(new T.SphereGeometry(0.55, 14, 8, 0, PI * 2, PI / 2, PI / 2), [-0.55, 0.18, -2.5], null, [1.3, 0.6, 0.55], '#e8743a', i);
+      m.add(new T.CylinderGeometry(0.035, 0.035, 1.3, 6), [-0.55, 0.8, -2.5], null, 1, '#8a5a2b', i);
+      mt.add(new T.BoxGeometry(0.62, 0.7, 0.04), [-0.2, 0.95, -2.5], [0, 0, 0], 1, '#ffffff', i, { cell: 0 });
+      m.add(new T.ConeGeometry(0.1, 0.24, 3), [-0.45, 1.5, -2.5], [0, 0, -PI / 2], [1, 1, 0.3], '#ff5a5a', i);
+    } else if (id === 'rhyme') {
+      for (const [x, z, h] of [[-0.6, -0.7, 0.9], [0.1, -0.95, 1.15], [0.8, -0.6, 0.8]]) {
+        m.add(new T.CylinderGeometry(0.035, 0.04, h, 6), [x, g(x, z) + h / 2, z], null, 1, '#3fae55', i);
+        m.add(new T.SphereGeometry(0.12, 8, 6), [x + 0.1, g(x, z) + h * 0.45, z], null, [1, 0.3, 0.6], '#4fbf5a', i);
+        m.add(new T.CylinderGeometry(0.26, 0.26, 0.05, 12), [x, g(x, z) + h, z + 0.03], [PI / 2 - 0.3, 0, 0], 1, '#ffd23f', i);
+        m.add(new T.CylinderGeometry(0.12, 0.12, 0.07, 10), [x, g(x, z) + h + 0.01, z + 0.06], [PI / 2 - 0.3, 0, 0], 1, '#8a5a2b', i);
+      }
+    } else if (id === 'read') {
+      const y = g(0, -0.6);
+      m.add(new T.BoxGeometry(0.5, 0.5, 0.36), [0, y + 0.25, -0.65], null, 1, '#a0693a', i);
+      for (const sd of [-1, 1]) {
+        m.add(new T.BoxGeometry(0.5, 0.04, 0.62), [sd * 0.26, y + 0.6, -0.62], [0.35, 0, sd * -0.18], 1, '#ff6b6b', i);
+        m.add(new T.BoxGeometry(0.46, 0.04, 0.58), [sd * 0.25, y + 0.63, -0.6], [0.35, 0, sd * -0.18], 1, '#fffaf0', i);
+      }
+      tile(mt, 0.85, g(0.85, -0.3), -0.3, 6, 0.3, '#d6ecff', i); tile(mt, -0.85, g(-0.85, -0.3), -0.3, 0, 0.3, '#ffd6e7', i);
+    } else if (id === 'caps') {
+      tile(mt, -0.35, g(-0.35, -0.7), -0.7, 12, 0.62, '#fff3b0', i); tile(mt, 0.45, g(0.45, -0.6), -0.6, 0, 0.42, '#d8f7c6', i);
+      tile(mt, 0.95, g(0.95, -0.1), -0.1, 13, 0.4, '#ffd6e7', i); tile(mt, 1.25, g(1.25, -0.6), -0.6, 6, 0.3, '#d6ecff', i);
+    } else if (id === 'memory') {
+      for (let a = 0; a < 2; a++) for (let b = 0; b < 3; b++) {
+        const x = -0.5 + b * 0.5, z = -1.05 + a * 0.55, up = a === 1 && b === 1;
+        m.add(new T.BoxGeometry(0.38, 0.04, 0.48), [x, g(x, z) + 0.05, z], [0.15, 0, 0], 1, up ? '#fffaf0' : '#9b7bff', i);
+        if (up) m.add(new T.ConeGeometry(0.1, 0.05, 5), [x, g(x, z) + 0.1, z], null, 1, '#ffd23f', i);
+        else m.add(new T.SphereGeometry(0.05, 6, 4), [x, g(x, z) + 0.08, z], null, [1, 0.3, 1], '#ffd23f', i);
+      }
+    } else if (id === 'bond') {
+      m.add(new T.TorusGeometry(0.6, 0.12, 8, 18, PI), [0, g(0, -0.7) - 0.05, -0.7], null, [1, 1, 1.6], '#c08a4f', i);
+      tile(mt, -0.95, g(-0.95, -0.3), -0.3, 14, 0.36, '#d6ecff', i); tile(mt, 0.95, g(0.95, -0.3), -0.3, 15, 0.36, '#ffd6e7', i);
+      m.add(jit(new T.ConeGeometry(0.6, 0.9, 7, 2), 0.06), [0.9, g(0.9, -1.0) + 0.3, -1.05], null, 1, '#c99a62', i);
+    } else if (id === 'compare') {
+      const x = 0, z = -0.75, y = g(x, z);
+      m.add(new T.SphereGeometry(0.5, 14, 10), [x, y + 0.45, z], null, [1, 0.9, 0.9], '#6fcf5a', i);
+      m.add(new T.ConeGeometry(0.3, 0.45, 12), [x, y + 0.4, z + 0.42], [PI / 2, 0, 0], [1, 1, 0.6], '#2b2140', i);
+      for (const sd of [-1, 1]) { m.add(new T.SphereGeometry(0.13, 8, 6), [x + sd * 0.2, y + 0.78, z + 0.3], null, 1, '#ffffff', i); m.add(new T.SphereGeometry(0.06, 6, 4), [x + sd * 0.2, y + 0.79, z + 0.42], null, 1, OUT, i); }
+      for (let k = 0; k < 4; k++) m.add(new T.ConeGeometry(0.07, 0.18, 6), [x, y + 0.9 - k * 0.12, z - 0.15 - k * 0.12], [-0.5 - k * 0.3, 0, 0], 1, '#ffd23f', i);
+      tile(mt, -0.95, g(-0.95, 0.0), 0.0, 14, 0.32, '#fff3b0', i); tile(mt, 1.0, g(1.0, -0.1), -0.1, 15, 0.32, '#d8f7c6', i);
+    } else if (id === 'tens') {
+      bundle(m, i, -0.5, -0.8, 0.8, [0.05, 0.1], ['#ffd23f', '#f5c36b'], g(-0.5, -0.8));
+      bundle(m, i, 0.35, -0.95, 0.95, [-0.05, -0.12], ['#ff7a5a', '#ffb36b'], g(0.35, -0.95));
+      bundle(m, i, 1.0, -0.4, 0.7, [0.1, -0.3], ['#7fd3ff', '#5cc54a'], g(1.0, -0.4));
+    } else if (id === 'hop') {
+      for (const [x, z] of [[-1.9, -1.4], [-1.3, -2.15], [-0.4, -2.45], [0.6, -2.3]]) m.add(new T.CylinderGeometry(0.28, 0.28, 0.04, 12, 1, false, 0.4, PI * 1.8), [x, 0.05, z], null, 1, '#4fbf5a', i);
+      const x = 0.2, z = -0.7, y = g(x, z);
+      m.add(new T.SphereGeometry(0.32, 12, 9), [x, y + 0.22, z], null, [1, 0.75, 0.9], '#5cc54a', i);
+      for (const sd of [-1, 1]) { m.add(new T.SphereGeometry(0.11, 8, 6), [x + sd * 0.15, y + 0.42, z + 0.12], null, 1, '#ffffff', i); m.add(new T.SphereGeometry(0.05, 6, 4), [x + sd * 0.15, y + 0.43, z + 0.22], null, 1, OUT, i); }
+      m.add(new T.TorusGeometry(0.1, 0.02, 6, 10, PI), [x, y + 0.24, z + 0.27], [0, 0, PI], 1, OUT, i);
+    } else if (id === 'pattern') {
+      const cols = ['#ff4d5e', '#ffd23f', '#3d9bff'];
+      for (let k = 0; k <= 10; k++) { const a = k / 10 * PI; m.add(new T.SphereGeometry(0.11, 10, 8), [Math.cos(a) * 0.8, g(Math.cos(a) * 0.8, -0.8) + Math.sin(a) * 0.85, -0.8], null, 1, cols[k % 3], i); }
+      for (const sd of [-1, 1]) m.add(new T.CylinderGeometry(0.04, 0.05, 0.3, 6), [sd * 0.8, g(sd * 0.8, -0.8) + 0.1, -0.8], null, 1, '#8a5a2b', i);
+    } else if (id === 'phonics') {
+      tile(mt, -0.5, g(-0.5, -0.7), -0.7, 12, 0.48, '#ffd6e7', i); tile(mt, 0.15, g(0.15, -0.85), -0.85, 13, 0.48, '#d6ecff', i);
+      tile(mt, -0.18, g(-0.18, -0.75) + 0.48, -0.75, 0, 0.4, '#fff3b0', i);
+      m.add(new T.SphereGeometry(0.34, 12, 8), [0.95, g(0.95, -0.6) + 0.95, -0.6], null, [1.2, 0.85, 0.4], '#ffffff', i);
+      m.add(new T.ConeGeometry(0.1, 0.25, 4), [0.75, g(0.95, -0.6) + 0.62, -0.6], [0, 0, 0.6], 1, '#ffffff', i);
+      tree(m, i, 1.0, -1.15, 0.6, null, g(1.0, -1.15));
+    } else if (id === 'beans') {
+      const y = g(0, -0.55);
+      m.add(new T.BoxGeometry(1.3, 0.22, 0.7), [0, y + 0.05, -0.55], null, 1, '#a0693a', i);
+      m.add(new T.BoxGeometry(1.18, 0.06, 0.58), [0, y + 0.17, -0.55], null, 1, '#6b4220', i);
+      m.add(new T.CylinderGeometry(0.16, 0.18, 0.28, 10), [1.05, g(1.05, -0.1) + 0.14, -0.1], null, 1, '#3fa9f5', i);
+      m.add(new T.CylinderGeometry(0.03, 0.04, 0.32, 6), [1.25, g(1.05, -0.1) + 0.24, -0.1], [0, 0, -0.9], 1, '#3fa9f5', i);
+      for (const x of [-0.95, 1.4]) bush(m, i, x, -1.1, 0.6, g(x, -1.1));
+    } else if (id === 'sort') {
+      const x = -0.3, z = -0.8, y = g(x, z);
+      m.add(new T.TorusGeometry(0.34, 0.07, 8, 20), [x, y + 0.75, z], [0, 0, 0.3], 1, '#ffd23f', i);
+      m.add(new T.CircleGeometry(0.33, 18), [x, y + 0.75, z + 0.01], [0, 0, 0], 1, '#bfeaff', i);
+      m.add(new T.CylinderGeometry(0.06, 0.07, 0.55, 8), [x + 0.25, y + 0.3, z], [0, 0, 0.6], 1, '#8a5a2b', i);
+      [['#ff7aa2', 0.55, -0.5], ['#7fd3ff', 1.05, -0.05], ['#7ed957', 0.55, 0.15]].forEach(([c, bx, bz]) => m.add(new T.CylinderGeometry(0.22, 0.17, 0.26, 12), [bx, g(bx, bz) + 0.12, bz], null, 1, c, i));
+    } else if (id === 'story') {
+      const cols = ['#ff6b6b', '#3fa9f5', '#ffd23f', '#7ed957', '#b48cff'];
+      let y = g(-0.3, -0.75);
+      for (let k = 0; k < 5; k++) { m.add(new T.BoxGeometry(0.62 - k * 0.04, 0.13, 0.46), [-0.3, y + 0.07, -0.75], [0, (rnd() - 0.5) * 0.4, 0], 1, cols[k], i); y += 0.13; }
+      m.add(new T.BoxGeometry(0.55, 0.04, 0.4), [0.65, g(0.65, -0.5) + 0.3, -0.5], [0.5, 0, 0.1], 1, '#fffaf0', i);
+      tree(m, i, 1.1, -1.0, 0.7, null, g(1.1, -1.0));
+    } else if (id === 'simon') {
+      const x = 0, z = -0.75, y = g(x, z);
+      m.add(new T.TorusGeometry(0.5, 0.07, 8, 20, PI), [x, y + 0.75, z], null, 1, '#ff7aa2', i);
+      for (const sd of [-1, 1]) m.add(new T.CylinderGeometry(0.2, 0.2, 0.18, 14), [x + sd * 0.5, y + 0.75, z], [0, 0, PI / 2], 1, '#b48cff', i);
+      m.add(new T.CylinderGeometry(0.05, 0.06, 0.5, 6), [x, y + 0.25, z], null, 1, '#8a5a2b', i);
+      m.add(new T.CylinderGeometry(0.28, 0.28, 0.3, 14), [0.95, g(0.95, -0.2) + 0.15, -0.2], null, 1, '#ff5d5d', i);
+      m.add(new T.CylinderGeometry(0.27, 0.27, 0.04, 14), [0.95, g(0.95, -0.2) + 0.31, -0.2], null, 1, '#fffaf0', i);
+    } else if (id === 'fest') {
+      // tents + stage + lantern strings; the big star is a separate spinning mesh
+      for (const [x, z, c1, s] of [[-1.15, -0.6, '#ff7aa2', 1], [1.2, -0.55, '#7fb8ff', 0.9], [0.0, -1.35, '#ffd23f', 1.15]]) {
+        const y = g(x, z);
+        m.add(new T.CylinderGeometry(0.5 * s, 0.55 * s, 0.5 * s, 12), [x, y + 0.25 * s, z], null, 1, '#fffaf0', i);
+        m.add(new T.ConeGeometry(0.72 * s, 0.8 * s, 12), [x, y + 0.9 * s, z], null, 1, c1, i);
+        m.add(new T.SphereGeometry(0.07 * s, 8, 6), [x, y + 1.32 * s, z], null, 1, '#ffffff', i);
+      }
+      const lc = ['#ff5a5a', '#ffd23f', '#7fd3ff', '#7ed957', '#b48cff'];
+      for (let k = 0; k <= 8; k++) { const u = k / 8, x = -1.7 + u * 3.4, z = 0.3 - Math.sin(u * PI) * 0.2; m.add(new T.SphereGeometry(0.09, 8, 6), [x, g(x, z) + 1.0 - Math.sin(u * PI) * 0.25, z], null, [1, 1.2, 1], lc[k % 5], i); }
+      for (const sd of [-1, 1]) m.add(new T.CylinderGeometry(0.04, 0.05, 1.1, 6), [sd * 1.75, g(sd * 1.75, 0.3) + 0.55, 0.3], null, 1, '#8a5a2b', i);
+    }
+    const grp = new T.Group(); grp.position.set(N.x, 0, N.z);
+    mesh(m.build(), matV, grp);
+    if (mt.n) mesh(mt.build(), matTex, grp);
+    return grp;
+  }
+  function starGeo(R, r, d) {
+    const sh = new T.Shape();
+    for (let k = 0; k < 10; k++) { const a = PI / 2 + k * PI / 5, q = k % 2 ? r : R; if (k) sh.lineTo(Math.cos(a) * q, Math.sin(a) * q); else sh.moveTo(Math.cos(a) * q, Math.sin(a) * q); }
+    sh.closePath();
+    const g = new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 2 });
+    g.translate(0, 0, -d / 2); g.deleteAttribute('uv');
+    const m = new Merge(false); m.add(g, [0, 0, 0], null, 1, '#ffd23f', 22); return m.build();
+  }
+  function buildCh2() {
+    ch2G = new T.Group(); ch2G.visible = false; scene.add(ch2G);
+    buildPaths2();
+    for (let j = 0; j < 16; j++) { const g = buildIsland2(j); ch2G.add(g); islands2.push(g); }
+    festG = islands2[15];
+    const m = new Merge(false);
+    for (let k = 0; k < 15; k++) bridgeInto(m, BR2[k], k === 14 ? 22 : 6);
+    // region scenery: lighthouse (sea), far mountains (numbers), tree clumps (forest)
+    const lx = X2 - 16.4, lz = 1.6;
+    m.add(jit(new T.SphereGeometry(0.9, 10, 7), 0.15), [lx, 0.1, lz], null, [1.2, 0.5, 1], '#c9b9a6', 6);
+    m.add(new T.CylinderGeometry(0.3, 0.42, 2.1, 12), [lx, 1.25, lz], null, 1, '#ffffff', 6);
+    for (const y of [0.75, 1.55]) m.add(new T.CylinderGeometry(0.39 - (y - 0.75) * 0.08, 0.41 - (y - 0.75) * 0.08, 0.3, 12), [lx, y, lz], null, 1, '#ff5a5a', 6);
+    m.add(new T.CylinderGeometry(0.34, 0.34, 0.3, 10), [lx, 2.45, lz], null, 1, '#ffe680', 6);
+    m.add(new T.ConeGeometry(0.42, 0.45, 10), [lx, 2.82, lz], null, 1, '#ff5a5a', 6);
+    for (const [x, z, s, c] of [[-4.5, -10.5, 2.6, '#b9a6d9'], [-0.5, -11.5, 3.3, '#a594c2'], [3.2, -10.8, 2.4, '#c4b4e0']]) {
+      m.add(jit(new T.ConeGeometry(s, s * 1.5, 9, 3), 0.15), [X2 + x, s * 0.6, z], null, 1, c, 6);
+      m.add(jit(new T.ConeGeometry(s * 0.38, s * 0.5, 9, 2), 0.05), [X2 + x, s * 1.13, z], null, 1, '#ffffff', 6);
+    }
+    for (const [x, z] of [[11.2, 4.0], [12.6, 1.2], [10.6, -9.5], [7.5, -9.8]]) {
+      m.add(jit(new T.CylinderGeometry(1.0, 1.2, 0.4, 12), 0.08), [X2 + x, 0.05, z], null, 1, '#ffe3a3', 6);
+      tree(m, 6, X2 + x, z, 0.9, ['#3f9e4a', '#4fbf5a', '#2f8f45'], 0.25);
+    }
+    mesh(m.build(), matV, ch2G, matOutThin);
+    // flags (15), festival star, beans sprout + "hôm nay" ring
+    const fg = flagGeo(); disposables.push(fg);
+    flags2IM = new T.InstancedMesh(fg, matV, 15); flags2IM.frustumCulled = false; ch2G.add(flags2IM);
+    flags2Out = new T.InstancedMesh(fg, matOutThin, 15); flags2Out.frustumCulled = false; ch2G.add(flags2Out);
+    festStar = mesh(starGeo(0.75, 0.33, 0.2), matV, festG, matOutThin); festStar.position.set(0, 3.1, -0.4);
+    const sm = new Merge(false);
+    sm.add(new T.CylinderGeometry(0.03, 0.045, 1, 6), [0, 0.5, 0], null, 1, '#3fae55', 6);
+    sm.add(new T.SphereGeometry(0.16, 8, 6), [0.14, 0.62, 0], [0, 0, -0.5], [1, 0.35, 0.6], '#5cc54a', 6);
+    sm.add(new T.SphereGeometry(0.16, 8, 6), [-0.14, 0.82, 0], [0, 0, 0.5], [1, 0.35, 0.6], '#5cc54a', 6);
+    sm.add(new T.SphereGeometry(0.13, 8, 6), [0.12, 1.0, 0], [0, 0, -0.5], [1, 0.35, 0.6], '#7ed957', 6);
+    sm.add(new T.SphereGeometry(0.09, 8, 6), [0, 1.05, 0.02], null, 1, '#ffd23f', 6);
+    const bj = N2.findIndex(n => n.id === 'beans');
+    sprout = mesh(sm.build(), matV, islands2[bj], matOutThin); sprout.position.set(0, ground2(bj, 0, -0.55) + 0.2, -0.55);
+    const tg = new T.TorusGeometry(1, 0.08, 6, 48); tg.rotateX(PI / 2); disposables.push(tg);
+    const tmat = new T.MeshBasicMaterial({ color: 0x7dff6a, transparent: true, opacity: 0.8, fog: false }); disposables.push(tmat);
+    todayRing = new T.Mesh(tg, tmat); todayRing.position.set(N2[bj].x, 0.1, N2[bj].z); ch2G.add(todayRing);
+    // sparkles: 10 per island, 40 on the festival
+    const cnt = 15 * 10 + 40, sp = new Float32Array(cnt * 3), ph = new Float32Array(cnt), il = new Float32Array(cnt);
+    let n = 0;
+    for (let j = 0; j < 16; j++) {
+      const c = j < 15 ? 10 : 40, R = N2[j].r * 0.85;
+      for (let k = 0; k < c; k++) { const a = rnd() * PI * 2, d2 = Math.sqrt(rnd()) * R; sp[n * 3] = N2[j].x + Math.cos(a) * d2; sp[n * 3 + 1] = 0.6 + rnd() * (j < 15 ? 0.6 : 2.0); sp[n * 3 + 2] = N2[j].z + Math.sin(a) * d2 * 0.8; ph[n] = rnd(); il[n] = j; n++; }
+    }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3)); sg.setAttribute('ph', new T.BufferAttribute(ph, 1)); sg.setAttribute('isl', new T.BufferAttribute(il, 1));
+    spark2Mat = sparkMaterial(16); disposables.push(sg, spark2Mat);
+    sparks2 = new T.Points(sg, spark2Mat); sparks2.frustumCulled = false; ch2G.add(sparks2);
+    // region banners (DOM)
+    for (let r2 = 0; r2 < 3; r2++) { const e = document.createElement('div'); e.className = 'w3reg'; e.innerHTML = `<b>${REG2[r2].ic}</b>${REG2[r2].name}`; e.style.display = 'none'; host.after(e); regEls.push(e); }
+  }
+  function regAnchor(r2, out) {
+    let x = 0, zmin = 1e9, n = 0;
+    for (const N of N2) if (N.reg === r2) { x += N.x; n++; zmin = Math.min(zmin, N.z); }
+    return out.set(x / n, 2.2, zmin - 2.2);
+  }
+  const islYC = ri => chap === 1 ? (ri < 5 ? islands[ri].position.y : castle.position.y - C.y) : islands2[Math.min(15, ri)].position.y;
+  function groundC(ri, wx, wz, islY, fb) {
+    if (chap === 1) return ri < 5 ? ground(ri, wx - ISL[ri].x, wz - ISL[ri].z) + islY : fb;
+    const j = Math.min(15, ri); return ground2(j, wx - N2[j].x, wz - N2[j].z) + islY;
+  }
+  const pathC = (s, out) => chap === 1 ? pathAt(s, out) : pathAt2(s, out);
+  const standC = (i, out) => chap === 1 ? standW(i, out) : stand2(i, out);
+  const NMAX = () => chap === 1 ? 5 : 15;
+  function setWaterIslands() {
+    const a = waterMat.uniforms.uIs.value;
+    const list = chap === 1 ? ISL : N2;
+    for (let k = 0; k < 16; k++) { const I = list[k]; if (I) a[k].set(I.x, I.z, I.r * 1.18); else a[k].set(0, 0, -50); }
+    waterMat.uniforms.uN.value = Math.min(16, list.length);
+  }
+  function updateCh2(t, dt) {
+    const m = kv.m, nx = st2.next;
+    if (chap === 2 && nx >= 0) lit[ISL2(nx)] = 0.08 + 0.08 * Math.sin(t * (hintI === nx ? 9 : 4));
+    for (let j = 0; j < 16; j++) {
+      const g = islands2[j], N = N2[j];
+      let y = 0, s = 1;
+      if (chap === 2 && hintI === j) y = Math.max(0, Math.sin(t * 7)) * 0.25;
+      if (chap === 2 && hopI === j) { const h = t - hopT; if (h < 0.6) s = 1 - Math.sin(h / 0.6 * PI) * 0.05; else hopI = -1; }
+      g.position.x = N.x + (chap === 2 && shakeI === j && t - shakeT < 0.5 ? Math.sin((t - shakeT) * 40) * 0.08 * (1 - (t - shakeT) / 0.5) : 0);
+      g.position.y = y; g.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s));
+      if (j < 15) {
+        const on = st2.done[j] && st2.shown[j] ? 1 : 0, pop = st2.pop[j] ? Math.max(0, 1 - (t - st2.pop[j]) / 0.6) : 0;
+        kv.p.set(N.x + N.r * 0.62, ground2(j, N.r * 0.62, N.r * 0.25) - 0.05 + y, N.z + N.r * 0.25);
+        kv.e.set(0, Math.sin(t * 3 + j) * 0.25 - 0.3, 0); kv.q.setFromEuler(kv.e); kv.s.setScalar(on * 0.8 * (1 + Math.sin(pop * PI) * 0.6));
+        m.compose(kv.p, kv.q, kv.s); flags2IM.setMatrixAt(j, m); flags2Out.setMatrixAt(j, m);
+      }
+      const want = j < 15 ? (st2.done[j] || nx === j ? 1 : SAT_LOW) : (st2.all ? 1 : 0.55);
+      sat[ISL2(j)] += (want - sat[ISL2(j)]) * damp(4, dt);
+    }
+    flags2IM.instanceMatrix.needsUpdate = flags2Out.instanceMatrix.needsUpdate = true;
+    const on = spark2Mat.uniforms.uOn.value;
+    for (let j = 0; j < 15; j++) on[j] = st2.done[j] && st2.shown[j] ? 1 : 0;
+    on[15] = st2.all ? 1.6 : 0;
+    spark2Mat.uniforms.uT.value = t;
+    festStar.rotation.y = t * (st2.all ? 1.6 : 0.4);
+    festStar.position.y = 3.1 + Math.sin(t * 1.5) * 0.12;
+    const sc = st2.all ? 1.15 + Math.sin(t * 4) * 0.08 : 0.85; festStar.scale.setScalar(sc);
+    const stage = Math.min(6, st2.beansDays);
+    sprout.scale.set(0.35 + stage * 0.11, 0.2 + stage * 0.16, 0.35 + stage * 0.11);
+    sprout.rotation.z = Math.sin(t * 1.8) * 0.06;
+    todayRing.visible = !st2.beansToday;
+    if (todayRing.visible) { const bj = 11, R = N2[bj].r * 1.38 * (1 + 0.06 * Math.sin(t * 5)); todayRing.scale.set(R, 1, R); todayRing.material.opacity = 0.55 + 0.4 * Math.sin(t * 5); }
+    // region banners
+    if (chap === 2 || cam.flying) {
+      const W2 = host.clientWidth / 2, H2 = host.clientHeight / 2;
+      for (let r2 = 0; r2 < 3; r2++) {
+        regAnchor(r2, kv.c).project(camera);
+        const e = regEls[r2], vis = kv.c.z < 1 && Math.abs(kv.c.x) < 1.2, d = vis && !cam.mv ? 'block' : 'none';
+        if (e._d !== d) { e._d = d; e.style.display = d; }
+        if (vis) { const X = Math.round((kv.c.x + 1) * W2), Y = Math.round((1 - kv.c.y) * H2); if (X !== e._x || Y !== e._y) { e._x = X; e._y = Y; e.style.transform = `translate(${X}px,${Y}px) translate(-50%,-50%)`; } }
+      }
+    } else for (const e of regEls) if (e._d !== 'none') { e._d = 'none'; e.style.display = 'none'; }
+  }
+  function projRect2(j, R) {
+    const W2 = host.clientWidth / 2, H2 = host.clientHeight / 2, N = N2[j], r = N.r;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    const pts = [[-r * 1.15, 0.3, 0], [r * 1.15, 0.3, 0], [0, 0.3, r * 1.12], [0, 0.3, -r * 0.85], [0, N.top, -0.4]];
+    for (const [dx, dy, dz] of pts) {
+      pv.set(N.x + dx, islands2[j].position.y + dy, N.z + dz).project(camera);
+      const sx = (pv.x + 1) * W2, sy = (1 - pv.y) * H2;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    R.x = (x0 + x1) / 2; R.y = (y0 + y1) / 2; R.w = (x1 - x0) * 0.92; R.h = (y1 - y0) * 0.92;
+  }
+
   // ---------- camera rig
-  const cam = { T0: null, D0: 30, dir: null, f: 0, fT: 0, k: 2.2, foc: null, focT: null, settled: true, follow: null };
+  const cam = { T0: null, D0: 30, dir: null, f: 0, fT: 0, k: 2.2, foc: null, focT: null, settled: true, follow: null, A: null, B: null, chB: 0, chFrom: 0, chTo: 0, chT0: 0, flying: false };
   const FIT_Y = [-0.86, 0.66], FIT_X = 0.94;
-  let fitPts = null;
+  let fitPts = null, fitPts2 = null;
   function setCam(T0, D, f, foc, t) {
     const Tg = tv.copy(T0).lerp(foc, f), Dd = D * (1 - 0.56 * f);
     const sx = Math.sin(t * 0.21) * 0.18, sy = Math.sin(t * 0.17 + 1) * 0.1;
@@ -10991,29 +11342,45 @@ void main(){
       for (const I of ISL) for (const [dx, dz, y] of [[-I.r * 1.15, 0, 0], [I.r * 1.15, 0, 0], [0, I.r * 1.25, 0], [0, -I.r, 0], [0, -0.6, I.top]]) fitPts.push(new T.Vector3(I.x + dx, y, I.z + dz));
       for (const [dx, dy, dz] of [[-2.6, -0.4, 0], [2.6, -0.4, 0], [0, 4.7, -0.3], [3.95 + 1.3, 2.3, 0.8]]) fitPts.push(new T.Vector3(C.x + dx * CS, C.y + dy * CS, C.z + dz * CS));
     }
-    const Tg = new T.Vector3(0, 1.5, -2.5); let D = 30;
-    const p = new T.Vector3();
+    if (!fitPts2) {
+      fitPts2 = [];
+      for (const I of N2) for (const [dx, dz, y] of [[-I.r * 1.15, 0, 0], [I.r * 1.15, 0, 0], [0, I.r * 1.3, 0], [0, -I.r, 0], [0, -0.4, I.top]]) fitPts2.push(new T.Vector3(I.x + dx, y, I.z + dz));
+      for (let r2 = 0; r2 < 3; r2++) fitPts2.push(regAnchor(r2, new T.Vector3()));
+    }
+    const ex = Math.min(0.2, 150 / w);   // keep room at the screen edge for the chapter button
+    cam.A = fitFor(fitPts, new T.Vector3(0, 1.5, -2.5), [-FIT_X, FIT_X - ex]); cam.B = fitFor(fitPts2, new T.Vector3(X2, 1.5, -1), [-FIT_X + ex * 1.15, FIT_X]);
+    if (!cam.T0) cam.T0 = new T.Vector3();
+    camBlend();
+    const dpr = Math.min(2, window.devicePixelRatio || 1) * prScale;
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    sparkMat.uniforms.uScale.value = spark2Mat.uniforms.uScale.value = h * dpr / (2 * Math.tan(camera.fov * PI / 360));
+  }
+  function camBlend() {
+    const b = cam.chB, lift = 1 + 0.42 * Math.sin(Math.PI * Math.min(1, Math.max(0, cam.flying ? (b - cam.chFrom) / ((cam.chTo - cam.chFrom) || 1) : 0)));
+    cam.T0.copy(cam.A.T).lerp(cam.B.T, b); cam.D0 = (cam.A.D + (cam.B.D - cam.A.D) * b) * lift;
+  }
+  function fitFor(pts, Tg, xr) {
+    let D = 30;
+    const p = new T.Vector3(), fitPts = pts;
     for (let it = 0; it < 40; it++) {
       camera.position.copy(Tg).addScaledVector(cam.dir, D); camera.lookAt(Tg); camera.updateMatrixWorld();
       let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
       for (const q of fitPts) { p.copy(q).project(camera); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
-      const sc = Math.max((x1 - x0) / (2 * FIT_X), (y1 - y0) / (FIT_Y[1] - FIT_Y[0]));
+      const sc = Math.max((x1 - x0) / (xr[1] - xr[0]), (y1 - y0) / (FIT_Y[1] - FIT_Y[0]));
       const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ty = (FIT_Y[0] + FIT_Y[1]) / 2;
       const hh = D * Math.tan(camera.fov * PI / 360);
-      Tg.x += cx * hh * camera.aspect;
+      Tg.x += (cx - (xr[0] + xr[1]) / 2) * hh * camera.aspect;
       // vertical NDC shift -> move target along the camera's up vector projected to the ground plane
       Tg.y += (cy - ty) * hh * 0.55; Tg.z -= (cy - ty) * hh * 0.6;
       D *= Math.pow(sc, 0.8);
     }
-    cam.T0 = Tg; cam.D0 = D;
-    const dpr = Math.min(2, window.devicePixelRatio || 1) * prScale;
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(w, h, false);
-    sparkMat.uniforms.uScale.value = h * dpr / (2 * Math.tan(camera.fov * PI / 360));
+    return { T: Tg, D };
   }
 
   // ---------- spots (DOM tap targets) follow the projection
   const spotRect = []; for (let i = 0; i < 6; i++) spotRect.push({ x: 0, y: 0, w: 0, h: 0 });
+  const spotRect2 = []; for (let i = 0; i < 16; i++) spotRect2.push({ x: 0, y: 0, w: 0, h: 0 });
   let pv;
   function projRect(i, R) {
     const W2 = host.clientWidth / 2, H2 = host.clientHeight / 2;
@@ -11033,8 +11400,11 @@ void main(){
     if (!spotsEl) return;
     const list = spotsEl.children;
     for (let k = 0; k < list.length; k++) {
-      const el = list[k], i = +el.dataset.i; if (!(i >= 0 && i <= 5)) continue;
-      const R = spotRect[i]; projRect(i, R);
+      const el = list[k], i = +el.dataset.i, j = el.dataset.j != null ? +el.dataset.j : -1;
+      let R;
+      if (j >= 0 && j < 16) { R = spotRect2[j]; projRect2(j, R); }
+      else if (i >= 0 && i <= 5) { R = spotRect[i]; projRect(i, R); }
+      else continue;
       const c = el._w3 || (el._w3 = [NaN, NaN, NaN, NaN]), s = el.style;
       const x = Math.round(R.x), y = Math.round(R.y), w = Math.round(R.w), h = Math.round(R.h);
       if (c[0] !== x) { c[0] = x; s.left = x + 'px'; }
@@ -11066,16 +11436,16 @@ void main(){
       walk.cheerUntil = 0; setHero('idle', 'happy');
       const r = walk.res; walk.res = null; if (r) r(true);
     }
-    pathAt(walk.s, kv.a);
+    pathC(walk.s, kv.a);
     const rest = !walk.on && Math.abs(walk.s - Math.round(walk.s)) < 1e-3;
     const ri = Math.round(walk.s);
-    const islY = rest && ri < 5 ? islands[ri].position.y : rest ? castle.position.y - C.y : 0;
+    const islY = rest ? islYC(ri) : 0;
     bumP.x = kv.a.x; bumP.y = kv.a.y + islY; bumP.z = kv.a.z;
     // dino follows a bit behind on the path, or stands beside Bum
     const dir = walk.to >= walk.from ? 1 : -1;
     let tx, ty, tz;
-    if (walk.on) { pathAt(Math.max(0, Math.min(5, walk.s - 0.16 * dir)), kv.b); tx = kv.b.x - 0.35; ty = kv.b.y; tz = kv.b.z - 0.15; }
-    else { tx = bumP.x + DINO_OFF[0]; tz = bumP.z + DINO_OFF[1]; ty = ri < 5 ? ground(ri, tx - ISL[ri].x, tz - ISL[ri].z) + islY : bumP.y; }
+    if (walk.on) { pathC(Math.max(0, Math.min(NMAX(), walk.s - 0.16 * dir)), kv.b); tx = kv.b.x - 0.35; ty = kv.b.y; tz = kv.b.z - 0.15; }
+    else { tx = bumP.x + DINO_OFF[0]; tz = bumP.z + DINO_OFF[1]; ty = groundC(ri, tx, tz, islY, bumP.y); }
     const k = damp(walk.on ? 14 : 6, dt);
     const ox = dinoP.x, oz = dinoP.z;
     dinoP.x += (tx - dinoP.x) * k; dinoP.y += (ty - dinoP.y) * k; dinoP.z += (tz - dinoP.z) * k;
@@ -11094,8 +11464,8 @@ void main(){
     A_BUM.p.x = bumP.x; A_BUM.p.y = bumP.y; A_BUM.p.z = bumP.z;
     // Bean: right behind Bum on the path, beside him when resting
     let bx, by, bz;
-    if (walk.on) { pathAt(Math.max(0, Math.min(5, walk.s - 0.09 * dir)), kv.c); bx = kv.c.x + 0.3; by = kv.c.y; bz = kv.c.z - 0.1; }
-    else { bx = bumP.x + BEAN_OFF[0]; bz = bumP.z + BEAN_OFF[1]; by = ri < 5 ? ground(ri, bx - ISL[ri].x, bz - ISL[ri].z) + islY : bumP.y; }
+    if (walk.on) { pathC(Math.max(0, Math.min(NMAX(), walk.s - 0.09 * dir)), kv.c); bx = kv.c.x + 0.3; by = kv.c.y; bz = kv.c.z - 0.1; }
+    else { bx = bumP.x + BEAN_OFF[0]; bz = bumP.z + BEAN_OFF[1]; by = groundC(ri, bx, bz, islY, bumP.y); }
     const kb = damp(walk.on ? 16 : 6, dt), BP = A_BEAN.p;
     BP.x += (bx - BP.x) * kb; BP.y += (by - BP.y) * kb; BP.z += (bz - BP.z) * kb;
     if (shadows[2]) { shadows[2].position.set(BP.x, BP.y + 0.03, BP.z); shadows[2].scale.setScalar(0.75); }
@@ -11105,8 +11475,8 @@ void main(){
     else { MP.x = C.x + 1.7 * CS; MP.y = C.y + 0.36 * CS + (castle.position.y - C.y); MP.z = C.z + 1.35 * CS; }
 
     // island states
-    for (let i = 0; i < 7; i++) lit[i] = 0;
-    const nx = st.next;
+    for (let i = 0; i < 24; i++) lit[i] = 0;
+    const nx = chap === 1 ? st.next : -1;
     if (nx >= 0) lit[nx] = 0.08 + 0.08 * Math.sin(t * (hintI === nx ? 9 : 4));
     for (let i = 0; i < 5; i++) {
       let y = 0, s = 1;
@@ -11158,6 +11528,17 @@ void main(){
       ring.position.set(hx, nx < 5 ? 0.08 + Math.sin(t * 2) * 0.03 : C.y + cdy + 0.05, hz); ring.scale.set(R * pul, 1, R * pul * (nx < 5 ? 1 : 0.85));
       ring.material.opacity = 0.75 + 0.25 * Math.sin(t * 4);
     }
+    if (chap === 2) {
+      const n2 = st2.next; arrow.visible = ring.visible = n2 >= 0;
+      if (n2 >= 0) {
+        const N = N2[n2], amp = hintI === n2 ? 0.55 : 0.28, fr = hintI === n2 ? 8 : 4, yy = islands2[n2].position.y;
+        arrow.position.set(N.x, N.top + 0.35 + yy + Math.abs(Math.sin(t * fr * 0.5)) * amp, N.z - 0.2);
+        arrow.rotation.set(-0.55, Math.sin(t * 2) * 0.35, 0); const sq = 1 + Math.sin(t * fr) * 0.06; arrow.scale.set(sq * 0.85, 0.85 / sq, sq * 0.85);
+        const R = N.r * 1.32 * (1 + 0.05 * Math.sin(t * 4)); ring.position.set(N.x, 0.08 + Math.sin(t * 2) * 0.03, N.z); ring.scale.set(R, 1, R);
+        ring.material.opacity = 0.75 + 0.25 * Math.sin(t * 4);
+      }
+    }
+    if (ch2G.visible) updateCh2(t, dt);
     // castle lock / door / monster
     const lockOn = !st.rescued;
     lock.visible = lockOn;
@@ -11188,7 +11569,7 @@ void main(){
     const cl = clouds.userData.c;
     for (let k = 0; k < cl.length; k++) {
       const c = cl[k]; c.x += c.v * dt; if (c.x > 34) c.x = -34;
-      kv.p.set(c.x, c.y + Math.sin(t * 0.3 + k) * 0.15, c.z); kv.q.identity(); kv.s.set(c.s * 1.4, c.s, c.s);
+      kv.p.set(c.x + cam.chB * X2, c.y + Math.sin(t * 0.3 + k) * 0.15, c.z); kv.q.identity(); kv.s.set(c.s * 1.4, c.s, c.s);
       m.compose(kv.p, kv.q, kv.s); clouds.setMatrixAt(k, m);
     }
     clouds.instanceMatrix.needsUpdate = true;
@@ -11196,7 +11577,7 @@ void main(){
     for (let k = 0; k < bl.length; k++) {
       const b = bl[k], a = t * b.w + b.ph;
       const fl = Math.sin(t * 9 + k) * 0.7;
-      kv.p.set(b.cx + Math.cos(a) * b.r, b.y + Math.sin(t * 0.6 + k) * 0.3, b.cz + Math.sin(a) * b.r * 0.5);
+      kv.p.set(b.cx + cam.chB * X2 + Math.cos(a) * b.r, b.y + Math.sin(t * 0.6 + k) * 0.3, b.cz + Math.sin(a) * b.r * 0.5);
       const yaw = -a + (b.w > 0 ? 0 : PI);
       for (let s = 0; s < 2; s++) {
         kv.e.set(0, yaw, s ? fl : PI - fl); kv.q.setFromEuler(kv.e); kv.s.set(0.7, 0.7, 0.7);
@@ -11206,8 +11587,8 @@ void main(){
     birds.instanceMatrix.needsUpdate = true;
     const bf = butter.userData.b;
     for (let k = 0; k < bf.length; k++) {
-      const b = bf[k], I = ISL[b.i], a = t * b.w + b.ph;
-      kv.p.set(I.x + Math.sin(a) * b.r, b.h + Math.sin(a * 2.3) * 0.25 + islands[b.i].position.y, I.z + Math.sin(a * 2) * b.r * 0.45 + 0.3);
+      const b = bf[k], I = chap === 1 ? ISL[b.i] : N2[b.i * 3 + 1], a = t * b.w + b.ph;
+      kv.p.set(I.x + Math.sin(a) * b.r, b.h + Math.sin(a * 2.3) * 0.25, I.z + Math.sin(a * 2) * b.r * 0.45 + 0.3);
       const fl = Math.sin(t * 22 + k) * 1.0 + 0.2;
       for (let s = 0; s < 2; s++) {
         kv.e.set(0, a + (s ? 0 : PI), fl); kv.q.setFromEuler(kv.e); kv.s.setScalar(1);
@@ -11223,14 +11604,20 @@ void main(){
       sat[i] += (want - sat[i]) * damp(4, dt);
     }
 
-    // camera
+    // camera (+ flight between chapters)
+    if (cam.flying) {
+      const u = Math.min(1, (t - cam.chT0) / 1.8);
+      cam.chB = cam.chFrom + (cam.chTo - cam.chFrom) * ease(u);
+      if (u >= 1) { cam.flying = false; cam.chB = cam.chTo; applyVis(); }
+    }
+    camBlend(); if (!cam.follow && cam.f < 0.001) cam.foc.copy(cam.T0);
     const fw = cam.follow ? damp(cam.follow === 'lesson' ? 5 : 3, dt) : 0;
     if (cam.follow) cam.foc.set(cam.foc.x + (bumP.x - cam.foc.x) * fw, cam.foc.y + (bumP.y + 0.6 - cam.foc.y) * fw, cam.foc.z + (bumP.z - cam.foc.z) * fw);
     cam.f += (cam.fT - cam.f) * damp(cam.k, dt);
     setCam(cam.T0, cam.D0, cam.f, cam.foc, t);
     waterMat.uniforms.uCam.value.copy(camera.position);
-    const settled = Math.abs(cam.f - cam.fT) < 0.015 && !walk.on;
-    const mv = !settled && (cam.f > 0.03 || cam.fT > 0.03);
+    const settled = Math.abs(cam.f - cam.fT) < 0.015 && !walk.on && !cam.flying;
+    const mv = !settled && (cam.f > 0.03 || cam.fT > 0.03 || cam.flying);
     if (mv !== cam.mv) { cam.mv = mv; if (spotsEl) spotsEl.classList.toggle('moving', mv); }
     if (settled !== cam.settled) {
       cam.settled = settled;
@@ -11357,29 +11744,52 @@ void main(){
   };
   W.bindSpots = el => { spotsEl = el; if (W.ok) { layoutSpots(); } };
   // state: {done:[bool x5], next:-1..5, all, rescued, fly: idx|-1}; opt: {at, focus:idx|null, instant}
+  function applyVis() {
+    if (!ch1G) return;
+    ch1G.visible = chap === 1 || cam.flying; ch2G.visible = chap === 2 || cam.flying;
+    const m = chap === 1 && !cam.flying;
+    if (A_MIU.box) A_MIU.box.style.visibility = m ? '' : 'hidden';
+    if (A_MIU.bub) A_MIU.bub.style.visibility = m ? '' : 'hidden';
+  }
+  function setState(s) {
+    if (s.done) { st.done = s.done.map(x => x ? 1 : 0); st.next = s.next; st.all = !!s.all; st.rescued = !!s.rescued; }
+    if (s.done2) {
+      for (let j = 0; j < 15; j++) st2.done[j] = s.done2[j] ? 1 : 0;
+      st2.next = s.next2 == null ? -1 : s.next2; st2.all = !!s.all2;
+      st2.beansDays = s.beansDays | 0; st2.beansToday = s.beansToday !== false;
+    }
+  }
+  // state (chapter 1): {done:[x5], next, all, rescued, fly}; (chapter 2): {chap:2, done2:[x15], next2, all2, beansDays, beansToday, fly2}
+  // opt: {at, focus, instant}
   W.enter = function (s, opt) {
     if (!W.ok) return;
     opt = opt || {};
-    if (opt.instant && W.busy) {   // e.g. look changed while Bum walks into a land: keep the walk going
-      st.done = s.done.map(x => x ? 1 : 0); st.next = s.next; st.all = !!s.all; st.rescued = !!s.rescued;
-      W.setLook((window.G && G.state && G.state.look) || {});
-      return;
+    const ch = s.chap === 2 ? 2 : 1;
+    if (opt.instant && W.busy && ch === chap) { setState(s); W.setLook((window.G && G.state && G.state.look) || {}); return; }
+    setState(s);
+    if (s.done) { st.fly = s.fly; st.slotShown = st.done.map((d, i) => d && i !== s.fly ? 1 : 0); st.slotPop = [0, 0, 0, 0, 0]; }
+    if (s.done2) for (let j = 0; j < 15; j++) { st2.shown[j] = st2.done[j] && j !== s.fly2 ? 1 : 0; st2.pop[j] = 0; }
+    let fly = false;
+    if (ch !== chap) {
+      if (entered && !opt.instant) { cam.flying = true; cam.chFrom = cam.chB; cam.chTo = ch - 1; cam.chT0 = now; fly = true; }
+      else { cam.flying = false; cam.chB = ch - 1; }
+      chap = ch; setWaterIslands(); applyVis();
     }
-    st.done = s.done.map(x => x ? 1 : 0); st.next = s.next; st.all = !!s.all; st.rescued = !!s.rescued; st.fly = s.fly;
-    st.slotShown = st.done.map((d, i) => d && i !== s.fly ? 1 : 0); st.slotPop = [0, 0, 0, 0, 0];
+    entered = true;
     faceTexSet(st.rescued);
     if (walk.res) { const r = walk.res; walk.res = null; r(false); }
     walk.on = false; walk.cheerUntil = 0; W.busy = false;
     walk.s = walk.from = walk.to = opt.at;
     hintI = -1; flyAnim = null;
-    pathAt(walk.s, kv.a); dinoP.x = kv.a.x + DINO_OFF[0]; dinoP.z = kv.a.z + DINO_OFF[1]; dinoP.y = kv.a.y;
+    pathC(walk.s, kv.a); dinoP.x = kv.a.x + DINO_OFF[0]; dinoP.z = kv.a.z + DINO_OFF[1]; dinoP.y = kv.a.y;
     A_BEAN.p.x = kv.a.x + BEAN_OFF[0]; A_BEAN.p.z = kv.a.z + BEAN_OFF[1]; A_BEAN.p.y = kv.a.y;
     const look = (window.G && G.state && G.state.look) || {};
     W.setLook(look);
     mountHero(); setHero(opt.instant ? 'idle' : 'wave', 'happy');
     if (!opt.instant) setTimeout(() => { if (!walk.on && !walk.cheerUntil) setHero('idle'); }, 1600);
     cam.follow = null;
-    if (opt.focus != null && !opt.instant) { standW(opt.focus, cam.foc); cam.foc.y += 0.6; cam.f = 0.92; cam.fT = 0; cam.k = 2.0; }
+    camBlend();
+    if (opt.focus != null && !opt.instant && !fly) { standC(opt.focus, cam.foc); cam.foc.y += 0.6; cam.f = 0.92; cam.fT = 0; cam.k = 2.0; }
     else { cam.foc.copy(cam.T0); cam.f = 0; cam.fT = 0; }
     cam.settled = false;
     start();
@@ -11400,7 +11810,7 @@ void main(){
     if (walk.res) { const r = walk.res; walk.res = null; r(false); }
     const from = walk.s, d = Math.abs(i - from);
     walk.from = from; walk.to = i; walk.t0 = now; walk.lesson = !!opt.lesson;
-    walk.dur = d < 1e-3 ? 0.001 : Math.min(opt.lesson ? 2.7 : 3.2, 0.45 + 0.62 * d + (i === 5 || from === 5 ? 0.5 : 0));
+    walk.dur = d < 1e-3 ? 0.001 : Math.min(opt.lesson ? 2.7 : 3.2, 0.45 + (d > 4 ? 0.3 : 0.62) * d + (chap === 1 && (i === 5 || from === 5) ? 0.5 : 0));
     walk.on = true; walk.cheerUntil = 0;
     if (d > 1e-3) setHero('walk', 'happy');
     W.busy = !!opt.lesson;
@@ -11420,6 +11830,18 @@ void main(){
       } };
     });
   };
+  // chapter 2: plant the flag on island j with a pop + star burst
+  W.popFlag = function (j) {
+    if (!W.ok || chap !== 2) return Promise.resolve();
+    st2.shown[j] = 1; st2.pop[j] = now; hopI = j; hopT = now;
+    if (window.G && G.sfx) { G.sfx('pop'); setTimeout(() => G.sfx('star'), 250); }
+    const N = N2[j], r = W.project(new T.Vector3(N.x + N.r * 0.62, 1.2, N.z + N.r * 0.25));
+    if (window.G && G.burst) G.burst(r.x, r.y);
+    return new Promise(res => setTimeout(() => res(r), 650));
+  };
+  W.chapter = () => chap;
+  W.flying = () => cam.flying;
+  W.ch2Ids = () => N2.slice(0, 15).map(n => n.id);
   W.project = function (v) { camera.updateMatrixWorld(); pv.copy(v).project(camera); return { x: (pv.x + 1) * host.clientWidth / 2, y: (1 - pv.y) * host.clientHeight / 2 }; };
   W.hint = i => { hintI = i; };
   W.shake = i => { shakeI = i; shakeT = now; };
@@ -13687,6 +14109,8 @@ function goMap(opt = {}) {
   show('map');
   const u3 = use3D();
   $('#map').classList.toggle('w3d', u3);
+  drawChNav();
+  if (mapCh === 2) return goMap2(opt, tok, u3);
   if (!u3) bg($('#bgMap'), 'map');
   const P = mapGeom();
   const ni = nextIdx(), rescued = G.LS.get('rescued', false), all = STATIONS.every(x => S.keys.includes(x.id));
@@ -13708,7 +14132,7 @@ function goMap(opt = {}) {
   me.innerHTML = `<div class="flip"><div class="hop">${hero('happy')}</div></div>`;
   placeMe(P(from)); lastSpot = target;
   if (opt.instant) { armHint(); return; }
-  if (STATIONS.every(x => S.keys.includes(x.id)) && !rescued) G.say(L.allKeys()); else if (rescued) G.say(L.mapDone()); else G.say(L.map());
+  if (opt.switched) G.say([L2.ch1Back(), L.map()]); else if (STATIONS.every(x => S.keys.includes(x.id)) && !rescued) G.say(L.allKeys()); else if (rescued) G.say(L.mapDone()); else G.say(L.map());
   (async () => {
     if (flyIdx >= 0) { await wait(350); if (tok !== mapTok) return; await flyKey(P(flyIdx), flyIdx); }
     if (tok !== mapTok) return;
@@ -13732,7 +14156,7 @@ function goMap3D(opt, tok, m) {
   fitLabels();
   lastSpot = target;
   if (opt.instant) { armHint(); return; }
-  if (all && !rescued) G.say(L.allKeys()); else if (rescued) G.say(L.mapDone()); else G.say(L.map());
+  if (opt.switched) G.say([L2.ch1Back(), L.map()]); else if (all && !rescued) G.say(L.allKeys()); else if (rescued) G.say(L.mapDone()); else G.say(L.map());
   (async () => {
     if (flyIdx >= 0) {
       await wait(400); if (tok !== mapTok) return;
@@ -13767,16 +14191,18 @@ function armHint() {
     sp.classList.add('hint');
     const h = $('#hand'), x = parseFloat(sp.style.left), y = parseFloat(sp.style.top);
     const w3 = $('#map').classList.contains('w3d'), dx = w3 ? Math.min(150, (parseFloat(sp.style.width) || 120) * 0.32) + 6 : 66;
-    if (w3) W3D.hint(+sp.dataset.i);
+    if (w3) W3D.hint(sp.dataset.j != null ? +sp.dataset.j : +sp.dataset.i);
     const right = x + dx + 104 < innerWidth;
     h.style.left = (right ? x + dx : x - dx - 84) + 'px'; h.style.top = (y - 50) + 'px';
     h.textContent = right ? '👈' : '👉'; h.style.display = 'block';
-    G.say(L.map());
+    G.say(mapCh === 2 && !nextOk2() ? L2.festLocked() : L.map());
   }, 5000);
 }
 $('#map').addEventListener('pointerdown', () => { if ($('#map').classList.contains('on')) armHint(); });
 $('#spots').addEventListener('click', async e => {
   const b = e.target.closest('.spot'); if (!b) return;
+  if (Date.now() - swipeAt < 450) return;
+  if (b.dataset.j != null) return spotTap2(b);
   if ($('#map').classList.contains('w3d') && W3D.ok) return spotTap3D(b);
   G.sfx('tap'); stopHint(); const i = +b.dataset.i;
   if (i === 5) { if (STATIONS.every(x => S.keys.includes(x.id))) startStory(RESCUE); else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); G.say(L.locked()); } return; }
@@ -13807,6 +14233,156 @@ async function spotTap3D(b) {
   const ok = await W3D.walkTo(i, { lesson: true });
   if (!ok || !$('#map').classList.contains('on')) return;
   lastSpot = i; runLesson(les);
+}
+// ---------- Chương 2: 15 đảo trong 3 vùng (Biển Chữ, Núi Số, Rừng Khám Phá) + Lễ Hội Ngôi Sao
+const CH2 = [
+  ['boat', 'Thuyền Chữ'], ['rhyme', 'Ghép Vần'], ['read', 'Đọc Câu'], ['caps', 'Chữ Hoa'], ['memory', 'Lật Thẻ'],
+  ['bond', 'Tách Số'], ['compare', 'Lớn Bé'], ['tens', 'Bó Que'], ['hop', 'Nhảy Số'], ['pattern', 'Quy Luật'],
+  ['phonics', 'Tiếng Anh'], ['beans', 'Đậu Thần'], ['sort', 'Săn Đồ'], ['story', 'Kể Chuyện'], ['simon', 'Nghe Làm'],
+].map(([id, short]) => ({ id, short }));
+const L2 = (window.W3D && W3D.lines) || { ch2Intro: () => '', ch1Back: () => '', beansToday: () => '', festLocked: () => '', ch2Done: () => '' };
+let mapCh = G.LS.get('mapCh', 1) === 2 ? 2 : 1, lastSpot2 = null, swipeAt = 0;
+const les2 = id => G.LESSONS.find(l => l.id === id);
+const done2 = () => CH2.map(c => S.keys.includes(c.id));
+const nextIdx2 = () => CH2.findIndex(c => !S.keys.includes(c.id));
+const nextOk2 = () => nextIdx2() >= 0 || CH2.every(c => S.keys.includes(c.id));
+function beansInfo() {
+  const pad = n => String(n).padStart(2, '0'), d = new Date();
+  const day = G.BEANS_DAY || `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const m = G.LS.get('beans', null);
+  return { days: m && Array.isArray(m.days) ? m.days.length : 0, today: !!G.LS.get('beans_' + day, null) };
+}
+function setCh(c) { mapCh = c; G.LS.set('mapCh', c); }
+// the map opens on the chapter of the last-played lesson
+document.addEventListener('bum:screen', e => {
+  if (!e.detail || e.detail.id !== 'lesson' || !G.curLesson) return;
+  const j = CH2.findIndex(c => c.id === G.curLesson);
+  if (j >= 0) { setCh(2); lastSpot2 = j; }
+  else if (STATIONS.some(x => x.id === G.curLesson)) setCh(1);
+});
+function drawChNav() {
+  const n = $('#chNav');
+  n.className = mapCh === 1 ? 'r' : 'l';
+  n.innerHTML = mapCh === 1 ? '🎪<i>➜</i><b>2</b>' : '🏰<i>⬅</i><b>1</b>';
+}
+function switchCh(c) {
+  if (c === mapCh || (window.W3D && W3D.ok && (W3D.busy || W3D.flying()))) return;
+  G.sfx('tap'); stopHint(); setCh(c);
+  goMap({ switched: true });
+}
+$('#chNav').onclick = e => { e.stopPropagation(); switchCh(mapCh === 1 ? 2 : 1); };
+{ let sx = 0, sy = 0, st0 = 0;
+  $('#map').addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; st0 = Date.now(); });
+  $('#map').addEventListener('pointerup', e => {
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Date.now() - st0 > 2000 || Math.abs(dx) < 130 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    if (e.target.closest && e.target.closest('.top,#chNav')) return;
+    swipeAt = Date.now();
+    switchCh(dx < 0 ? 2 : 1);
+  });
+}
+// 2D fallback layout: same arrangement as the 3D chapter-2 world
+function geom2() {
+  const lay = (window.W3D && W3D.ch2Layout && W3D.ch2Layout()) || CH2.map((c, j) => ({ id: c.id, x: -12 + (j % 5) * 5 + Math.floor(j / 5) * 1.2, z: -4 + Math.floor(j / 5) * 4, reg: Math.floor(j / 5) })).concat([{ id: 'fest', x: 11.6, z: -6.6, reg: 3 }]);
+  const W = innerWidth, H = innerHeight, x0 = -14.5, x1 = 13, z0 = -7.6, z1 = 6.4;
+  return lay.map(n => ({ x: W * (0.15 + 0.8 * (n.x - x0) / (x1 - x0)), y: H * (0.24 + 0.62 * (n.z - z0) / (z1 - z0)), reg: n.reg }));
+}
+function bg2(el, P) {
+  const W = innerWidth, H = innerHeight, rx = [0, P[4].x + (P[5].x - P[4].x) / 2, P[9].x + (P[10].x - P[9].x) / 2 + 10, W];
+  const path = P.map(p => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' ');
+  el.style.background = '';
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs>
+<linearGradient id="g2a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdcff"/><stop offset="1" stop-color="#3fb6ec"/></linearGradient>
+<linearGradient id="g2b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c2"/><stop offset="1" stop-color="#9be38a"/></linearGradient>
+<linearGradient id="g2c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9f0a0"/><stop offset="1" stop-color="#4fbf5a"/></linearGradient></defs>
+<rect x="0" y="0" width="${rx[1]}" height="${H}" fill="url(#g2a)"/><rect x="${rx[1]}" y="0" width="${rx[2] - rx[1]}" height="${H}" fill="url(#g2b)"/><rect x="${rx[2]}" y="0" width="${W - rx[2]}" height="${H}" fill="url(#g2c)"/>
+${[0.3, 0.55, 0.8].map(f => `<path d="M10 ${H * f} q30 -16 60 0 t60 0 t60 0" fill="none" stroke="#fff" stroke-width="5" opacity=".6" stroke-linecap="round"/>`).join('')}
+${[0.25, 0.5, 0.75].map((f, k) => { const cx = rx[1] + (rx[2] - rx[1]) * f, b = H * 0.2; return `<path d="M${cx - 70} ${b} L${cx} ${b - 90 - k * 10} L${cx + 70} ${b} Z" fill="#c4b4e0" stroke="#2b2140" stroke-width="5" stroke-linejoin="round"/>`; }).join('')}
+${[0.15, 0.4, 0.65, 0.9].map(f => { const cx = rx[2] + (W - rx[2]) * f, b = H * 0.2; return `<rect x="${cx - 6}" y="${b - 30}" width="12" height="30" fill="#8a5a2b"/><circle cx="${cx}" cy="${b - 46}" r="30" fill="#3fae55" stroke="#2b2140" stroke-width="5"/>`; }).join('')}
+<polyline points="${path}" fill="none" stroke="#fffaf0" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+<polyline points="${path}" fill="none" stroke="#e0b97a" stroke-width="6" stroke-dasharray="2 22" stroke-linecap="round"/>
+${['🌊 Biển Chữ', '⛰️ Núi Số', '🌳 Rừng Khám Phá'].map((t, k) => `<text x="${(rx[k] + rx[k + 1]) / 2}" y="${H * 0.2}" text-anchor="middle" font-size="30" font-weight="800" fill="#2b2140" stroke="#fffaf0" stroke-width="8" paint-order="stroke">${t}</text>`).join('')}
+</svg>`;
+}
+function goMap2(opt, tok, u3) {
+  const P2 = u3 ? null : geom2();
+  const dn = done2(), ni = nextIdx2(), all2 = dn.every(Boolean), bi = beansInfo();
+  const fly = pendingKey && CH2.some(c => c.id === pendingKey) ? pendingKey : null; if (fly) pendingKey = null;
+  const flyJ = fly ? CH2.findIndex(c => c.id === fly) : -1;
+  $('#spots').innerHTML = CH2.map((c, j) => {
+    const L = les2(c.id), ic = (L && L.icon) || '⭐';
+    const cls = (dn[j] ? 'done' : (j === ni ? 'next' : '')) + (c.id === 'beans' && !bi.today ? ' today' : '');
+    const pos = P2 ? `style="left:${P2[j].x}px;top:${P2[j].y}px"` : '';
+    return `<button class="spot s2 ${cls}" data-j="${j}" data-l="${c.id}" ${pos} aria-label="${(L && L.title) || c.short}"><span class="ic">${ic}</span><span class="lbl"><b>${ic}</b>${c.short}</span></button>`;
+  }).join('') + `<button class="spot s2 ${all2 ? 'won' : 'locked'}" data-j="15" data-l="fest" ${P2 ? `style="left:${P2[15].x}px;top:${P2[15].y}px"` : ''} aria-label="Lễ Hội Ngôi Sao"><span class="ic">🎪</span><span class="lbl"><b>🎪</b>Lễ Hội</span></button>`;
+  $('#starN').textContent = S.stars;
+  const cnt = dn.filter(Boolean).length - (flyJ >= 0 ? 1 : 0);
+  $('#keyRow').innerHTML = `<span class="got" style="font-size:30px">🚩</span><b id="flagN" style="font-size:28px">${cnt}/15</b>`;
+  $('#doneBadge').style.display = 'none';
+  const target = ni >= 0 ? ni : 15;
+  const from = (lastSpot2 != null && !opt.instant) ? lastSpot2 : target;
+  const say = () => {
+    if (opt.switched) G.say([L2.ch2Intro(), ...(bi.today ? [] : [L2.beansToday()])]);
+    else if (all2 && flyJ < 0) G.say(L2.ch2Done());
+    else if (!bi.today) G.say([L.map(), L2.beansToday()]);
+    else G.say(L.map());
+  };
+  const finish = async () => {
+    if (flyJ >= 0) { const n = $('#flagN'); if (n) n.textContent = dn.filter(Boolean).length + '/15'; G.sfx('star'); }
+    if (flyJ >= 0 && all2) { G.sfx('win'); fireworks(3500); await G.say(L2.ch2Done()); }
+  };
+  if (u3) {
+    W3D.bindSpots($('#spots'));
+    W3D.onSettle = () => { if ($('#map').classList.contains('on')) fitLabels(); };
+    W3D.enter({ chap: 2, done2: dn, next2: ni, all2, beansDays: bi.days, beansToday: bi.today, fly2: flyJ }, { at: from, focus: opt.instant || opt.switched ? null : from, instant: !!opt.instant });
+    fitLabels(); lastSpot2 = target;
+    if (opt.instant) { armHint(); return; }
+    say();
+    (async () => {
+      if (opt.switched) { await wait(1900); if (tok !== mapTok) return; fitLabels(); }
+      if (flyJ >= 0) { await wait(500); if (tok !== mapTok) return; await W3D.popFlag(flyJ); if (tok !== mapTok) return; await finish(); if (tok !== mapTok) return; }
+      if (from !== target) { await W3D.walkTo(target); if (tok !== mapTok) return; }
+      armHint();
+    })();
+    return;
+  }
+  bg2($('#bgMap'), P2);
+  fitLabels();
+  const me = $('#me');
+  me.classList.remove('walk');
+  me.innerHTML = `<div class="flip"><div class="hop">${hero('happy')}</div></div>`;
+  placeMe(P2[from]); lastSpot2 = target;
+  if (opt.instant) { armHint(); return; }
+  say();
+  (async () => {
+    if (flyJ >= 0) { await wait(400); if (tok !== mapTok) return; const p = P2[flyJ]; G.burst(p.x, p.y); G.sfx('pop'); await finish(); if (tok !== mapTok) return; }
+    if (from !== target) {
+      const a = P2[from], b = P2[target];
+      me.querySelector('.flip').classList.toggle('l', b.x < a.x);
+      void me.offsetWidth; me.classList.add('walk'); placeMe(b);
+      await wait(1550); if (tok !== mapTok) return;
+      me.classList.remove('walk'); me.querySelector('.flip').classList.remove('l');
+    }
+    armHint();
+  })();
+}
+async function spotTap2(b) {
+  const u3 = $('#map').classList.contains('w3d') && window.W3D && W3D.ok;
+  if (u3 && (W3D.busy || W3D.flying())) return;
+  G.sfx('tap'); stopHint(); const j = +b.dataset.j;
+  if (j === 15) {
+    if (!CH2.every(c => S.keys.includes(c.id))) { if (u3) W3D.shake(15); else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } G.say(L2.festLocked()); return; }
+    mapTok++;
+    if (u3) await W3D.walkTo(15);
+    G.sfx('win'); fireworks(3500); G.say(L2.ch2Done()); lastSpot2 = 15; armHint();
+    return;
+  }
+  const c = CH2[j], les = les2(c.id);
+  if (!les) { if (u3) W3D.shake(j); G.say('Vùng này đang được xây, con chọn vùng khác nhé.'); return; }
+  mapTok++; G.say(les.title);
+  if (u3) { const ok = await W3D.walkTo(j, { lesson: true }); if (!ok || !$('#map').classList.contains('on')) return; }
+  else { const me = $('#me'), P2 = geom2(); me.classList.add('walk'); placeMe(P2[j]); await G.sleep(700); me.classList.remove('walk'); }
+  lastSpot2 = j; setCh(2); runLesson(les);
 }
 $('#toCreator').onclick = () => { G.sfx('tap'); openCreator(false); };
 document.addEventListener('g-stars', () => { const n = $('#starN'); if (n) n.textContent = S.stars; });
