@@ -135,13 +135,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .spot.locked{background:#d9d4e3;border-color:#a99fbd}
 .spot.locked .ic{filter:grayscale(1) brightness(.8);opacity:.55}
 .spot.locked::after{content:"🔒";position:absolute;right:-18px;bottom:-10px;font-size:58px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
-#chNav{position:absolute;top:50%;z-index:6;width:118px;height:118px;margin-top:-59px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffd23f 60%,#ffb020);border:6px solid #fff;box-shadow:0 8px 0 rgba(43,33,64,.25),0 0 0 0 rgba(255,210,63,.7);display:flex;align-items:center;justify-content:center;font-size:58px;line-height:1;animation:chGlow 1.6s ease-in-out infinite}
-#chNav.r{right:14px}#chNav.l{left:14px}
-#chNav i{position:absolute;font-style:normal;font-size:40px;color:#2b2140;text-shadow:0 2px 0 #fff;bottom:-8px}
-#chNav.r i{right:-6px}#chNav.l i{left:-6px}
-#chNav b{position:absolute;top:-10px;width:40px;height:40px;border-radius:50%;background:#ff7aa2;color:#fff;font-size:26px;line-height:40px;border:3px solid #fff}
-#chNav.r b{left:-8px}#chNav.l b{right:-8px}
-#chNav:active{transform:scale(.94)}
+.chNav{position:absolute;top:50%;z-index:6;width:118px;height:118px;margin-top:-59px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffd23f 60%,#ffb020);border:6px solid #fff;box-shadow:0 8px 0 rgba(43,33,64,.25),0 0 0 0 rgba(255,210,63,.7);display:flex;align-items:center;justify-content:center;font-size:58px;line-height:1;animation:chGlow 1.6s ease-in-out infinite}
+.chNav.r{right:14px}.chNav.l{left:14px}
+.chNav i{position:absolute;font-style:normal;font-size:40px;color:#2b2140;text-shadow:0 2px 0 #fff;bottom:-8px}
+.chNav.r i{right:-6px}.chNav.l i{left:-6px}
+.chNav b{position:absolute;top:-10px;width:40px;height:40px;border-radius:50%;background:#ff7aa2;color:#fff;font-size:26px;line-height:40px;border:3px solid #fff}
+.chNav.r b{left:-8px}.chNav.l b{right:-8px}
+.chNav:active{transform:scale(.94)}
+#chNav3{top:auto;bottom:22px;margin-top:0}
+#map.lift #spots,#map.lift .chNav,#map.lift #hand{visibility:hidden}
 @keyframes chGlow{50%{box-shadow:0 8px 0 rgba(43,33,64,.25),0 0 0 18px rgba(255,210,63,0)}0%{box-shadow:0 8px 0 rgba(43,33,64,.25),0 0 0 0 rgba(255,210,63,.7)}}
 .spot.s2{width:100px;height:100px;margin:-50px 0 0 -50px;font-size:48px}
 .spot.s2.done::after{content:"🚩"}
@@ -258,7 +260,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div id="me"></div>
   <div id="hand">👆</div>
   <div id="doneBadge">🏆 Hành trình hoàn thành!</div>
-  <button id="chNav" aria-label="Đổi chương"></button>
+  <button id="chNav" class="chNav" aria-label="Đổi chương"></button>
+  <button id="chNav3" class="chNav r" aria-label="Sang Chương 3">🚀<i>➜</i><b>3</b></button>
   <div class="top">
     <button class="ibtn" id="toCreator" aria-label="Nhân vật">👕</button>
     <div class="pill"><span>⭐ <b id="starN">0</b></span><span class="keys" id="keyRow"></span></div>
@@ -1434,7 +1437,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   // ---------- âm thanh: file giọng đọc dựng sẵn (audio.json) + dự phòng speechSynthesis
   const AUDIO = {};             // text đã chuẩn hoá -> objectURL
   G.norm = t => t.trim().replace(/\s+/g, ' ');
-  G.loadAudio = async (url = ['audio1.json', 'audio2.json']) => {
+  G.loadAudio = async (url = ['audio1.json', 'audio2.json', 'audio3.json']) => {
     if (Array.isArray(url)) { await Promise.all(url.map(u => G.loadAudio(u))); return; }
     try {
       const j = await (await fetch(url)).json();
@@ -2565,7 +2568,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   G.registerLesson({
     id: 'cards', title: 'Rừng Thẻ Chữ', place: 'forest', icon: '🌳',
     phrases() {
-      const out = [C.how, C.end];
+      const out = ['Mình làm xong việc này đã!', C.how, C.end];
       for (const p of Object.keys(PAIRS)) {
         out.push(C.intro(p));
         out.push(...CONTRAST[p]);
@@ -2635,7 +2638,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
       F.go(async () => {
         lockC(true);
-        await F.say([C.intro(p), C.how]);
+        await F.say(['Mình làm xong việc này đã!', C.intro(p), C.how]);
         let firstTry = 0;
         for (let i = 0; i < list.length; i++) {
           const [w, em, v] = list[i];
@@ -2721,7 +2724,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   G.registerLesson({
     id: 'hunt', title: 'Hang Khủng Long', place: 'cave', icon: '🦕',
     phrases() {
-      const out = [H.intro, ...STORY];
+      const out = ['Mình làm xong việc này đã!', H.intro, ...STORY];
       for (const t of ['ê', 'â']) {
         out.push(H.find(t), H.got(t), H.hint(t), H.end(t));
         for (let n = 1; n < NEED; n++) out.push(H.left(n, t));
@@ -2825,7 +2828,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       };
       F.go(async () => {
         hintB.disabled = true; hintB.classList.add('g-locked');
-        await F.say(H.intro);
+        await F.say(['Mình làm xong việc này đã!', H.intro]);
         for (let i = 0; i < sents.length; i++) {
           sents.forEach((s, j) => s.classList.toggle('reading', j === i));
           await F.say(STORY[i]);
@@ -2891,7 +2894,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   const hero = () => (G.state && G.state.heroName) || 'Bum';
 
   function phrases() {
-    const out = [P.hello(hero()), P.how, P.howTap, P.freeIntro, P.freeHow, P.needTwo, P.got, P.strange, P.again, P.end,
+    const out = ['Mình làm xong việc này đã!', P.hello(hero()), P.how, P.howTap, P.freeIntro, P.freeHow, P.needTwo, P.got, P.strange, P.again, P.end,
       P.redo, P.glow, P.spam, P.noPink, P.noBlack, P.swap];
     for (const o of WORDS) out.push(P.first(SOUND[o.parts[0]]), P.second(SOUND[o.parts[1]]));
     for (const o of WORDS) out.push(o.w, P.listen(o.w), P.build(o.w), P.readAlong(o.w));
@@ -3272,7 +3275,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
     try {
       main.innerHTML = '<div style="margin-top:110px;display:flex;gap:30px;align-items:center"><div class="LB-pic">🏡</div><div class="LB-tile">b</div><div style="font-size:90px">+</div><div class="LB-tile vow">a</div></div>';
-      await guard(G.say([P.hello(hero()), P.how, P.howTap]));
+      await guard(G.say(['Mình làm xong việc này đã!', P.hello(hero()), P.how, P.howTap]));
       for (let i = 0; i < ROUNDS.length; i++) await wordRound(ROUNDS[i], i);
       await freeRound();
       setDot(dots.length);
@@ -3318,7 +3321,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   function range(from, to, step) { const o = []; for (let i = from; step > 0 ? i <= to : i >= to; i += step) o.push(i); return o; }
 
   const T = {
-    intro: ['Chào mừng con đến Núi Que Tính!', 'Mình cùng làm toán với que tính để leo lên đỉnh núi nhé.'],
+    intro: ['Mình làm xong việc này đã!', 'Chào mừng con đến Núi Que Tính!', 'Mình cùng làm toán với que tính để leo lên đỉnh núi nhé.'],
     tapOn: 'Con chạm vào từng que để đếm tiếp nhé.',
     tapDown: 'Con chạm vào từng que để bớt đi nhé.',
     tapAll: 'Con chạm vào từng que để đếm nhé.',
@@ -3762,6 +3765,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     ];
   }
   const INTRO = () => [
+    'Mình làm xong việc này đã!',
     'Chào mừng con đến Đảo Nghe Hết Câu!',
     'Bạn khủng long sẽ hỏi con. Con nghe hết câu, đếm thầm một, hai, ba, rồi mới trả lời nhé.',
   ];
@@ -4925,7 +4929,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
   const T = {
-    intro: ['Chào mừng con đến Cầu Tách Số!', 'Quái Mây nghịch ngợm giấu kẹo dưới chén.', 'Con đoán xem dưới chén có mấy viên kẹo nhé.'],
+    intro: ['Mình làm xong việc này đã!', 'Chào mừng con đến Cầu Tách Số!', 'Quái Mây nghịch ngợm giấu kẹo dưới chén.', 'Con đoán xem dưới chén có mấy viên kẹo nhé.'],
     have: t => 'Con có ' + N(t) + ' viên kẹo.',
     hide: 'Quái Mây giấu kẹo dưới chén!',
     qA: (t, v) => cap(N(t)) + ' gồm ' + N(v) + ' và mấy?',
@@ -5588,7 +5592,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
   // ---------- câu đọc
   const T = {
-    intro: ['Chào mừng con đến Đầm Khủng Long!', 'Bé khủng long đói bụng lắm.', 'Bé chỉ ăn phần nhiều hơn thôi.'],
+    intro: ['Mình làm xong việc này đã!', 'Chào mừng con đến Đầm Khủng Long!', 'Bé khủng long đói bụng lắm.', 'Bé chỉ ăn phần nhiều hơn thôi.'],
     qPileBig: 'Phần nào nhiều hơn?',
     qPileSmall: 'Phần nào ít hơn?',
     qNumBig: 'Số nào lớn hơn?',
@@ -5650,23 +5654,66 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     }
     return `<svg viewBox="0 0 120 120" width="${size}" height="${size}">${s}</svg>`;
   }
-  // bé khủng long (tự vẽ), há miệng khi mood='open'
+  // bé khủng long (tự vẽ). Lớp trên .cmp-dino: open (chờ ăn), wide (há to), shut (ngậm), chew (nhai), happy (mắt cười)
+  // --fat: độ to của bụng (1 = bình thường)
   function babyDino() {
+    const eye = x => `<ellipse cx="${x}" cy="40" rx="12" ry="13" fill="#fff" stroke="${O}" stroke-width="4"/><circle cx="${x + 1}" cy="43" r="7" fill="${O}"/><circle cx="${x - 2}" cy="39" r="2.6" fill="#fff"/>`;
     return `<svg viewBox="0 0 220 190" class="cmp-dsvg">
-      <path d="M 150 140 Q 200 140 212 104 Q 216 98 214 112 Q 206 162 150 164 Z" fill="#6fcf5a" stroke="${O}" stroke-width="5"/>
-      <ellipse cx="110" cy="138" rx="56" ry="44" fill="#6fcf5a" stroke="${O}" stroke-width="5"/>
-      <ellipse cx="110" cy="146" rx="32" ry="28" fill="#fff3c4" stroke="${O}" stroke-width="4"/>
-      <path d="M 78 176 Q 76 188 92 188 Q 104 188 102 176 Z M 118 176 Q 116 188 132 188 Q 146 188 142 176 Z" fill="#6fcf5a" stroke="${O}" stroke-width="4"/>
-      <g class="cmp-head">
-        <path d="M 52 70 C 46 26 80 10 110 10 C 142 10 174 26 168 70 Z" fill="#6fcf5a" stroke="${O}" stroke-width="5"/>
-        <path d="M 60 62 l 8 10 l 8 -8 M 144 62 l 8 10 l 8 -8" fill="#fff" stroke="${O}" stroke-width="3"/>
-        <ellipse cx="86" cy="40" rx="12" ry="13" fill="#fff" stroke="${O}" stroke-width="4"/><circle cx="88" cy="42" r="7" fill="${O}"/><circle cx="85" cy="38" r="2.6" fill="#fff"/>
-        <ellipse cx="134" cy="40" rx="12" ry="13" fill="#fff" stroke="${O}" stroke-width="4"/><circle cx="136" cy="42" r="7" fill="${O}"/><circle cx="133" cy="38" r="2.6" fill="#fff"/>
-        <ellipse cx="64" cy="56" rx="9" ry="5" fill="#ff8fa3" opacity=".6"/><ellipse cx="156" cy="56" rx="9" ry="5" fill="#ff8fa3" opacity=".6"/>
+      <path class="cmp-tail" d="M 150 140 Q 200 140 212 104 Q 216 98 214 112 Q 206 162 150 164 Z" fill="#6fcf5a" stroke="${O}" stroke-width="5"/>
+      <path d="M 78 172 Q 76 188 92 188 Q 104 188 102 172 Z M 118 172 Q 116 188 132 188 Q 146 188 142 172 Z" fill="#6fcf5a" stroke="${O}" stroke-width="4"/>
+      <g class="cmp-tum">
+        <ellipse cx="110" cy="138" rx="56" ry="42" fill="#6fcf5a" stroke="${O}" stroke-width="5"/>
+        <ellipse cx="110" cy="146" rx="34" ry="28" fill="#fff3c4" stroke="${O}" stroke-width="4"/>
+        <circle class="cmp-lump" cx="110" cy="112" r="15" fill="#ffe08a" stroke="${O}" stroke-width="3"/>
       </g>
-      <path class="cmp-jaw" d="M 54 70 Q 110 66 166 70 Q 160 104 110 104 Q 60 104 54 70 Z" fill="#9e2f3d" stroke="${O}" stroke-width="5"/>
-      <path class="cmp-jaw" d="M 84 92 Q 110 82 136 92 Q 124 102 110 102 Q 96 102 84 92 Z" fill="#ff8fa3"/>
+      <path class="cmp-arm" d="M 62 122 Q 44 128 50 144 Q 60 150 70 138 Z" fill="#6fcf5a" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+      <path class="cmp-arm r" d="M 158 122 Q 176 128 170 144 Q 160 150 150 138 Z" fill="#6fcf5a" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M 84 76 L 80 112 H 140 L 136 76" fill="#6fcf5a" stroke="${O}" stroke-width="5"/><rect x="84" y="98" width="52" height="18" fill="#6fcf5a"/>
+      <g class="cmp-hd">
+        <g class="cmp-mouth">
+          <path d="M 54 64 Q 56 114 110 114 Q 164 114 166 64 Z" fill="#5fbf4a" stroke="${O}" stroke-width="5" vector-effect="non-scaling-stroke"/>
+          <path d="M 64 64 Q 68 102 110 102 Q 152 102 156 64 Z" fill="#9e2f3d"/>
+          <path d="M 82 94 Q 92 80 110 86 Q 128 80 138 94 Q 126 102 110 102 Q 94 102 82 94 Z" fill="#ff8fa3"/>
+        </g>
+        <path d="M 70 66 l 8 13 l 8 -11 Z M 92 68 l 7 11 l 7 -11 Z M 114 68 l 7 11 l 7 -11 Z M 134 68 l 8 11 l 8 -13 Z" fill="#fff" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M 92 12 l 8 -15 l 10 12 l 10 -12 l 8 15 Z" fill="#ffb03a" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M 52 66 C 46 26 80 10 110 10 C 142 10 174 26 168 66 Q 110 78 52 66 Z" fill="#6fcf5a" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+        <g class="cmp-eo">${eye(86)}${eye(134)}</g>
+        <path class="cmp-eh" d="M 74 44 Q 86 26 98 44 M 122 44 Q 134 26 146 44" fill="none" stroke="${O}" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="103" cy="55" r="2.5" fill="${O}"/><circle cx="117" cy="55" r="2.5" fill="${O}"/>
+        <ellipse class="cmp-ck" cx="62" cy="60" rx="10" ry="6" fill="#ff8fa3" opacity=".75"/><ellipse class="cmp-ck r" cx="158" cy="60" rx="10" ry="6" fill="#ff8fa3" opacity=".75"/>
+      </g>
+      <path class="cmp-drool" d="M 146 84 q 9 14 0 19 q -9 -5 0 -19 Z" fill="#9fe0ff" stroke="${O}" stroke-width="2.5"/>
     </svg>`;
+  }
+
+  // ---------- tiếng nhai / nuốt / ợ (WebAudio, không cần file)
+  let ac = null;
+  function eatSfx(kind) {
+    if (G.MUTE) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime, out = ac.createGain(); out.connect(ac.destination);
+      if (kind === 'crunch') {
+        const n = Math.floor(ac.sampleRate * .11), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2) * (Math.random() < .35 ? 1 : .35);
+        const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = buf; s.playbackRate.value = .85 + Math.random() * .4;
+        f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .7; out.gain.value = .5; s.connect(f).connect(out); s.start(t);
+        return;
+      }
+      const o = ac.createOscillator(), len = kind === 'gulp' ? .24 : .42;
+      if (kind === 'gulp') { o.type = 'sine'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(110, t + .13); o.frequency.exponentialRampToValueAtTime(230, t + len); }
+      else { o.type = 'sawtooth'; for (let i = 0; i <= 8; i++) o.frequency.linearRampToValueAtTime(i % 2 ? 105 : 78, t + i * len / 8); }
+      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = kind === 'gulp' ? 1200 : 480;
+      out.gain.setValueAtTime(.001, t); out.gain.linearRampToValueAtTime(.24, t + .03); out.gain.exponentialRampToValueAtTime(.001, t + len);
+      o.connect(f).connect(out); o.start(t); o.stop(t + len + .02);
+    } catch (e) {}
+  }
+  // vết cắn: phần còn lại sau khi mất `cut` (0..1) tính từ trên xuống, mép lượn hình răng
+  function biteClip(cut) {
+    const p = []; for (let x = 0; x <= 100; x += 4) p.push(`${x}% ${(cut * 100 + 9 * Math.abs(Math.sin(x / 100 * Math.PI * 3))).toFixed(1)}%`);
+    return `polygon(${p.join(',')},100% 100%,0% 100%)`;
   }
 
   const CSS = `
@@ -5677,13 +5724,48 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   .cmp-prog{position:absolute;left:124px;right:250px;top:22px;height:76px;display:flex;gap:8px;justify-content:center;align-items:center;background:rgba(255,250,240,.88);border-radius:40px;z-index:5}
   .cmp-pi{width:50px;height:50px;border-radius:50%;background:#e6e0d4;display:flex;align-items:center;justify-content:center;font-size:28px;border:4px solid #fff}
   .cmp-pi.done{background:#fff3c4;border-color:#ffd23f}.cmp-pi.cur{background:#ff7aa2;transform:scale(1.15)}
-  .cmp-dino{position:absolute;left:540px;top:108px;width:220px;height:190px;z-index:4;transition:transform .3s}
+  .cmp-dino{position:absolute;left:540px;top:108px;width:220px;height:190px;z-index:4;--fat:1;transform-origin:50% 100%;transition:transform .32s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
   .cmp-dsvg{width:100%;height:100%;overflow:visible}
-  .cmp-dino .cmp-jaw{transition:transform .2s;transform-origin:110px 70px}
-  .cmp-dino.open .cmp-jaw{transform:scaleY(1.5)}
-  .cmp-dino.chomp{animation:cmp-chomp .5s 2}
-  .cmp-dino.sad{transform:rotate(-6deg)}
-  @keyframes cmp-chomp{0%,100%{transform:scale(1)}50%{transform:scale(1.12,.9)}}
+  .cmp-dsvg>*,.cmp-hd *{transform-box:view-box}
+  .cmp-mouth{transform-origin:110px 64px;transform:scaleY(.62);transition:transform .09s}
+  .cmp-hd{transform-origin:110px 80px;transition:transform .09s}
+  .cmp-tum{transform-origin:110px 176px;transform:scale(var(--fat),calc(1 + (var(--fat) - 1)*.55));transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+  .cmp-arm{transform-origin:70px 126px}.cmp-arm.r{transform-origin:150px 126px}
+  .cmp-tail{transform-origin:150px 152px;animation:cmp-wag 1.1s ease-in-out infinite alternate}
+  .cmp-eh,.cmp-lump,.cmp-drool{opacity:0}
+  .cmp-ck{transform-origin:62px 60px}.cmp-ck.r{transform-origin:158px 60px}
+  .cmp-dino.open .cmp-mouth{animation:cmp-hungry .8s ease-in-out infinite alternate}
+  .cmp-dino.open .cmp-drool{animation:cmp-drool 1.6s ease-in infinite}
+  .cmp-dino.wide .cmp-mouth{animation:none;transform:scaleY(1.55)}.cmp-dino.wide .cmp-hd{transform:translateY(-12px)}
+  .cmp-dino.shut .cmp-mouth{animation:none;transform:scaleY(.3)}.cmp-dino.shut .cmp-hd{transform:translateY(16px)}.cmp-dino.chew .cmp-hd{transform:translateY(12px)}
+  .cmp-dino.happy .cmp-eo{opacity:0}.cmp-dino.happy .cmp-eh{opacity:1}
+  .cmp-dino.happy .cmp-arm{animation:cmp-pat .24s ease-in-out infinite alternate}.cmp-dino.happy .cmp-arm.r{animation-name:cmp-patr}
+  .cmp-dino.chew .cmp-mouth{animation:cmp-chew .2s ease-in-out infinite alternate}
+  .cmp-dino.chew .cmp-ck{animation:cmp-puff .4s ease-in-out infinite alternate}.cmp-dino.chew .cmp-ck.r{animation-delay:-.4s}
+  .cmp-dino.gulp .cmp-lump{animation:cmp-lump .42s ease-in}
+  .cmp-dino.dance .cmp-dsvg{animation:cmp-dance .5s ease-in-out infinite}
+  .cmp-dino.sad .cmp-dsvg{animation:cmp-nope .3s ease-in-out 3}
+  .cmp-dsvg{transform-origin:50% 100%}
+  @keyframes cmp-wag{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+  @keyframes cmp-hungry{from{transform:scaleY(.75)}to{transform:scaleY(1.1)}}
+  @keyframes cmp-drool{0%,20%{opacity:0;transform:translateY(-4px)}40%{opacity:1}100%{opacity:0;transform:translateY(46px)}}
+  @keyframes cmp-chew{from{transform:scaleY(.3) translateX(-4px)}to{transform:scaleY(.55) translateX(4px)}}
+  @keyframes cmp-puff{from{transform:scale(1)}to{transform:scale(2,2.4)}}
+  @keyframes cmp-lump{0%{opacity:1;transform:translateY(-14px)}80%{opacity:1}100%{opacity:0;transform:translateY(34px)}}
+  @keyframes cmp-pat{from{transform:rotate(0)}to{transform:rotate(-26deg)}}@keyframes cmp-patr{from{transform:rotate(0)}to{transform:rotate(26deg)}}
+  @keyframes cmp-dance{0%,100%{transform:rotate(-5deg)}25%,75%{transform:translateY(-12px) scale(.98,1.04)}50%{transform:rotate(5deg)}}
+  @keyframes cmp-nope{0%,100%{transform:none}25%{transform:translateX(-12px) rotate(-4deg)}75%{transform:translateX(12px) rotate(4deg)}}
+  .cmp-fly{position:absolute;left:0;top:0;z-index:5;font-size:48px;line-height:56px;pointer-events:none;will-change:transform}
+  .cmp-cookie{position:absolute;left:0;top:0;width:150px;height:150px;border-radius:50%;z-index:5;pointer-events:none;box-sizing:border-box;border:6px solid ${O};background:radial-gradient(circle at 22% 30%,#8a5a33 0 7px,transparent 8px),radial-gradient(circle at 78% 24%,#8a5a33 0 6px,transparent 7px),radial-gradient(circle at 82% 72%,#8a5a33 0 7px,transparent 8px),radial-gradient(circle at 20% 76%,#8a5a33 0 6px,transparent 7px),#f3c47c;display:flex;align-items:center;justify-content:center;font-size:92px;font-weight:900;color:${O};transition:transform .4s cubic-bezier(.4,0,.4,1)}
+  .cmp-crumb{position:absolute;left:0;top:0;z-index:6;border-radius:40% 60% 50% 50%;border:2px solid ${O};pointer-events:none;box-sizing:border-box}
+  .cmp-puffb{position:absolute;z-index:7;pointer-events:none;font-size:64px;font-weight:900;color:#e8457a;-webkit-text-stroke:8px #fff;paint-order:stroke fill}
+  .cmp-card.fed{opacity:.45;transform:scale(.94)}
+  .cmp-slot{transition:transform .25s}
+  .cmp-slot.snap svg{animation:cmp-snap .32s ease-in-out 3}
+  .cmp-slot.snapeq svg{animation:cmp-dance .5s ease-in-out 2}
+  @keyframes cmp-snap{0%,100%{transform:none}50%{transform:scale(1.18,.5)}}
+  .cmp-card.nib{animation:cmp-nib .32s ease-in-out 3}
+  @keyframes cmp-nib{0%,100%{transform:none}50%{transform:rotate(3deg) scale(.95)}}
   .cmp-row{position:absolute;left:280px;right:40px;top:318px;height:300px;display:flex;justify-content:center;align-items:center;gap:30px;z-index:3}
   .cmp-card{width:330px;height:290px;border-radius:40px;background:#fffaf0;border:6px solid ${O};box-shadow:0 8px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;position:relative;transition:transform .5s,opacity .5s,filter .3s;font-family:inherit;color:${O}}
   .cmp-card:active{transform:translateY(5px)}
@@ -5692,7 +5774,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   .cmp-card .lbl{font-size:64px;font-weight:900;line-height:1}
   .cmp-card .big{font-size:170px;font-weight:900;line-height:1}
   .cmp-card.no{opacity:.35;filter:grayscale(1);transform:scale(.9);pointer-events:none}
-  .cmp-card.eat{transform:translate(var(--ex),var(--ey)) scale(.15);opacity:0;transition:transform .7s ease-in,opacity .7s ease-in}
   .cmp-card.guide,.cmp-sb.guide{animation:cmp-glow 1s ease-in-out infinite;border-color:#ffbf00;background:#fff3c4}
   @keyframes cmp-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,191,0,.9),0 8px 0 rgba(0,0,0,.2)}50%{box-shadow:0 0 0 24px rgba(255,191,0,0),0 8px 0 rgba(0,0,0,.2)}}
   .cmp-card.g-locked,.cmp-sb.g-locked{opacity:.55}
@@ -5729,7 +5810,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   .cmp-capt svg{vertical-align:middle}
   .cmp-ok{position:absolute;left:50%;margin-left:-70px;bottom:40px;transform:translateX(-50%);min-width:400px;height:140px;border-radius:70px;background:#7ed957;border:6px solid ${O};box-shadow:0 8px 0 rgba(0,0,0,.2);font-size:50px;font-weight:900;z-index:7;animation:cmp-pop .5s;color:${O}}
   .cmp-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:7;background:rgba(255,250,240,.55)}
-  .cmp-end .big{font-size:170px;animation:cmp-pop .6s}.cmp-end .stars{font-size:110px;letter-spacing:10px}
+  .cmp-end .cmp-dino{position:relative;left:auto;top:auto;width:380px;height:328px}.cmp-end .stars{font-size:110px;letter-spacing:10px}
   .cmp-demo{position:absolute;left:290px;right:40px;top:330px;display:flex;justify-content:center;align-items:center;gap:30px;z-index:3;font-size:150px;font-weight:900;color:${O}}
   `;
 
@@ -5779,6 +5860,77 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       say(T.understood);
       await new Promise(r => b.onclick = () => { G.sfx('tap'); r(); });
       G.stop(); b.remove();
+    }
+
+    // ---- cảnh ăn
+    let meals = 0;
+    const DINO = ['open', 'wide', 'shut', 'chew', 'happy', 'gulp', 'dance', 'sad'];
+    const face = (...cs) => { DINO.forEach(c => dino.classList.toggle(c, cs.includes(c))); };
+    const setFat = extra => dino.style.setProperty('--fat', Math.min(1.5, 1 + meals * .045 + extra).toFixed(3));
+    const at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), o = root.getBoundingClientRect(); return [r.left - o.left + r.width * fx, r.top - o.top + r.height * fy]; };
+    const mouthAt = () => at(dino.querySelector('.cmp-mouth'), .5, .4);
+    const fx = (el, kf, ms, o = {}) => { const a = el.animate(kf, { duration: G.MUTE ? 50 : ms, fill: 'forwards', ...o }); return a; };
+    function crumbs(x, y, cols, n = 5) {
+      for (let i = 0; i < n; i++) {
+        const c = G.el('div', 'cmp-crumb'), s = 9 + Math.random() * 13; c.style.width = c.style.height = s + 'px'; c.style.background = cols[i % cols.length]; root.appendChild(c);
+        const dx = (Math.random() * 2 - 1) * 130, up = 8 + Math.random() * 36, rot = Math.random() * 500 - 250;
+        fx(c, [{ transform: `translate(${x}px,${y}px)`, easing: 'ease-out' }, { transform: `translate(${x + dx * .55}px,${y - up}px) rotate(${rot / 2}deg)`, offset: .35, easing: 'ease-in' },
+          { transform: `translate(${x + dx}px,${y + 150}px) rotate(${rot}deg)`, opacity: 1, offset: .85 }, { transform: `translate(${x + dx}px,${y + 165}px) rotate(${rot}deg)`, opacity: 0 }], 650 + Math.random() * 200).onfinish = () => c.remove();
+      }
+    }
+    function puff(txt, x, y, ms = 1000) {
+      const p = G.el('div', 'cmp-puffb', txt); p.style.left = x + 'px'; p.style.top = y + 'px'; root.appendChild(p);
+      fx(p, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.15) rotate(-6deg)', opacity: 1, offset: .25 }, { transform: 'translateY(-30px) rotate(4deg)', opacity: 1, offset: .75 }, { transform: 'translateY(-60px)', opacity: 0 }], ms).onfinish = () => p.remove();
+    }
+    // một miếng cắn: ngậm "rộp" rồi há ra
+    function bite(cols, again = true) {
+      const [x, y] = mouthAt(); face('shut'); eatSfx('crunch'); crumbs(x, y, cols);
+      fx(dino.firstElementChild, [{ transform: 'none' }, { transform: 'scale(1.07,.9)' }, { transform: 'none' }], 150, { fill: 'none' });
+      if (again) setTimeout(() => { if (alive && dino.classList.contains('shut')) face('wide'); }, G.MUTE ? 10 : 85);
+    }
+    async function swallow(burp) {
+      face('chew', 'happy'); await G.sleep(480); if (!alive) return;
+      meals++; face('shut', 'happy', 'gulp'); eatSfx('gulp'); await G.sleep(330); if (!alive) return;
+      setFat(.2); await G.sleep(160); if (!alive) return; setFat(0);
+      const [x, y] = mouthAt();
+      if (burp) { face('wide', 'happy'); eatSfx('burp'); puff('Ợ!', x + 90, y - 70); puff('💨', x + 150, y - 10, 1200); await G.sleep(480); if (!alive) return; }
+      else { puff('💚', x - 150, y - 60); puff('💚', x + 100, y - 90, 1200); }
+      dino.style.transform = ''; face('happy', 'dance');
+      await say(T.yum);
+    }
+    const lean = (card, y, k) => { const [cx] = at(card); dino.style.transform = `translate(${((cx - 650) * .6).toFixed(0)}px,${y}px) scale(${k})`; };
+    const FCOL = { '🍎': ['#ff5a5a', '#fff3d6'], '🍓': ['#ff4d6d', '#ffd23f'], '🍌': ['#ffe45c', '#fff6c9'], '🥕': ['#ff9a3d', '#7ed957'], '🍪': ['#d99a55', '#7a4a28'], '🍇': ['#a16bdc', '#d9b8ff'], '🍉': ['#ff5a6e', '#5fc23e'], '🥦': ['#5fbf4a', '#bff0a0'] };
+    // đống đồ ăn: từng miếng bay vào miệng, mỗi miếng một lần cắn
+    async function eatPile(card, food, burp) {
+      G.sfx('tap'); face('wide'); lean(card, 50, 1.25); await G.sleep(340); if (!alive) return;
+      const [mx, my] = mouthAt(), its = [...card.querySelectorAll('.cmp-items span')], gap = Math.max(150, Math.min(260, 1700 / its.length)), T0 = 360;
+      for (const s of its) {
+        if (!alive) return;
+        const [x, y] = at(s, 0, 0), w = s.offsetWidth / 2, f = G.el('div', 'cmp-fly', food); f.style.width = s.offsetWidth + 'px'; f.style.textAlign = 'center'; root.appendChild(f); s.style.visibility = 'hidden';
+        const ex = mx - w, ey = my - 28;
+        fx(f, [{ transform: `translate(${x}px,${y}px)`, easing: 'ease-out' }, { transform: `translate(${(x + ex) / 2}px,${Math.min(y, ey) - 40}px) scale(1.35) rotate(140deg)`, offset: .55, easing: 'ease-in' }, { transform: `translate(${ex}px,${ey}px) scale(.7) rotate(300deg)` }], T0)
+          .onfinish = () => { f.remove(); if (alive) { bite(FCOL[food] || ['#ffd23f']); meals += .02; setFat(0); } };
+        await G.sleep(gap);
+      }
+      await G.sleep(T0 + 60); if (!alive) return;
+      card.classList.add('fed'); await swallow(burp);
+    }
+    // số: thành chiếc bánh quy in số, khủng long cầm và gặm từ trên xuống
+    async function eatNumber(card, n, burp) {
+      G.sfx('tap'); const [cx, cy] = at(card), ck = G.el('div', 'cmp-cookie', String(n)), COL = ['#f3c47c', '#8a5a33', '#ffe0a8'];
+      const put = (x, y, k = 1) => { ck.style.transform = `translate(${x - 75}px,${y - 75}px) scale(${k})`; };
+      put(cx, cy, 1.25); root.appendChild(ck); card.firstElementChild.style.visibility = 'hidden'; card.classList.add('fed');
+      face('wide'); lean(card, 95, 1.35); await G.sleep(380); if (!alive) return;
+      const [mx, my] = mouthAt(); put(mx, my + 72); await G.sleep(430); if (!alive) return;
+      ck.style.transitionDuration = '.12s';
+      for (let i = 1; i <= 3; i++) {
+        ck.style.clipPath = biteClip(i * .23); bite(COL); await G.sleep(150); if (!alive) return;
+        put(mx, my + 72 - i * 30); await G.sleep(170); if (!alive) return;
+      }
+      put(mx, my, .3); await G.sleep(110); ck.remove(); if (!alive) return;
+      bite(COL, false); await G.sleep(110); if (!alive) return;
+      await swallow(burp);
+      card.firstElementChild.style.visibility = '';   // hiện lại số để bé nhìn khi nghe câu so sánh
     }
 
     // ---- minh hoạ ghép cặp 1-1
@@ -5858,7 +6010,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
         });
       };
       make();
-      dino.classList.add('open');
+      face('open');
       await ask(qt, btns);
       let wrong = 0, hand = null;
       while (alive) {
@@ -5867,10 +6019,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
         if (+b.dataset.n === target) break;
         wrong++;
         lock(btns); gateBusy = true;
-        b.classList.add('no'); dino.classList.add('sad');
+        b.classList.add('no'); face('sad');
         await G.retry();
         if (!alive) return false;
-        dino.classList.remove('sad');
+        face('open');
         row.style.visibility = 'hidden';
         // minh hoạ: hàng trên = thẻ trái hiện tại
         const t = await pairTeach({ a: order[0], b: order[1], food: q.kind === 'pile' ? q.food : null }, wrong >= 2);
@@ -5897,18 +6049,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       const right = btns.find(x => +x.dataset.n === target);
       btns.forEach(x => { x.onclick = null; x.classList.remove('guide'); if (x !== right) x.classList.add('no'); });
       // khủng long ăn
-      const dr = dino.getBoundingClientRect(), rr = right.getBoundingClientRect();
-      right.style.setProperty('--ex', (dr.left + dr.width / 2 - rr.left - rr.width / 2) + 'px');
-      right.style.setProperty('--ey', (dr.top + dr.height * .4 - rr.top - rr.height / 2) + 'px');
-      G.burst(rr.left + rr.width / 2, rr.top + rr.height / 2);
-      const ch = G.cheer();
-      right.classList.add('eat'); dino.classList.remove('open');
-      setTimeout(() => { dino.classList.add('chomp'); G.sfx('pop'); }, 650);
-      await ch;
+      if (q.kind === 'pile') await eatPile(right, q.food, i === 2); else await eatNumber(right, target, i === 4);
+      if (!alive) return false;
+      const rr = dino.getBoundingClientRect(); G.burst(rr.left + rr.width / 2, rr.top + rr.height / 2);
+      await G.cheer();
       if (!alive) return false;
       const big = Math.max(q.a, q.b), small = Math.min(q.a, q.b);
       await say(q.want === 'big' ? (q.kind === 'pile' ? T.more(big, small) : T.gt(big, small)) : (q.kind === 'pile' ? T.less(small, big) : T.lt(small, big)));
-      dino.classList.remove('chomp');
+      face();
       if (wrong) await waitOk();
       return wrong === 0;
     }
@@ -5939,10 +6087,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
         if (!alive) return false;
         if (b.dataset.s === sign) break;
         wrong++;
-        lock(btns); gateBusy = true; b.classList.add('no'); dino.classList.add('sad');
+        lock(btns); gateBusy = true; b.classList.add('no'); face('sad');
         await G.retry();
         if (!alive) return false;
-        dino.classList.remove('sad');
+        face('open');
         row.style.visibility = 'hidden'; sb.style.visibility = 'hidden';
         const t = await pairTeach({ a: q.a, b: q.b, food: null }, wrong >= 2);
         if (!alive) return false;
@@ -5968,11 +6116,20 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       right.classList.add('yes');
       slot.innerHTML = chomper(sign, 140); slot.classList.add('fill');
       const r = slot.getBoundingClientRect(); G.burst(r.left + r.width / 2, r.top + r.height / 2);
-      dino.classList.add('chomp');
+      // miệng khủng long (dấu) ngoạm về phía số lớn hơn; số vẫn hiện để bé nhìn
+      const bigCard = sign === '>' ? ca : sign === '<' ? cb : null;
+      if (bigCard) {
+        slot.style.transform = `translateX(${sign === '>' ? -34 : 34}px)`; await G.sleep(220); if (!alive) return false;
+        slot.classList.add('snap'); bigCard.classList.add('nib');
+        const [x, y] = at(bigCard, sign === '>' ? 1 : 0);
+        for (let k = 0; k < 3; k++) { await G.sleep(160); if (!alive) return false; crumbs(x, y, ['#ffd23f', '#ff7aa2', '#7ae0ff']); bite(['#ffd23f', '#ff7aa2']); await G.sleep(160); if (!alive) return false; }
+        slot.style.transform = '';
+      } else slot.classList.add('snapeq');
+      face('happy', 'dance');
       await G.cheer();
       if (!alive) return false;
       await say(stmt());
-      dino.classList.remove('chomp');
+      face();
       if (wrong) await waitOk();
       return wrong === 0;
     }
@@ -6017,8 +6174,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       if (!alive) return;
       setProg(TOTAL); main.innerHTML = '';
       const stars = good >= 8 ? 3 : good >= 5 ? 2 : 1;
-      main.appendChild(G.el('div', 'cmp-end', `<div class="big">🦖💚</div><div class="stars">${'⭐'.repeat(stars)}</div>`));
-      dino.classList.add('chomp'); G.sfx('win'); G.burst();
+      main.appendChild(G.el('div', 'cmp-end', `<div class="cmp-dino happy dance" style="--fat:1.5">${babyDino()}</div><div class="stars">${'⭐'.repeat(stars)}</div>`));
+      dino.style.display = 'none'; G.sfx('win'); G.burst(); setTimeout(() => { if (alive) { eatSfx('burp'); puff('Ợ!', 830, 190, 1400); } }, G.MUTE ? 20 : 900);
       await say([T.end, T.starsSay(stars)]);
       if (alive) api.done({ stars });
     })();
@@ -6356,7 +6513,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 })();
 
 // ===== Bài "Lật Thẻ Tìm Đôi" (id 'memory') — trò nhớ: chữ cái ↔ hình, số ↔ chấm =====
-// Lật sai đôi KHÔNG tính là "trả lời sai" (không gọi G.retry) — chỉ úp lại. Đúng đôi: G.cheer + giảng vì sao.
+// Lật sai khi chưa từng thấy thẻ đôi: chỉ úp lại. Thẻ đôi đã từng lật mà quên: G.retry (Quái Mây phản công); quên 2 lần liền: thẻ đôi sáng lên. Đúng đôi: G.cheer + giảng vì sao.
 // Hook test: mỗi thẻ có data-pair (thẻ cùng đôi cùng giá trị); lưới có data-ready="1" khi đang chờ bé chạm.
 (function () {
   const G = window.G;
@@ -6476,7 +6633,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
         grid.innerHTML = ''; setProg(round, 0);
         const els = G.shuffle(cards).map(c => { const b = mkCard(c); grid.appendChild(b); return b; });
         const seen = new Set();               // thẻ đã từng lật
-        let open = [], busy = true, tries = 0, found = 0, missRow = 0, unlockAt = 0, fastWarned = false;
+        let open = [], busy = true, tries = 0, found = 0, missRow = 0, forgetRow = 0, unlockAt = 0, fastWarned = false;
         const ready = v => { busy = !v; if (v) { grid.dataset.ready = '1'; unlockAt = performance.now(); } else delete grid.dataset.ready; };
         const shake = b => { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); };
         els.forEach(b => b.onclick = async () => {
@@ -6495,7 +6652,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
           if (open.length < 2) { ready(true); return; }
           const [a, c] = open; open = []; tries++;
           if (a._c.pair === c._c.pair) {
-            missRow = 0; found++;
+            missRow = 0; forgetRow = 0; found++;
             [a, c].forEach(x => { x.classList.remove('up'); x.classList.add('got'); x.onclick = null; x.querySelector('.M2-f').innerHTML = faceHTML(x._c, true); });
             pps[found - 1].classList.add('got'); pps[found - 1].textContent = '⭐';
             const r = c.getBoundingClientRect(); G.burst(r.left + r.width / 2, r.top + r.height / 2);
@@ -6509,6 +6666,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
           } else {
             missRow++;
             [a, c].forEach(x => x.classList.add('miss'));
+            const mate = els.find(x => x !== a && x._c.pair === a._c.pair), forgot = seen.has(mate);
+            if (forgot) { forgetRow++; await G.retry(); if (!alive) return; }   // đã từng thấy thẻ đôi: Quái Mây phản công
             // giảng nhẹ: nếu là 1 chữ + 1 hình (hoặc 1 số + 1 chấm) thì nói hình/chấm đó đi với chữ/số nào
             const pic = [a, c].find(x => x._c.k === 'P' || x._c.k === 'D'), oth = [a, c].find(x => x !== pic);
             if (pic && oth && oth._c.k !== pic._c.k) await say(pic._c.k === 'P' ? T.why(pic._c.w) : T.dots(pic._c.n));
@@ -6517,7 +6676,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
             await G.sleep(700);
             [a, c].forEach(x => x.classList.remove('up', 'miss'));
             await G.sleep(400);
-            if (missRow >= 3) {                       // gợi ý: thẻ có bạn đôi đã từng được lật
+            if (forgot && forgetRow >= 2) {           // quên 2 lần liền: chỉ thẻ đôi
+              missRow = 0; forgetRow = 0; mate.classList.add('glow');
+              await say(T.hint);
+            } else if (missRow >= 3) {                // gợi ý: thẻ có bạn đôi đã từng được lật
               missRow = 0;
               const left = els.filter(x => !x.classList.contains('got'));
               const cand = left.filter(x => left.some(y => y !== x && y._c.pair === x._c.pair && seen.has(y)) && !seen.has(x));
@@ -7910,7 +8072,7 @@ button.${P}-tile{cursor:pointer}
   ];
   const chunks = t => t.split(/(?<=,)\s+/);
 
-  const INTRO = () => ['Chào mừng ' + H() + ' và ' + SB() + ' đến Đồi Nghe Và Làm Theo!', 'Bạn Đốm nói, con nghe hết câu, rồi chạm đúng nhé.'];
+  const INTRO = () => ['Mình làm xong việc này đã!', 'Chào mừng ' + H() + ' và ' + SB() + ' đến Đồi Nghe Và Làm Theo!', 'Bạn Đốm nói, con nghe hết câu, rồi chạm đúng nhé.'];
   const TWO = 'Bây giờ khó hơn: hai việc, làm theo đúng thứ tự nhé.';
   const SLOW = 'Mình nghe lại thật chậm nhé.';
   const AGAIN = 'Mình nghe lại nhanh nhé.';
@@ -8926,7 +9088,7 @@ button.${P}-tile{cursor:pointer}
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
   const T = {
-    intro: ['Chào mừng con đến Xưởng Bó Que!', 'Ở đây, mười que buộc thành một bó.', 'Một bó là mười que.'],
+    intro: ['Mình làm xong việc này đã!', 'Chào mừng con đến Xưởng Bó Que!', 'Ở đây, mười que buộc thành một bó.', 'Một bó là mười que.'],
     qPick: n => 'Hình nào là ' + N(n) + '?',
     qDecomp: n => cap(N(n)) + ' gồm mấy bó và mấy que?',
     qCompose: k => 'Một bó và ' + N(k) + ' que là mấy?',
@@ -9322,6 +9484,1075 @@ button.${P}-tile{cursor:pointer}
   }
 
   G.registerLesson({ id: 'tens', title: 'Xưởng Bó Que', icon: '🎀', chapter: 2, phrases, run });
+})();
+
+// ===== Bộ khung chung cho các bài Chương 3 (G.K3) — nạp TRƯỚC các file lessons3_<id>.js =====
+// Lo phần giống nhau của mọi bài: nền, nút về nhà, chấm tiến độ, khoá nút, chống chạm bừa,
+// sai lần 1 giảng rồi hỏi lại (đổi chỗ đáp án), sai lần 2 thì đáp án sáng + 👆, chấm sao.
+(function () {
+  const FAST_MS = 600;
+  const EN = s => '[en]' + s;
+  const hero = () => (G.state && G.state.heroName) || 'Bum';
+  const sib = () => (G.state && G.state.sibName) || 'Bean';
+
+  const P = {
+    self: 'Mình làm xong việc này đã!',
+    spam: 'Con nghe xong, nghĩ rồi mới chạm nhé.',
+    glow: 'Con chạm vào chỗ đang sáng nhé.',
+    reask: 'Con nghĩ lại và chọn nhé.',
+  };
+
+  const CSS = `
+.K3-root{position:absolute;inset:0;overflow:hidden;font-family:"Nunito","Baloo 2",Arial,sans-serif;color:#2b2140}
+.K3-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.K3-bg>svg{width:100%;height:100%;display:block}
+.K3-home{position:absolute;left:16px;top:14px;z-index:30;width:92px;height:92px;border-radius:50%;background:#fffaf0;border:5px solid #2b2140;font-size:46px;box-shadow:0 6px 0 rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+.K3-prog{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:15;display:flex;gap:9px;background:rgba(255,250,240,.92);border:4px solid #2b2140;border-radius:40px;padding:8px 18px}
+.K3-prog span{width:28px;height:28px;border-radius:50%;background:#ddd3c0;border:3px solid #2b2140;transition:transform .3s,background .3s}
+.K3-prog span.done{background:#7ed957}
+.K3-prog span.on{background:#ffd23f;transform:scale(1.3)}
+.K3-main{position:absolute;left:250px;right:200px;top:88px;bottom:16px;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.K3-scene{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.K3-ear{position:absolute;right:0;bottom:14px;width:96px;height:96px;border-radius:50%;background:#ffd23f;border:5px solid #2b2140;box-shadow:0 6px 0 #2b2140;font-size:50px;display:flex;align-items:center;justify-content:center;z-index:12}
+.K3-cards{display:flex;gap:26px;justify-content:center;padding:6px 0 16px}
+.K3-card{min-width:214px;height:150px;padding:0 20px;border-radius:32px;background:#fffaf0;border:6px solid #2b2140;box-shadow:0 9px 0 #2b2140;font-family:inherit;font-size:42px;font-weight:900;color:#2b2140;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:transform .2s,background .2s;white-space:nowrap}
+.K3-card.bad{background:#ffd0da;animation:K3-shake .45s}
+.K3-card.ok{background:#d9ffc9}
+.K3-card.focus,.K3-card.focus.g-locked{opacity:1!important;filter:none!important;z-index:5;transform:translateY(-10px)}
+.K3-card.g-locked,.K3-ear.g-locked{filter:saturate(.75);opacity:.82}
+.K3-card.swap{animation:K3-swap .45s ease-out}
+.K3-card.glow{animation:K3-glow 1s infinite;opacity:1!important;filter:none!important}
+.K3-card.pic{width:214px;min-width:0;height:226px;padding:6px;gap:4px;font-size:31px}
+.K3-card.pic .K3-p{width:136px;height:136px}
+.K3-p{display:flex;align-items:center;justify-content:center}
+.K3-p svg{width:100%;height:100%;overflow:visible}
+.K3-panel{background:#fffaf0;border:6px solid #2b2140;border-radius:36px;box-shadow:0 9px 0 #2b2140;padding:14px 30px;display:flex;align-items:center;justify-content:center;gap:22px;font-size:54px;font-weight:900;text-align:center}
+.K3-slots{display:flex;gap:18px;justify-content:center}
+.K3-slot{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:30px;font-weight:900}
+.K3-slot i{display:flex;align-items:center;justify-content:center;border:6px dashed #8d80ab;border-radius:30px;background:rgba(255,255,255,.75);font-style:normal;transition:background .2s,border-color .2s}
+.K3-slot.lit i{background:#fff1a8;border:6px solid #ffb800}
+.K3-slot.full i{background:#d9ffc9;border:6px solid #2b2140}
+.K3-cards.wide{gap:18px}
+@keyframes K3-swap{from{transform:translateY(40px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes K3-shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+@keyframes K3-glow{50%{box-shadow:0 0 0 13px #ffd23f,0 9px 0 #2b2140}}
+.K3-hand{position:fixed;z-index:61;font-size:92px;pointer-events:none;animation:K3-hand .6s ease-in-out infinite alternate;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+@keyframes K3-hand{from{transform:translateY(0)}to{transform:translateY(-22px)}}
+.K3-big{margin:auto;font-size:170px;animation:K3-swap .6s}
+`;
+
+  const retrigger = (e, c) => { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); };
+
+  // def: { id, title, icon, css, bg (chuỗi svg), hello(h) , how[], end, lines[] (mọi câu đọc), total, rounds(ctx) -> [async () => đúngNgayLầnĐầu] }
+  const defs = {};
+  function lesson(def) {
+    defs[def.id] = def;
+    async function run(stage, api) {
+      let alive = true;
+      stage.innerHTML = '';
+      const root = G.el('div', 'K3-root ' + def.id + '3'); stage.appendChild(root);
+      root.appendChild(G.el('style', null, CSS + (def.css || '')));
+      root.appendChild(G.el('div', 'K3-bg', def.bg));
+      const home = G.el('button', 'K3-home', '🏠');
+      home.onclick = () => { alive = false; G.stop(); api.quit(); };
+      root.appendChild(home);
+      const main = G.el('div', 'K3-main'); root.appendChild(main);
+      const guard = async p => { const r = await p; if (!alive || !root.isConnected) throw 'quit'; return r; };
+      const say = t => guard(G.say(t));
+      const nap = ms => guard(G.sleep(ms));
+      const lock = (els, on) => els.forEach(b => { b.disabled = on; b.classList.toggle('g-locked', on); });
+
+      let hand = null;
+      const hideHand = () => { if (hand) { hand.remove(); hand = null; } };
+      const showHand = el => {
+        hideHand(); const r = el.getBoundingClientRect();
+        hand = G.el('div', 'K3-hand', '👆');
+        hand.style.left = (r.right - 62) + 'px'; hand.style.top = Math.min(r.bottom - 60, innerHeight - 125) + 'px';
+        root.appendChild(hand);
+      };
+
+      // chạm trong 0.6 s đầu sau khi mở nút thì bỏ qua (lần đầu nhắc một câu)
+      let openAt = 0, warned = false, warning = false;
+      const open = els => { lock(els, false); openAt = performance.now(); };
+      function tooFast(els) {
+        if (warning) return true;
+        if (performance.now() - openAt >= FAST_MS) return false;
+        if (warned) { openAt = performance.now(); return true; }
+        warned = warning = true; lock(els, true);
+        G.say(P.spam).then(() => { warning = false; if (alive && root.isConnected) open(els); });
+        return true;
+      }
+
+      // Một câu chọn đáp án.
+      // q: { scene: phần tử | null, options: [{ html, ok, cls, ... }], ask(), explain(opt, card), brief(opt, card), reask, after(card) }
+      async function choice(q) {
+        main.innerHTML = ''; hideHand();
+        const sc = G.el('div', 'K3-scene'); if (q.scene) sc.appendChild(q.scene); main.appendChild(sc);
+        const ear = G.el('button', 'K3-ear', '🔊'); ear.setAttribute('aria-label', 'Nghe lại'); sc.appendChild(ear);
+        const box = G.el('div', 'K3-cards'); main.appendChild(box);
+        const cards = q.options.map(o => {
+          const c = G.el('button', 'K3-card' + (o.cls ? ' ' + o.cls : ''), o.html);
+          c._o = o; if (o.ok) c.dataset.ok = '1'; return c;
+        });
+        const okCard = cards.find(c => c._o.ok);
+        const layout = () => {
+          const was = [...box.children].indexOf(okCard);
+          let nw = G.shuffle([...cards]);
+          for (let k = 0; k < 30 && was >= 0 && nw.indexOf(okCard) === was; k++) nw = G.shuffle([...cards]);
+          nw.forEach(c => { box.appendChild(c); retrigger(c, 'swap'); setTimeout(() => c.classList.remove('swap'), 480); });
+        };
+        layout();
+        const all = [...cards, ear];
+        lock(all, true);
+        let wrong = 0, guided = false, busy = true, finish, fail;
+        const done = new Promise((r, j) => { finish = r; fail = j; });
+        const safe = fn => async () => { try { await fn(); } catch (e) { fail(e); } };
+        ear.onclick = safe(async () => { if (busy || tooFast(all)) return; busy = true; lock(all, true); await q.ask(true); busy = false; open(all); });
+        cards.forEach(c => c.onclick = safe(async () => {
+          if (busy || c.disabled || tooFast(all)) return;
+          G.sfx('tap');
+          if (c._o.ok) { busy = true; hideHand(); c.classList.remove('glow'); c.classList.add('ok', 'focus'); lock(all, true); finish(); return; }
+          if (guided) { G.sfx('wrong'); retrigger(c, 'bad'); return; }
+          busy = true; wrong++; lock(all, true); retrigger(c, 'bad');
+          await guard(G.retry());
+          c.classList.add('focus');
+          if (wrong === 1) {
+            await q.explain(c._o, c);
+            c.classList.remove('bad', 'focus');
+            layout(); G.sfx('pop'); await nap(500);
+            await say(q.reask || P.reask);
+          } else {
+            await (q.brief || q.explain)(c._o, c);
+            c.classList.remove('bad', 'focus');
+            guided = true; okCard.classList.add('glow'); showHand(okCard);
+            await say(P.glow);
+          }
+          busy = false; open(all);
+        }));
+        await q.ask(false);
+        busy = false; open(all);
+        await guard(done);
+        await guard(G.cheer());
+        if (q.after) await q.after(okCard);
+        return wrong === 0;
+      }
+
+      // Một câu xếp thứ tự: chạm lần lượt các viên vào ô.
+      // q: { scene, slots: [nhãn], slotSize: [w,h], items: [{ html, cls, pos }] (pos = vị trí đúng, viên nhiễu không có pos),
+      //      ask(), explain(item, pos, api), brief(item, pos, api), placed(item, pos), reask, after(api) }
+      async function order(q) {
+        main.innerHTML = ''; hideHand();
+        const sc = G.el('div', 'K3-scene'); sc.style.flexDirection = 'column'; sc.style.gap = '20px'; main.appendChild(sc);
+        if (q.scene) sc.appendChild(q.scene);
+        const row = G.el('div', 'K3-slots'); sc.appendChild(row);
+        const slots = q.slots.map(t => {
+          const s = G.el('div', 'K3-slot', (t ? `<span>${t}</span>` : '') + '<i></i>'); const i = s.querySelector('i');
+          i.style.width = q.slotSize[0] + 'px'; i.style.height = q.slotSize[1] + 'px'; row.appendChild(s); return s;
+        });
+        const ear = G.el('button', 'K3-ear', '🔊'); ear.setAttribute('aria-label', 'Nghe lại'); sc.appendChild(ear);
+        const box = G.el('div', 'K3-cards wide'); main.appendChild(box);
+        const cards = q.items.map(o => { const c = G.el('button', 'K3-card' + (o.cls ? ' ' + o.cls : ''), o.html); c._o = o; return c; });
+        let pos = 0, wrong = 0, here = 0, guided = false, busy = true, finish, fail;
+        const left = () => cards.filter(c => !c._used), all = () => [...left(), ear], right = () => left().find(c => c._o.pos === pos);
+        const mark = () => cards.forEach(c => { if (!c._used && c._o.pos === pos) c.dataset.ok = '1'; else delete c.dataset.ok; });
+        const layout = () => {
+          const was = [...box.children].indexOf(right()), n = left().length;
+          let nw = G.shuffle(left());
+          for (let k = 0; k < 30 && n > 1 && (was >= 0 ? nw.indexOf(right()) === was : nw.every((c, j) => c._o.pos === j)); k++) nw = G.shuffle(left());
+          nw.forEach(c => { box.appendChild(c); retrigger(c, 'swap'); setTimeout(() => c.classList.remove('swap'), 480); });
+        };
+        mark(); layout(); lock(all(), true);
+        const api = { slots, cards, row };
+        const done = new Promise((r, j) => { finish = r; fail = j; });
+        const safe = fn => async () => { try { await fn(); } catch (e) { fail(e); } };
+        ear.onclick = safe(async () => { if (busy || tooFast(all())) return; busy = true; lock(all(), true); await q.ask(true); busy = false; open(all()); });
+        cards.forEach(c => c.onclick = safe(async () => {
+          if (busy || c._used || c.disabled || tooFast(all())) return;
+          G.sfx('tap');
+          if (c._o.pos === pos) {
+            busy = true; hideHand(); guided = false; here = 0; c._used = true; lock(all(), true); delete c.dataset.ok; c.classList.remove('glow');
+            const k = pos, s = slots[k], i = s.querySelector('i'); i.innerHTML = c.innerHTML; s.classList.add('full'); c.remove(); G.sfx('pop');
+            if (q.placed) await q.placed(c._o, k, api);
+            pos++;
+            if (pos === slots.length) { finish(); return; }
+            mark(); busy = false; open(all()); return;
+          }
+          if (guided) { G.sfx('wrong'); retrigger(c, 'bad'); return; }
+          busy = true; wrong++; here++; lock(all(), true); retrigger(c, 'bad');
+          await guard(G.retry());
+          c.classList.add('focus');
+          await (here === 1 ? q.explain : q.brief || q.explain)(c._o, pos, api);
+          c.classList.remove('bad', 'focus');
+          if (here === 1) { layout(); G.sfx('pop'); await nap(500); await say(q.reask || P.reask); }
+          else { guided = true; const r = right(); r.classList.add('glow'); showHand(r); await say(P.glow); }
+          busy = false; open(all());
+        }));
+        await q.ask(false);
+        busy = false; open(all());
+        await guard(done);
+        await guard(G.cheer());
+        if (q.after) await q.after(api);
+        return wrong === 0;
+      }
+
+      const ctx = { root, main, guard, say, nap, choice, order, retrigger, lock, open, tooFast, showHand, hideHand, EN };
+      try {
+        const rounds = def.rounds(ctx);
+        const prog = G.el('div', 'K3-prog'); root.appendChild(prog);
+        const dots = rounds.map(() => { const s = G.el('span'); prog.appendChild(s); return s; });
+        const setDot = i => dots.forEach((d, k) => { d.classList.toggle('on', k === i); d.classList.toggle('done', k < i); });
+        main.appendChild(def.cover ? def.cover(ctx) : G.el('div', 'K3-big', def.icon));
+        await say(P.self);
+        await say(def.hello(hero(), sib()));
+        let first = 0;
+        for (let i = 0; i < rounds.length; i++) {
+          setDot(i);
+          if (await rounds[i]()) first++;
+          hideHand();
+          await nap(300);
+        }
+        setDot(rounds.length);
+        main.innerHTML = '';
+        main.appendChild(def.finale ? def.finale(ctx) : G.el('div', 'K3-big', '🏆'));
+        G.sfx('win'); G.burst();
+        if (def.finaleRun) await def.finaleRun(ctx);
+        await say(def.end);
+        const r = first / rounds.length;
+        api.done({ stars: r >= 0.85 ? 3 : r >= 0.6 ? 2 : 1 });
+      } catch (e) { if (e !== 'quit') throw e; }
+    }
+    const phrases = () => [...new Set([...Object.values(P), ...[].concat(def.hello(hero(), sib())), def.end, ...def.lines()])];
+    G.registerLesson({ id: def.id, title: def.title, icon: def.icon, chapter: 3, phrases, run });
+  }
+
+  // hình trong khung 100x100: truyền chuỗi svg, hoặc một emoji
+  const pic = a => `<svg viewBox="0 0 100 100">${/^\s*</.test(a) ? a : `<text x="50" y="82" text-anchor="middle" font-size="88">${a}</text>`}</svg>`;
+  const card = (a, text) => `<span class="K3-p">${pic(a)}</span>${text ? `<span>${text}</span>` : ''}`;
+
+  // các mảnh hình dùng chung cho nền Chương 3
+  const stars = (n, h, seed = 7) => { let s = seed, o = ''; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const x = r() * 1280, y = r() * h, k = 1.2 + r() * 2.6; o += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${k.toFixed(1)}" fill="#fff" opacity="${(.45 + r() * .5).toFixed(2)}"/>`; } return o; };
+
+  G.K3 = { lesson, defs, pic, card, EN, retrigger, stars, hero, sib };
+})();
+
+// ===== Bài "Tháp Đồng Hồ" (id: clock, Chương 3) — đọc giờ đúng và giờ rưỡi: 3 o'clock, half past 8 =====
+// Cần lessons3_0kit.js nạp trước. Kim dài màu xanh, kim ngắn màu đỏ. Mỗi câu xong tháp sáng thêm một ô cửa sổ và tỉnh dần.
+(function () {
+  const { EN, retrigger, stars } = G.K3;
+  const EW = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  const VW = ['', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười', 'mười một', 'mười hai'];
+  const INK = '#2b2140', LONG = '#1f78d1', SHORT = '#e23d4f';
+  const N = 8;
+
+  // t = { h: 1..12, half: bool }
+  const same = (a, b) => a.h === b.h && !!a.half === !!b.half;
+  const label = t => t.half ? `half past ${t.h}` : `${t.h} o'clock`;
+  const voice = t => EN(t.half ? `half past ${EW[t.h]}` : `${EW[t.h]} o'clock`);
+  const nx = h => h % 12 + 1, pv = h => (h + 10) % 12 + 1;
+
+  const P = {
+    ask: 'Tháp đồng hồ đang chỉ mấy giờ?',
+    askPic: 'Con nghe giờ rồi chọn đồng hồ đúng nhé.',
+    teach: 'Kim ngắn chỉ giờ. Kim dài chỉ số mười hai là giờ đúng.',
+    teachHalf: 'Bây giờ có thêm giờ rưỡi. Kim dài chỉ xuống số sáu là giờ rưỡi.',
+    you: 'Con chọn',
+    longO: 'Kim dài màu xanh chỉ số mười hai, là giờ đúng.',
+    longH: 'Kim dài màu xanh chỉ số sáu, là giờ rưỡi.',
+    look: 'Bây giờ mình nhìn kim ngắn màu đỏ.',
+    itIs: 'Vậy đây là',
+    youClock: 'Đồng hồ con chọn là',
+    find: 'Mình cần tìm',
+    again: 'Con nhìn hai kim rồi chọn lại nhé.',
+    end: 'Tháp đồng hồ dậy rồi! Con đọc giờ giỏi lắm!',
+  };
+  const shortAt = t => t.half ? `Kim ngắn vừa đi qua số ${VW[t.h]}, chưa tới số ${VW[nx(t.h)]}.` : `Kim ngắn chỉ đúng số ${VW[t.h]}.`;
+  const allT = () => { const o = []; for (let h = 1; h <= 12; h++) o.push({ h }, { h, half: true }); return o; };
+
+  // mặt đồng hồ, tâm 0,0, bán kính 100
+  function face(t) {
+    let s = `<circle r="100" fill="#fffdf4" stroke="${INK}" stroke-width="9"/>`;
+    for (let m = 0; m < 60; m++) { const a = m * 6 * Math.PI / 180, b = m % 5 ? 90 : 86; s += `<line x1="${(Math.sin(a) * b).toFixed(1)}" y1="${(-Math.cos(a) * b).toFixed(1)}" x2="${(Math.sin(a) * 94).toFixed(1)}" y2="${(-Math.cos(a) * 94).toFixed(1)}" stroke="${INK}" stroke-width="${m % 5 ? 1 : 3.4}" opacity="${m % 5 ? .45 : 1}"/>`; }
+    for (let h = 1; h <= 12; h++) { const a = h * 30 * Math.PI / 180; s += `<text class="CK-n" data-n="${h}" x="${(Math.sin(a) * 73).toFixed(1)}" y="${(-Math.cos(a) * 73 + 8.5).toFixed(1)}" text-anchor="middle" font-size="24" font-weight="900" fill="${INK}">${h}</text>`; }
+    const ha = t.h % 12 * 30 + (t.half ? 15 : 0), ma = t.half ? 180 : 0;
+    s += `<g class="CK-short" style="transform:rotate(${ha}deg)"><path d="M-5.5 10 L-5.5 -22 L-12 -22 L0 -40 L12 -22 L5.5 -22 L5.5 10Z" fill="${SHORT}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/></g>`;
+    s += `<g class="CK-long" style="transform:rotate(${ma}deg)"><path d="M-3.6 14 L-3.6 -46 L-8.5 -46 L0 -62 L8.5 -46 L3.6 -46 L3.6 14Z" fill="${LONG}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>`;
+    return s + `<circle r="7.5" fill="#ffd23f" stroke="${INK}" stroke-width="3"/>`;
+  }
+
+  // tháp: awake 0..N = số ô cửa đã sáng, mắt mở dần
+  function tower(t, awake) {
+    const open = awake / N, eye = x => open >= 1
+      ? `<path d="M${x - 11} 47 q11 -15 22 0" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`
+      : `<ellipse cx="${x}" cy="44" rx="11" ry="${(2 + open * 11).toFixed(1)}" fill="${open < .2 ? INK : '#fff'}" stroke="${INK}" stroke-width="4"/>${open < .2 ? '' : `<circle cx="${x}" cy="44" r="${(1.5 + open * 4.5).toFixed(1)}" fill="${INK}"/>`}`;
+    let win = '';
+    for (let i = 0; i < N; i++) { const L = i < N / 2, k = i % (N / 2), x = L ? 42 : 402, y = 128 + k * 68; win += `<path d="M${x} ${y + 40}v-24a18 18 0 0 1 36 0v24z" fill="${i < awake ? '#ffe36b' : '#4a3f7a'}" stroke="${INK}" stroke-width="4"/>${i < awake ? `<path d="M${x + 18} ${y - 2}v42M${x} ${y + 18}h36" stroke="${INK}" stroke-width="2.5"/>` : ''}`; }
+    return `<svg class="CK-tower${awake >= N ? ' up' : ''}" viewBox="0 0 480 440">
+<path d="M22 440V112h76v328zM382 440V112h76v328z" fill="#b79cf0" stroke="${INK}" stroke-width="6"/>
+<path d="M12 116L60 62l48 54zM372 116l48-54 48 54z" fill="#ff9f6b" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+<path d="M98 440V92h284v348z" fill="#d8c5ff" stroke="${INK}" stroke-width="6"/>
+<path d="M82 96Q240 -78 398 96z" fill="#ff7f8f" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+<path d="M240 9V-12" stroke="${INK}" stroke-width="6"/><circle cx="240" cy="-14" r="9" fill="#ffd23f" stroke="${INK}" stroke-width="4"/>
+${eye(205)}${eye(275)}<path d="${open < .5 ? 'M230 68q10 7 20 0' : 'M224 63q16 21 32 0z'}" fill="${open < .5 ? 'none' : '#fff'}" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="180" cy="66" r="9" fill="#ffb3c6"/><circle cx="300" cy="66" r="9" fill="#ffb3c6"/>
+${win}<g transform="translate(240 262) scale(1.38)">${face(t)}</g>
+${open < .5 ? `<g class="CK-zz" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.5"><text x="330" y="34" font-size="34">z</text><text x="358" y="8" font-size="44">Z</text></g>` : ''}</svg>`;
+  }
+  const el = html => { const d = G.el('div', 'CK-wrap', html); return d; };
+
+  const CSS = `
+.CK-wrap{height:100%;display:flex;align-items:flex-end;justify-content:center}
+.CK-tower{height:100%;max-height:470px;overflow:visible}
+.CK-tower.up{animation:CK-hop .7s ease-in-out infinite alternate}
+@keyframes CK-hop{to{transform:translateY(-16px)}}
+.CK-zz{animation:CK-z 2s ease-in-out infinite}
+@keyframes CK-z{50%{transform:translate(8px,-10px);opacity:.55}}
+.CK-long,.CK-short{transition:transform .5s,filter .2s,opacity .3s}
+.CK-dim{opacity:.2}
+.CK-hot path{paint-order:stroke;stroke:#ffb800;stroke-width:6px;animation:CK-hot .55s ease-in-out infinite alternate}
+@keyframes CK-hot{to{stroke-width:15px}}
+.CK-n.hot{fill:#e23d4f;font-size:33px}
+.CK-n.hotl{fill:#1f78d1;font-size:33px}
+.K3-card.CK-pic{width:236px;height:236px;padding:0}
+.CK-pic svg{width:206px;height:206px;overflow:visible}
+.K3-card.CK-txt{min-width:236px;height:132px}
+.CK-sign{background:#fffaf0;border:6px solid #2b2140;border-radius:36px;padding:16px 44px 22px;box-shadow:0 9px 0 #2b2140;text-align:center;font-size:76px;font-weight:900}
+.CK-sign small{display:block;font-size:78px;line-height:1.1}
+`;
+  const BG = `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ck3sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2a6b"/><stop offset=".55" stop-color="#6a4fa8"/><stop offset="1" stop-color="#ff9e8a"/></linearGradient></defs>
+<rect width="1280" height="800" fill="url(#ck3sky)"/>${stars(70, 420)}
+<circle cx="175" cy="235" r="52" fill="#fff3c4"/><circle cx="198" cy="222" r="46" fill="#4a3d8c"/>
+<path d="M0 560q180-90 360-20t380-30 540 40v250H0z" fill="#4b3c8f"/>
+<path d="M0 640q240-70 520-10t760-20v190H0z" fill="#3f7d5a"/><path d="M0 720q300-50 640-10t640-10v100H0z" fill="#56a86b"/></svg>`;
+
+  // làm nổi một kim trong svg; which: 'long' | 'short' | null
+  function spot(svg, which, t) {
+    if (!svg) return;
+    const L = svg.querySelector('.CK-long'), S = svg.querySelector('.CK-short');
+    L.classList.toggle('CK-hot', which === 'long'); S.classList.toggle('CK-hot', which === 'short');
+    L.classList.toggle('CK-dim', which === 'short'); S.classList.toggle('CK-dim', which === 'long');
+    svg.querySelectorAll('.CK-n').forEach(n => {
+      const k = +n.dataset.n;
+      n.classList.toggle('hotl', which === 'long' && k === (t.half ? 6 : 12));
+      n.classList.toggle('hot', which === 'short' && (k === t.h || (!!t.half && k === nx(t.h))));
+    });
+  }
+
+  function rounds(c) {
+    // chọn giờ ngẫu nhiên, không lặp; tránh 12 và 6 ở các câu đầu vì hai kim dễ chồng nhau
+    const easy = G.shuffle([1, 2, 3, 4, 5, 7, 8, 9, 10, 11]), hs = G.shuffle([1, 2, 3, 4, 7, 8, 9, 10, 11]);
+    const T = [{ h: easy[0] }, { h: easy[1] }, { h: easy[2] },
+      { h: hs[0], half: true }, { h: easy[3] }, { h: hs[1], half: true },
+      { h: easy[4] }, { h: hs[2], half: true }];
+    let awake = 0;
+
+    // nhiễu theo lỗi bé hay mắc: nhầm giờ bên cạnh, nhầm giờ đúng với giờ rưỡi
+    function distract(t, i) {
+      if (t.half) return [{ h: nx(t.h), half: true }, { h: t.h }];
+      if (i < 3) return [{ h: 12 }, { h: G.shuffle([nx(t.h), pv(t.h)]).find(h => h !== 12) }];
+      return [{ h: t.h, half: true }, { h: G.shuffle([nx(t.h), pv(t.h)])[0] }];
+    }
+
+    async function teachHands(svg, t, full) {
+      spot(svg, 'long', t); await c.say(t.half ? P.longH : P.longO); await c.nap(200);
+      if (full) await c.say(P.look);
+      spot(svg, 'short', t); await c.say(shortAt(t)); await c.nap(200);
+      spot(svg, null, t);
+    }
+
+    const read = (t, i) => async () => {
+      const w = el(tower(t, awake)), svg = w.firstChild;
+      const ok = await c.choice({
+        scene: w, reask: P.again,
+        options: [t, ...distract(t, i)].map(x => ({ t: x, ok: x === t, cls: 'CK-txt', html: label(x) })),
+        ask: async replay => {
+          if (!replay && i === 0) { await c.say(P.teach); }
+          if (!replay && i === 3) { spot(svg, 'long', t); await c.say(P.teachHalf); spot(svg, null, t); }
+          await c.say(P.ask);
+        },
+        explain: async o => { await c.say([P.you, voice(o.t)]); await teachHands(svg, t, true); },
+        brief: async () => { await teachHands(svg, t, false); await c.say([P.itIs, voice(t)]); },
+        after: async () => { awake++; w.innerHTML = tower(t, awake); G.sfx('star'); await c.say(voice(t)); },
+      });
+      return ok;
+    };
+
+    const find = (t, i) => async () => {
+      const sign = G.el('div', 'CK-sign', `🔔<small>${label(t)}</small>`);
+      return c.choice({
+        scene: sign, reask: P.again,
+        options: [t, ...distract(t, i)].map(x => ({ t: x, ok: x === t, cls: 'CK-pic', html: `<svg viewBox="-108 -108 216 216">${face(x)}</svg>` })),
+        ask: async replay => { if (!replay) await c.say(P.askPic); await c.say(voice(t)); await c.nap(250); await c.say(voice(t)); },
+        explain: async (o, card) => {
+          await c.say([P.youClock, voice(o.t)]);
+          await teachHands(card.querySelector('svg'), o.t, false);
+          await c.say([P.find, voice(t)]);
+          await c.say(t.half ? P.longH : P.longO);
+        },
+        brief: async (o, card) => { await c.say([P.find, voice(t)]); await c.say([t.half ? P.longH : P.longO, shortAt(t)]); },
+        after: async () => { awake++; await c.say(voice(t)); },
+      });
+    };
+    return T.map((t, i) => i < 6 ? read(t, i) : find(t, i));
+  }
+
+  G.K3.lesson({
+    id: 'clock', title: 'Tháp Đồng Hồ', icon: '🕰️', css: CSS, bg: BG,
+    hello: (h, s) => [`Chào ${h}! Tháp đồng hồ đang ngủ.`, `${h} đọc đúng giờ để giúp ${s} gọi tháp dậy nhé.`],
+    end: P.end,
+    lines: () => [...Object.values(P), ...allT().map(voice), ...allT().map(shortAt)],
+    cover: () => el(tower({ h: 10 }, 0)),
+    finale: () => el(tower({ h: 7 }, N)),
+    rounds,
+  });
+})();
+
+// ===== Bài "Một Ngày Của Bum" (id: day, Chương 3) — sáng, chiều, tối; bảy ngày trong tuần; First, Next, Last =====
+// Cần lessons3_0kit.js nạp trước.
+(function () {
+  const { EN, card, pic } = G.K3;
+  const K = '#2b2140';
+  const PART = {
+    morning: { en: 'morning', vi: 'Buổi sáng, Mặt Trời vừa mọc. Mình thức dậy và đi học.', x: 16, y: 60 },
+    afternoon: { en: 'afternoon', vi: 'Buổi chiều, sau bữa trưa. Tan học rồi mình về nhà.', x: 50, y: 24 },
+    evening: { en: 'evening', vi: 'Buổi tối, trời tối và có Mặt Trăng. Mình ăn tối rồi đi ngủ.', x: 84, y: 60 },
+  };
+  const sun = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd23f" stroke="${K}" stroke-width="3"/>`;
+  const PA = {
+    morning: `<rect x="1" y="1" width="98" height="98" rx="16" fill="#ffd9b0"/>${sun(50, 62, 22)}<path d="M50 30v-12M24 40l-9-9M76 40l9-9" stroke="#ffb300" stroke-width="6" stroke-linecap="round"/><path d="M1 64q48-14 98 0v20a15 15 0 0 1-15 15H16A15 15 0 0 1 1 84z" fill="#7ed06a" stroke="${K}" stroke-width="3"/>`,
+    afternoon: `<rect x="1" y="1" width="98" height="98" rx="16" fill="#8fd8ff"/>${sun(66, 30, 17)}<ellipse cx="30" cy="34" rx="18" ry="9" fill="#fff"/><path d="M1 66q48-14 98 0v18a15 15 0 0 1-15 15H16A15 15 0 0 1 1 84z" fill="#7ed06a" stroke="${K}" stroke-width="3"/><path d="M26 66V48l14-12 14 12v18z" fill="#ff9f6b" stroke="${K}" stroke-width="3"/>`,
+    evening: `<rect x="1" y="1" width="98" height="98" rx="16" fill="#34306e"/><path d="M64 14a22 22 0 1 0 18 34 18 18 0 0 1-18-34z" fill="#fff3c4" stroke="${K}" stroke-width="3"/><circle cx="24" cy="22" r="3" fill="#fff"/><circle cx="38" cy="42" r="2.5" fill="#fff"/><path d="M1 72q48-14 98 0v12a15 15 0 0 1-15 15H16A15 15 0 0 1 1 84z" fill="#3f7d5a" stroke="${K}" stroke-width="3"/>`,
+  };
+  const ACT = {
+    morning: [['⏰', 'Bum vừa ngủ dậy.'], ['🎒', 'Bum đeo cặp tới trường.'], ['🥣', 'Bum ăn sáng.']],
+    afternoon: [['🏠', 'Tan học, Bum về nhà.'], ['⚽', 'Sau giờ học, Bum đá bóng.']],
+    evening: [['🛏️', 'Bum lên giường đi ngủ.'], ['📖', 'Bum nghe kể chuyện trước khi ngủ.'], ['🍲', 'Bum ăn tối.']],
+  };
+  const D = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const VD = ['thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy', 'Chủ nhật'];
+  const COL = ['#ff7f8f', '#ffae4d', '#ffe04d', '#7ed957', '#5cc8ff', '#8f9bff', '#d58cff'];
+  const ORD = [
+    { id: 'wash', ask: 'Bean rửa tay. Con xếp ba việc theo thứ tự nhé.', it: [
+      { a: `<path d="M20 18h40v14H46v12H34V32H20z" fill="#c3cede" stroke="${K}" stroke-width="3.5"/><path d="M40 48v12M34 50v8M46 50v8" stroke="#3fa9f5" stroke-width="4" stroke-linecap="round"/><path d="M14 74q26-20 60 0l-8 20H22z" fill="#ffcfa3" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><rect x="66" y="44" width="26" height="18" rx="6" fill="#ff9fc0" stroke="${K}" stroke-width="3.5"/>`, t: 'lấy xà phòng', s: 'Làm ướt tay và lấy xà phòng.' },
+      { a: `<path d="M8 60q20-26 46-14l24 12-16 24q-30 12-54-22z" fill="#ffcfa3" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M92 46Q66 30 44 48" stroke="${K}" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M92 46Q66 30 44 48" stroke="#ffdcb8" stroke-width="10" stroke-linecap="round" fill="none"/><g fill="#fff" stroke="#7fc6f0" stroke-width="3"><circle cx="26" cy="36" r="10"/><circle cx="46" cy="24" r="13"/><circle cx="68" cy="26" r="9"/><circle cx="74" cy="76" r="9"/></g>`, t: 'chà tay', s: 'Chà hai tay thật kỹ.' },
+      { a: `<path d="M20 8h40v14H46v10H34V22H20z" fill="#c3cede" stroke="${K}" stroke-width="3.5"/><path d="M40 34v26M32 36v22M48 36v22" stroke="#3fa9f5" stroke-width="5" stroke-linecap="round"/><path d="M12 72q28-22 64 0l-8 20H20z" fill="#ffcfa3" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M84 40v16M76 48h16M88 72v10M83 77h10" stroke="#ffb800" stroke-width="4" stroke-linecap="round"/>`, t: 'xả nước', s: 'Xả nước cho sạch.' }],
+      bad: ['Phải có xà phòng trước, rồi mới chà và xả nước.', 'Nếu xả nước trước khi chà, xà phòng trôi hết mà tay vẫn còn bẩn.'] },
+    { id: 'shoe', ask: 'Bum chuẩn bị ra ngoài chơi. Con xếp ba việc theo thứ tự nhé.', it: [
+      { a: '🧦', t: 'mang tất', s: 'Mang tất vào chân.' }, { a: '👟', t: 'mang giày', s: 'Mang giày vào.' }, { a: '🛝', t: 'ra sân chơi', s: 'Ra sân chơi.' }],
+      bad: ['Tất ở bên trong giày, nên phải mang tất trước.', 'Chưa mang giày mà ra sân thì tất sẽ bẩn và chân sẽ đau.'] },
+  ];
+  // cầu trượt tự vẽ (emoji 🛝 còn mới, tablet cũ có thể thiếu)
+  ORD[1].it[2].a = `<path d="M26 92V26M42 92V26M26 40h16M26 56h16M26 72h16" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M42 26q12 0 18 24t34 36" stroke="${K}" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M42 26q12 0 18 24t34 36" stroke="#ff7f8f" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="34" cy="14" r="9" fill="#ffcfa3" stroke="${K}" stroke-width="3"/>`;
+  const FNL = ['First', 'Next', 'Last'];
+
+  const P = {
+    when: 'Đó là buổi nào trong ngày?', you: 'Con chọn', watch: 'Mình xem Mặt Trời đi nhé.',
+    today: 'Hôm nay là', tomorrow: 'Vậy ngày mai là thứ mấy?', yest: 'Vậy hôm qua là thứ mấy?', miss: 'Đoàn tàu bị thiếu một toa. Đó là ngày nào?',
+    train: 'Mình đọc cả đoàn tàu nhé.', next: 'Ngày mai là toa ngay phía sau hôm nay.', prev: 'Hôm qua là toa ngay phía trước hôm nay.',
+    fnl: 'Đầu tiên, tiếp theo, rồi cuối cùng.', need: 'Bây giờ mình cần tìm việc', done: 'Đúng thứ tự rồi.',
+    end: 'Một ngày thật vui! Con xếp ngày giờ giỏi lắm!',
+  };
+  const CSS = `
+.DY-act{flex-direction:column;gap:4px;font-size:44px;padding:18px 48px}
+.DY-act .K3-p{width:190px;height:190px}
+.DY-arc{position:relative;width:760px;height:380px;border:6px solid ${K};border-radius:36px;overflow:hidden;background:#8fd8ff}
+.DY-arc svg{position:absolute;inset:0;width:100%;height:100%}
+.day3 .K3-card.pic{width:226px;height:216px}
+.DY-train{display:flex;align-items:flex-end;gap:7px;margin-left:-40px}
+.DY-car{width:101px;height:116px;border:5px solid ${K};border-radius:16px 16px 8px 8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;position:relative;transition:transform .25s}
+.DY-car::before,.DY-car::after{content:'';position:absolute;bottom:-20px;width:24px;height:24px;border-radius:50%;background:#fffaf0;border:5px solid ${K}}
+.DY-car::before{left:8px}.DY-car::after{right:8px}
+.DY-car.q{background:#fff!important;border-style:dashed;font-size:64px;color:#e23d4f}
+.DY-car.today{outline:7px solid #fff;outline-offset:3px}
+.DY-car.today b::after{content:'hôm nay';position:absolute;left:-14px;right:-14px;top:-50px;font-size:22px;background:#fffaf0;border:4px solid ${K};border-radius:14px;text-align:center}
+.DY-car.K3-lit{transform:translateY(-22px) scale(1.12);z-index:3}
+.DY-eng{width:92px;height:140px}
+.DY-eng svg{width:100%;height:100%;overflow:visible}
+.K3-card.DY-day{min-width:230px;font-size:38px;height:130px}
+.K3-card.DY-step{width:230px;min-width:0;height:206px;font-size:25px;gap:2px;padding:4px}
+.DY-step .K3-p,.K3-slot .K3-p{width:128px;height:128px}
+.K3-slot span{color:#fff;text-shadow:0 2px 0 ${K},0 0 6px ${K};font-size:34px}
+.K3-slot i{flex-direction:column;font-size:21px;text-align:center}.K3-slot i span{color:${K};text-shadow:none;font-size:21px}
+`;
+  const BG = `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><rect width="1280" height="800" fill="#79c9f2"/><circle cx="1010" cy="90" r="0"/>
+<g fill="#fff" opacity=".85"><ellipse cx="190" cy="200" rx="90" ry="34"/><ellipse cx="240" cy="176" rx="50" ry="34"/><ellipse cx="1090" cy="380" rx="80" ry="28"/></g>
+<path d="M0 520q220-90 460-30t420-20 400-10v340H0z" fill="#8fdc7a"/><path d="M0 620q340-60 700-14t580-20v214H0z" fill="#5fbf5a"/>
+<g stroke="${K}" stroke-width="5"><path d="M60 500V390l62-56 62 56v110z" fill="#ffe2b0"/><path d="M46 396l76-70 76 70z" fill="#ff7f8f" stroke-linejoin="round"/><path d="M106 500v-56h32v56z" fill="#8a5a3c"/></g></svg>`;
+
+  const div = (cls, html) => G.el('div', cls, html || '');
+  const arc = () => div('DY-arc', `<svg viewBox="0 0 760 380"><rect class="n" width="760" height="380" fill="#2c2966" opacity="0" style="transition:opacity .8s"/><g style="transition:transform 1s ease-in-out;transform:translate(110px,240px)" class="s"><circle r="46" fill="#ffd23f" stroke="${K}" stroke-width="6"/></g><path class="m" d="M650 90a50 50 0 1 0 40 78 42 42 0 0 1-40-78z" fill="#fff3c4" stroke="${K}" stroke-width="5" opacity="0" style="transition:opacity .8s"/><path d="M0 290q380-60 760 0v90H0z" fill="#7ed06a" stroke="${K}" stroke-width="6"/></svg>`);
+
+  function rounds(c) {
+    const pick = k => ({ k, x: G.shuffle(ACT[k])[0] });
+    const acts = G.shuffle(['morning', 'afternoon', 'evening'].map(pick));
+
+    const actQ = a => () => {
+      const mk = () => `<div class="K3-panel DY-act"><span class="K3-p">${pic(a.x[0])}</span><span>${a.x[1]}</span></div>`;
+      const s = div('', mk());
+      const showDay = async only => {
+        const A = arc(); s.innerHTML = ''; s.appendChild(A);
+        const S = A.querySelector('.s'), pos = { morning: 'translate(110px,240px)', afternoon: 'translate(440px,84px)', evening: 'translate(700px,430px)' };
+        for (const k of only ? [a.k] : Object.keys(PART)) {
+          S.style.transform = pos[k]; A.querySelector('.n').style.opacity = k === 'evening' ? .88 : 0; A.querySelector('.m').style.opacity = k === 'evening' ? 1 : 0;
+          await c.nap(700); await c.say(EN(PART[k].en)); await c.say(PART[k].vi); await c.nap(200);
+        }
+        s.innerHTML = mk();
+      };
+      return c.choice({
+        scene: s,
+        options: Object.keys(PART).map(k => ({ k, ok: k === a.k, cls: 'pic', html: card(PA[k], k) })),
+        ask: async () => { await c.say([a.x[1], P.when]); },
+        explain: async o => { await c.say([P.you, EN(PART[o.k].en)]); await c.say(P.watch); await showDay(false); await c.say(a.x[1]); },
+        brief: () => showDay(true),
+        after: async () => { await c.say(EN('in the ' + a.k)); },
+      });
+    };
+
+    const base = G.shuffle([0, 1, 2, 3, 4, 5]);
+    // kind: 'next' ngày mai | 'miss' toa thiếu | 'prev' hôm qua
+    const dayQ = (kind, t) => () => {
+      const ans = kind === 'next' ? t + 1 : kind === 'prev' ? t - 1 : t;
+      const s = div('DY-train', `<div class="DY-eng"><svg viewBox="0 0 92 140"><path d="M14 112V54h26V26h44v86z" fill="#e23d4f" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M50 38h22v24H50z" fill="#cdefff" stroke="${K}" stroke-width="4"/><path d="M20 54V32h12v22" fill="#ffd23f" stroke="${K}" stroke-width="4"/><circle cx="26" cy="118" r="14" fill="#fffaf0" stroke="${K}" stroke-width="5"/><circle cx="66" cy="118" r="14" fill="#fffaf0" stroke="${K}" stroke-width="5"/></svg></div>`
+        + D.map((d, i) => `<div class="DY-car${i === ans ? ' q' : ''}${kind !== 'miss' && i === t ? ' today' : ''}" style="background:${COL[i]}"><b>${i === ans ? '?' : d}</b></div>`).join(''));
+      const cars = [...s.querySelectorAll('.DY-car')];
+      const run = async (from, to) => { for (let i = from; i <= to; i++) { cars[i].classList.add('K3-lit'); if (i === ans) { cars[i].firstChild.textContent = D[i]; cars[i].style.fontSize = '17px'; } await c.say(EN(D[i])); await c.nap(120); cars[i].classList.remove('K3-lit'); } if (cars[ans]) { cars[ans].firstChild.textContent = '?'; cars[ans].style.fontSize = ''; } };
+      const near = G.shuffle(D.map((_, i) => i).filter(i => i !== ans && i !== (kind === 'miss' ? -1 : t)));
+      const other = kind === 'miss' ? near.slice(0, 2) : [kind === 'next' && t > 0 ? t - 1 : kind === 'prev' && t < 6 ? t + 1 : near[0]];
+      for (const x of near) if (other.length < 2 && !other.includes(x)) other.push(x);
+      return c.choice({
+        scene: s,
+        options: [ans, ...other].map(i => ({ i, ok: i === ans, cls: 'DY-day', html: D[i] })),
+        ask: async () => { if (kind === 'miss') await c.say(P.miss); else { cars[t].classList.add('K3-lit'); await c.say([P.today, EN(D[t])]); cars[t].classList.remove('K3-lit'); await c.say(kind === 'next' ? P.tomorrow : P.yest); } },
+        explain: async o => { await c.say([P.you, EN(D[o.i])]); await c.say(P.train); await run(0, 6); if (kind !== 'miss') await c.say(kind === 'next' ? P.next : P.prev); },
+        brief: () => run(Math.max(0, ans - 1), Math.min(6, ans + 1)),
+        after: async () => { cars[ans].classList.remove('q'); cars[ans].firstChild.textContent = D[ans]; cars[ans].classList.add('K3-lit'); await c.say(EN(D[ans])); await c.say(`Đó là ${VD[ans]}.`); },
+      });
+    };
+
+    const ordQ = o => () => c.order({
+      slots: FNL, slotSize: [196, 172],
+      items: o.it.map((x, i) => ({ x, pos: i, cls: 'DY-step', html: card(x.a, x.t) })),
+      ask: async replay => { await c.say(o.ask); if (!replay) await c.say(P.fnl); },
+      explain: async (it, pos, api) => {
+        await c.say([P.you, it.x.s]); await c.say(o.bad[Math.min(pos, 1)]);
+        api.slots[pos].classList.add('lit'); await c.say([P.need, EN(FNL[pos])]); api.slots[pos].classList.remove('lit');
+      },
+      brief: async (it, pos, api) => { api.slots[pos].classList.add('lit'); await c.say(EN(FNL[pos])); await c.say(o.it[pos].s); api.slots[pos].classList.remove('lit'); },
+      placed: async (it, pos) => { await c.say(EN(FNL[pos])); await c.say(it.x.s); },
+      after: async () => { await c.say(P.done); },
+    });
+    return [...acts.map(actQ), dayQ('next', base[0]), dayQ('miss', base[1]), dayQ('prev', base[2] + 1), ...ORD.map(ordQ)];
+  }
+
+  G.K3.lesson({
+    id: 'day', title: 'Một Ngày Của Bum', icon: '🚂', css: CSS, bg: BG,
+    hello: (h, s) => [`Chào ${h}! Mình cùng đi một ngày với đoàn tàu nhé.`],
+    end: P.end,
+    lines: () => [...Object.values(P), ...Object.keys(PART).flatMap(k => [EN(k), EN('in the ' + k), PART[k].vi, ...ACT[k].map(x => x[1])]),
+      ...D.map(EN), ...VD.map(v => `Đó là ${v}.`), ...FNL.map(EN), ...ORD.flatMap(o => [o.ask, ...o.bad, ...o.it.map(x => x.s)])],
+    rounds,
+  });
+})();
+
+// ===== Bài "Trạm Trái Đất" (id: earth, Chương 3) — Sun, Earth, Moon; đất và nước; Mặt Trời giúp gì =====
+// Cần lessons3_0kit.js nạp trước. Bé đứng ở trạm quan sát, nhìn Trái Đất qua ô cửa tròn.
+(function () {
+  const { EN, pic, card, stars } = G.K3;
+  const K = '#2b2140';
+  const rays = (x, y, r, R) => Array.from({ length: 12 }, (_, i) => { const a = i * 30 * Math.PI / 180; return `<line x1="${(x + Math.cos(a) * r).toFixed(1)}" y1="${(y + Math.sin(a) * r).toFixed(1)}" x2="${(x + Math.cos(a) * R).toFixed(1)}" y2="${(y + Math.sin(a) * R).toFixed(1)}" stroke="#ffb300" stroke-width="6" stroke-linecap="round"/>`; }).join('');
+  const SUN = `${rays(50, 50, 38, 47)}<circle cx="50" cy="50" r="31" fill="#ffd23f" stroke="${K}" stroke-width="4"/>`;
+  const EARTH = `<circle cx="50" cy="50" r="42" fill="#3fa9f5" stroke="${K}" stroke-width="4"/><path d="M22 34q10-16 26-14 6 8-2 14 4 10-8 12-10-4-16-12zM56 50q14-6 24 4 2 14-12 24-12-6-10-16zM30 62q10 0 12 10-6 8-14 2z" fill="#63c755" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const MOON = `<circle cx="50" cy="50" r="40" fill="#e9e6da" stroke="${K}" stroke-width="4"/><circle cx="36" cy="38" r="9" fill="#cbc6b4"/><circle cx="63" cy="58" r="12" fill="#cbc6b4"/><circle cx="60" cy="28" r="5" fill="#cbc6b4"/><circle cx="36" cy="68" r="6" fill="#cbc6b4"/>`;
+  const SKY = [
+    { id: 'sun', art: SUN, en: 'the Sun', why: 'Mặt Trời màu vàng, toả sáng và rất nóng.' },
+    { id: 'earth', art: EARTH, en: 'the Earth', why: 'Trái Đất có nước màu xanh dương và đất màu xanh lá. Mình sống ở đây.' },
+    { id: 'moon', art: MOON, en: 'the Moon', why: 'Mặt Trăng màu xám trắng, có nhiều hố tròn.' },
+  ];
+
+  // cảnh trong ô cửa tròn, khung 400x400
+  const PLACES = [
+    { id: 'sea', en: 'the sea', water: true, why: 'Biển đầy nước. Thuyền chạy được trên nước.',
+      art: `<rect width="400" height="400" fill="#bfe9ff"/><rect y="170" width="400" height="230" fill="#2f8fdc"/><path d="M0 200q25-16 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0M0 270q25-16 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0M0 340q25-16 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" stroke="#9ad6ff" stroke-width="8" fill="none"/>` },
+    { id: 'lake', en: 'a lake', water: true, why: 'Hồ là chỗ trũng chứa đầy nước. Thuyền chạy được trên nước.',
+      art: `<rect width="400" height="400" fill="#bfe9ff"/><path d="M0 190q100-70 200-20t200-10v240H0z" fill="#7ed06a"/><ellipse cx="200" cy="282" rx="150" ry="66" fill="#3fa9f5" stroke="#2f7fc0" stroke-width="6"/><path d="M110 270q20-12 40 0t40 0M200 306q20-12 40 0t40 0" stroke="#bfe9ff" stroke-width="7" fill="none"/><path d="M50 210l22-60 22 60zM330 196l20-54 20 54z" fill="#2f8f3a"/>` },
+    { id: 'mountain', en: 'a mountain', water: false, why: 'Núi là đất đá cao. Mình đi bộ được trên đất.',
+      art: `<rect width="400" height="400" fill="#bfe9ff"/><path d="M20 330L160 90l70 110 50-60 110 190z" fill="#8c7a6b" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M160 90l-42 72 26-10 18 20 20-22 20 14z" fill="#fff"/><path d="M0 320h400v80H0z" fill="#7ed06a"/>` },
+    { id: 'desert', en: 'a desert', water: false, why: 'Sa mạc toàn cát khô, rất ít nước. Mình đi bộ được trên cát.',
+      art: `<rect width="400" height="400" fill="#ffe9b8"/><path d="M0 250q100-70 210-10t190-20v180H0z" fill="#f2c063"/><path d="M0 320q130-50 260-6t140-14v100H0z" fill="#e0a548"/><path d="M296 262v-86m0 46h-26v-30m26 48h26v-36" stroke="#3f9a4a" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` },
+    { id: 'river', en: 'a river', water: true, why: 'Sông là dòng nước chảy dài. Thuyền chạy được trên nước.',
+      art: `<rect width="400" height="400" fill="#bfe9ff"/><path d="M0 150h400v250H0z" fill="#7ed06a"/><path d="M190 150q-60 60 20 110t-60 140h170q40-90-40-140t-50-110z" fill="#3fa9f5" stroke="#2f7fc0" stroke-width="6"/>` },
+    { id: 'forest', en: 'a forest', water: false, why: 'Rừng mọc trên đất. Mình đi bộ được trên đất.',
+      art: `<rect width="400" height="400" fill="#bfe9ff"/><path d="M0 250h400v150H0z" fill="#8b6a45"/>${[60, 150, 250, 340].map((x, i) => `<path d="M${x - 8} 290v-50h16v50z" fill="#6b4a2f"/><path d="M${x - 50} 250L${x} ${110 + i % 2 * 30}l50 ${140 - i % 2 * 30}z" fill="#2f8f3a" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`).join('')}` },
+  ];
+  const LAND = `<path d="M8 40q42-22 84 0v44q-42 12-84 0z" fill="#a9764a" stroke="${K}" stroke-width="4"/><path d="M8 40q42-22 84 0-20 14-42 8T8 40z" fill="#7ed06a" stroke="${K}" stroke-width="4"/>`;
+  const WATER = `<path d="M50 8q34 40 34 58a34 30 0 0 1-68 0q0-18 34-58z" fill="#3fa9f5" stroke="${K}" stroke-width="4"/><path d="M34 62q2 16 16 18" stroke="#d6efff" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+
+  // kem: m = 0 còn nguyên, 1 đã tan
+  const cone = m => `<path d="M34 50h32L50 96z" fill="#e8a653" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>${m
+    ? `<path d="M30 50q4-14 20-13t20 13q3 10-3 18-5 0-5-8-4 16-10 14-3-4-3-14-8 14-13 4z" fill="#ff9fc0" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="50" cy="97" rx="26" ry="4.5" fill="#ff9fc0"/>`
+    : `<circle cx="50" cy="32" r="21" fill="#ff9fc0" stroke="${K}" stroke-width="3.5"/><circle cx="43" cy="25" r="4" fill="#fff"/>`}`;
+  const tree = `<path d="M44 96V50h12v46z" fill="#8b5a35" stroke="${K}" stroke-width="3"/><circle cx="50" cy="32" r="29" fill="#4fbf4a" stroke="${K}" stroke-width="3.5"/>`;
+  const g = (a, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${a}</g>`;
+  const inSun = m => `<rect x="1" y="1" width="98" height="98" rx="16" fill="#fff2b0"/>${g(SUN, 4, 2, .4)}${g(cone(m), 34, 34, .64)}`;
+  const inShade = m => `<rect x="1" y="1" width="98" height="98" rx="16" fill="#b9d8c4"/>${g(tree, -4, 2, .96)}${g(cone(m), 44, 42, .56)}`;
+  const plant = ok => ok
+    ? `<path d="M50 74V28" stroke="#3f9a4a" stroke-width="6"/><path d="M50 56q-26 2-28-20 24-2 28 20zM50 46q26 0 28-22-26 0-28 22z" fill="#63c755" stroke="${K}" stroke-width="3"/><circle cx="50" cy="22" r="11" fill="#ffd23f" stroke="${K}" stroke-width="3"/><path d="M28 72h44l-6 25H34z" fill="#e2784a" stroke="${K}" stroke-width="3.5"/>`
+    : `<path d="M50 74q0-24 16-30" stroke="#b2a553" stroke-width="5" fill="none"/><path d="M66 44q14 0 14 18-14 0-14-18zM56 54q-16 0-18 14 16 2 18-14z" fill="#d8c65e" stroke="${K}" stroke-width="3"/><path d="M28 72h44l-6 25H34z" fill="#e2784a" stroke="${K}" stroke-width="3.5"/>`;
+  const plantSun = `<rect x="1" y="1" width="98" height="98" rx="16" fill="#fff2b0"/>${g(SUN, 0, 0, .36)}${g(plant(true), 24, 24, .74)}`;
+  const plantBox = seen => `<rect x="1" y="1" width="98" height="98" rx="16" fill="#8f86a8"/><path d="M12 28h76v64H12z" fill="${seen ? '#4a4260' : '#c89058'}" stroke="${K}" stroke-width="4"/>${seen ? g(plant(false), 20, 30, .6) : `<path d="M12 28l12-14h52l12 14z" fill="#dba96e" stroke="${K}" stroke-width="4"/><path d="M50 28v64" stroke="${K}" stroke-width="3"/><text x="50" y="74" text-anchor="middle" font-size="26" font-weight="900" fill="${K}">🌱</text>`}`;
+  const DARK = `<rect x="1" y="1" width="98" height="98" rx="16" fill="#2d2a5b"/><path d="M0 74q50-18 100 0v10a15 15 0 0 1-15 15H15a15 15 0 0 1-15-15z" fill="#46406e"/><text x="50" y="62" text-anchor="middle" font-size="46">🥶</text><circle cx="20" cy="20" r="2.5" fill="#fff"/><circle cx="78" cy="16" r="2.5" fill="#fff"/>`;
+  const BRIGHT = `<rect x="1" y="1" width="98" height="98" rx="16" fill="#aee6ff"/>${g(SUN, 52, 2, .42)}<path d="M0 74q50-18 100 0v10a15 15 0 0 1-15 15H15a15 15 0 0 1-15-15z" fill="#7ed06a"/><text x="38" y="74" text-anchor="middle" font-size="42">😊</text>`;
+  const BOW = `<rect x="1" y="1" width="98" height="98" rx="16" fill="#d9f2ff"/>${['#ff5a6e', '#ffb03a', '#ffe14d', '#6fd06a', '#4aa8f0'].map((c, i) => `<path d="M${10 + i * 7} 82a${40 - i * 7} ${50 - i * 7} 0 0 1 ${80 - i * 14} 0" fill="none" stroke="${c}" stroke-width="7"/>`).join('')}`;
+
+  const P = {
+    find: 'Con chạm vào', youSky: 'Con vừa chọn', needSky: 'Mình đang tìm',
+    window: 'Nhìn qua ô cửa tròn, mình thấy', lw: 'Đây là đất hay là nước?',
+    eyes: 'Con nhớ nhé, không nhìn thẳng vào Mặt Trời, vì sẽ hại mắt.',
+    dark: 'Nếu không có Mặt Trời, trời sẽ thế nào?',
+    sunGive: 'Mặt Trời cho mình ánh sáng và hơi ấm.', noSun: 'Tắt Mặt Trời đi thì hết ánh sáng, hết hơi ấm.', darkAns: 'Vậy trời sẽ tối và lạnh.',
+    ice: 'Một cây kem ở ngoài nắng, một cây kem ở trong bóng râm. Cây nào tan trước?',
+    iceShade: 'Trong bóng râm mát hơn, nên kem tan chậm.', iceSun: 'Ngoài nắng, Mặt Trời làm kem nóng lên và chảy ra.',
+    plant: 'Một cây có nắng, một cây ở trong hộp tối. Cây nào lớn khoẻ?',
+    plantBox: 'Mình mở hộp ra xem nhé. Không có ánh nắng, cây bị vàng và yếu.', plantSun: 'Cây cần ánh nắng để lớn.',
+    end: 'Trạm quan sát xong việc rồi! Con biết nhiều về Trái Đất lắm!',
+  };
+  const LWA = { land: EN('land'), water: EN('water') };
+
+  const CSS = `
+.ER-port{width:372px;height:372px;border-radius:50%;border:20px solid #c9c3dd;outline:6px solid ${K};box-shadow:0 0 0 6px ${K} inset;overflow:hidden;position:relative;background:#0f1238}
+.ER-port svg{width:100%;height:100%;display:block}
+.ER-go{position:absolute;font-size:92px;line-height:1;left:0;bottom:70px;animation:ER-go 2.6s linear forwards}
+@keyframes ER-go{from{transform:translateX(20px)}to{transform:translateX(210px)}}
+.ER-word{font-size:66px;padding:18px 54px}
+.ER-show{width:330px;height:330px}
+.ER-pair{display:flex;gap:40px}
+.ER-pair .K3-p{width:270px;height:270px}
+.earth3 .K3-card.pic{width:236px;height:216px}
+.K3-card.ER-two{width:300px!important}
+`;
+  const BG = `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="er3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10143f"/><stop offset="1" stop-color="#3d3a86"/></linearGradient></defs><rect width="1280" height="800" fill="url(#er3)"/>${stars(90, 600, 31)}
+<circle cx="1180" cy="430" r="58" fill="#e9e6da" opacity=".85"/><circle cx="1160" cy="415" r="12" fill="#cbc6b4"/><circle cx="1198" cy="446" r="16" fill="#cbc6b4"/>
+<path d="M0 640h1280v160H0z" fill="#8f88b8"/><path d="M0 640h1280v16H0z" fill="#b9b3da"/>${[80, 300, 520, 740, 960, 1180].map(x => `<circle cx="${x}" cy="672" r="7" fill="#6a6396"/>`).join('')}
+<g transform="translate(96 420)"><path d="M56 80L20 226M56 80l36 146M56 80v146" stroke="#4a4478" stroke-width="12"/><path d="M-20 60L110 0l22 44L4 106z" fill="#ff9f6b" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M110 0l24-10 26 52-28 12z" fill="#ffd23f" stroke="${K}" stroke-width="6" stroke-linejoin="round"/></g></svg>`;
+
+  const wrap = (cls, html) => G.el('div', cls, html);
+
+  function rounds(c) {
+    const sky = G.shuffle(['sun', 'moon']);
+    const land = G.shuffle(PLACES.filter(p => !p.water)), water = G.shuffle(PLACES.filter(p => p.water));
+    const places = G.shuffle([land[0], water[0], G.shuffle([land[1], water[1]])[0]]);
+
+    const skyQ = (id, i) => () => {
+      const t = SKY.find(x => x.id === id);
+      return c.choice({
+        scene: wrap('K3-panel ER-word', `🔭 ${t.en}`),
+        options: SKY.map(x => ({ x, ok: x === t, cls: 'pic', html: card(x.art, '') })),
+        ask: async () => { await c.say([P.find, EN(t.en)]); },
+        explain: async o => { await c.say([P.youSky, EN(o.x.en)]); await c.say(o.x.why); await c.say([P.needSky, EN(t.en)]); await c.say(t.why); },
+        brief: async () => { await c.say(t.why); },
+        after: async () => { await c.say(EN(t.en)); if (id === 'sun') await c.say(P.eyes); },
+      });
+    };
+
+    const placeQ = p => () => {
+      const port = wrap('ER-port', `<svg viewBox="0 0 400 400">${p.art}</svg>`);
+      const show = async () => { const m = G.el('div', 'ER-go', p.water ? '⛵' : '🚶'); port.appendChild(m); await c.say(p.why); await c.nap(300); m.remove(); };
+      return c.choice({
+        scene: port,
+        options: [{ k: 'land', art: LAND }, { k: 'water', art: WATER }].map(o => ({ k: o.k, ok: (o.k === 'water') === p.water, cls: 'pic ER-two', html: card(o.art, o.k) })),
+        ask: async replay => { if (!replay) { await c.say([P.window, EN(p.en)]); } else await c.say(EN(p.en)); await c.say(P.lw); },
+        explain: async o => { await c.say([P.youSky, LWA[o.k]]); await show(); },
+        brief: show,
+        after: async () => { await c.say([EN(p.en), LWA[p.water ? 'water' : 'land']]); },
+      });
+    };
+
+    const darkQ = () => {
+      const s = wrap('K3-p ER-show', pic(BRIGHT));
+      return c.choice({
+        scene: s,
+        options: [{ a: DARK, ok: true, t: 'tối và lạnh' }, { a: BRIGHT, t: 'sáng và ấm' }, { a: BOW, t: 'có cầu vồng' }].map(o => ({ ok: o.ok, cls: 'pic', html: card(o.a, o.t) })),
+        ask: async () => { await c.say(P.dark); },
+        explain: async () => { s.innerHTML = pic(BRIGHT); await c.say(P.sunGive); s.innerHTML = pic(DARK); G.sfx('pop'); await c.say(P.noSun); await c.nap(400); s.innerHTML = pic(BRIGHT); },
+        brief: async () => { s.innerHTML = pic(DARK); await c.say([P.noSun, P.darkAns]); },
+        after: async () => { await c.say(P.sunGive); },
+      });
+    };
+
+    // so sánh hai hình: hình lớn ở trên đổi trạng thái khi giảng
+    const pairQ = (ask, A, B, eA, eB) => () => {
+      const mk = seen => `<span class="K3-p">${pic(A.art(seen))}</span><span class="K3-p">${pic(B.art(seen))}</span>`;
+      const s = wrap('ER-pair', mk(false));
+      const teach = async () => { s.innerHTML = mk(true); G.sfx('pop'); await c.say(eB); await c.say(eA); await c.nap(300); };
+      return c.choice({
+        scene: s,
+        options: [{ ok: true, x: A }, { x: B }].map(o => ({ ok: o.ok, cls: 'K3-txt', html: o.x.t })),
+        ask: async () => { await c.say(ask); },
+        explain: async () => { await teach(); s.innerHTML = mk(false); },
+        brief: teach,
+        after: async () => { s.innerHTML = mk(true); await c.say(eA); },
+      });
+    };
+
+    return [skyQ('earth', 0), skyQ(sky[0], 1), ...places.map(placeQ), darkQ,
+      pairQ(P.ice, { t: '☀️ ngoài nắng', art: inSun }, { t: '🌳 bóng râm', art: () => inShade(0) }, P.iceSun, P.iceShade),
+      pairQ(P.plant, { t: '☀️ có nắng', art: () => plantSun }, { t: '📦 hộp tối', art: plantBox }, P.plantSun, P.plantBox)];
+  }
+
+  G.K3.lesson({
+    id: 'earth', title: 'Trạm Trái Đất', icon: '🌍', css: CSS, bg: BG,
+    hello: (h, s) => [`Chào ${h}! Đây là Trạm Trái Đất.`, `${h} và ${s} cùng quan sát Trái Đất, Mặt Trăng và Mặt Trời nhé.`],
+    end: P.end,
+    lines: () => [...Object.values(P), ...SKY.flatMap(x => [EN(x.en), x.why]), ...PLACES.flatMap(x => [EN(x.en), x.why]), LWA.land, LWA.water],
+    cover: () => wrap('K3-p', `<div style="width:380px;height:380px">${pic(EARTH)}</div>`),
+    finale: () => wrap('ER-pair', [SUN, EARTH, MOON].map(a => `<span class="K3-p" style="width:210px">${pic(a)}</span>`).join('')),
+    rounds,
+  });
+})();
+
+// ===== Bài "Bệ Phóng Tàu Vũ Trụ" (id: launch, Chương 3) — đích của chương: ôn trộn 5 đảo + bạn của 20, xong thì phóng tàu =====
+// Cần lessons3_0kit.js và các bài clock, sounds, earth, day, senses nạp trước (thiếu bài nào thì bỏ câu của bài đó).
+(function () {
+  const { defs, stars } = G.K3;
+  const K = '#2b2140';
+  const VN = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười', 'mười một', 'mười hai', 'mười ba', 'mười bốn', 'mười lăm', 'mười sáu', 'mười bảy', 'mười tám', 'mười chín', 'hai mươi'];
+  const Cap = s => s[0].toUpperCase() + s.slice(1);
+  // câu lấy từ mỗi đảo (chỉ số trong danh sách câu của đảo)
+  const PICK = { clock: [[1, 2], [6, 7]], earth: [[1, 2, 3], [5, 6, 7]], sounds: [[2, 3], [7, 8]], day: [[0, 1, 2], [3, 4]], senses: [[0, 1], [5, 6]] };
+  const BOND = [11, 12, 13, 14, 15, 16, 17];
+  const P = {
+    fuel: 'Tàu cần đủ hai mươi viên năng lượng.', how: 'Phải thêm mấy viên nữa?', count: 'Mình đếm thêm cho tới hai mươi nhé.', you: 'Con chọn',
+    go: 'Đủ năng lượng rồi! Tàu cất cánh!', end: 'Con đã ôn xong cả chương! Con giỏi lắm!',
+  };
+  const have = n => `Tàu đang có ${VN[n]} viên.`, sum = (n, m) => `${Cap(VN[n])} cộng ${VN[m]} bằng hai mươi.`;
+
+  const CSS = `
+.LC-fr{display:flex;gap:18px;align-items:center}
+.LC-ten{display:grid;grid-template-columns:repeat(5,54px);gap:7px;background:#fffaf0;border:6px solid ${K};border-radius:24px;padding:12px}
+.LC-ten i{width:54px;height:54px;border-radius:50%;border:4px dashed #a79fc0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:26px}
+.LC-ten i.f{background:#ffc83f;border:4px solid ${K}}
+.LC-ten i.n{background:#5cc8ff;border:4px solid ${K};animation:K3-swap .3s}
+.LC-eq{font-size:70px;padding:4px 44px 10px}
+.LC-col{margin-right:70px;display:flex;flex-direction:column;align-items:center;gap:24px}
+.K3-card.LC-num{min-width:180px;font-size:84px}
+.LC-ship{height:520px}.LC-ship svg{height:100%;overflow:visible}
+.LC-ship.go svg{animation:LC-go 4.5s .5s cubic-bezier(.6,0,.9,.6) forwards}
+.LC-ship .fire{opacity:0}.LC-ship.go .fire{opacity:1;animation:LC-fire .12s infinite alternate}
+@keyframes LC-go{8%{transform:translate(-5px,2px)}16%{transform:translate(5px,-3px)}24%{transform:translate(-3px,-8px)}to{transform:translateY(-1000px)}}
+@keyframes LC-fire{to{transform:scaleY(1.25)}}
+`;
+  const BG = `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="lc3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1440"/><stop offset=".7" stop-color="#3f4a9e"/><stop offset="1" stop-color="#f08a7c"/></linearGradient></defs><rect width="1280" height="800" fill="url(#lc3)"/>${stars(110, 520, 99)}
+<circle cx="150" cy="230" r="56" fill="#ff9f6b"/><ellipse cx="150" cy="230" rx="92" ry="18" fill="none" stroke="#ffd9a0" stroke-width="9" transform="rotate(-18 150 230)"/>
+<path d="M0 680h1280v120H0z" fill="#6d7194"/><path d="M0 680h1280v14H0z" fill="#9ba0c6"/>
+<g stroke="#c9552f" stroke-width="10" fill="none"><path d="M1150 680V380M1220 680V380M1150 380h70M1150 460l70 70M1220 460l-70 70M1150 580l70 70M1220 580l-70 70M1150 530h70"/></g></svg>`;
+  const SHIP = `<svg viewBox="0 0 240 420"><g class="fire" style="transform-origin:120px 350px"><path d="M84 346q36 130 72 0z" fill="#ff9f2f"/><path d="M100 346q20 76 40 0z" fill="#ffe36b"/></g>
+<path d="M62 250L18 330v34l48-24zM178 250l44 80v34l-48-24z" fill="#ff5a6e" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>
+<path d="M120 10q66 74 62 200 0 80-22 138H80q-22-58-22-138Q54 84 120 10z" fill="#fffaf0" stroke="${K}" stroke-width="7"/><path d="M120 10q36 40 50 96H70q14-56 50-96z" fill="#ff5a6e" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="120" cy="168" r="36" fill="#9be2ff" stroke="${K}" stroke-width="8"/><path d="M100 160q6-16 20-16" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="120" cy="262" r="22" fill="#ffd23f" stroke="${K}" stroke-width="7"/><path d="M76 348h88v18H76z" fill="#b9b3da" stroke="${K}" stroke-width="7"/></svg>`;
+
+  function rounds(c) {
+    const bond = n => () => {
+      const m = 20 - n, s = G.el('div', 'LC-col', `<div class="K3-panel LC-eq">${n} + <span class="q">?</span> = 20</div><div class="LC-fr">${[0, 1].map(k => `<div class="LC-ten">${Array.from({ length: 10 }, (_, i) => `<i class="${k * 10 + i < n ? 'f' : ''}"></i>`).join('')}</div>`).join('')}</div>`);
+      const dots = [...s.querySelectorAll('i')], q = s.querySelector('.q');
+      const clear = () => dots.slice(n).forEach(d => { d.className = ''; d.textContent = ''; });
+      const count = async () => { for (let i = n; i < 20; i++) { dots[i].className = 'n'; dots[i].textContent = i - n + 1; await c.say(Cap(VN[i + 1]) + '.'); } await c.nap(300); };
+      return c.choice({
+        scene: s,
+        options: [m, m + 1, m > 1 ? m - 1 : m + 2].map(x => ({ x, ok: x === m, cls: 'LC-num', html: x })),
+        ask: async () => { await c.say([P.fuel, have(n), P.how]); },
+        explain: async o => { await c.say([P.you, `Số ${VN[o.x]}.`]); await c.say(P.count); await count(); clear(); },
+        brief: async () => { await count(); await c.say(sum(n, m)); clear(); },
+        after: async () => { for (let i = n; i < 20; i++) dots[i].className = 'n'; q.textContent = m; await c.say(sum(n, m)); },
+      });
+    };
+    const first = [], second = [];
+    for (const id of G.shuffle(Object.keys(PICK))) {
+      if (!defs[id]) continue;
+      const rs = defs[id].rounds(c), wrap = r => () => { c.root.classList.add(id + '3'); return r().finally(() => c.root.classList.remove(id + '3')); };
+      first.push(wrap(rs[G.shuffle(PICK[id][0])[0]])); second.push(wrap(rs[G.shuffle(PICK[id][1])[0]]));
+    }
+    const b = G.shuffle(BOND);
+    return [...first, bond(b[0]), ...second, bond(b[1])];
+  }
+
+  G.K3.lesson({
+    id: 'launch', title: 'Bệ Phóng Tàu Vũ Trụ', icon: '🚀', bg: BG,
+    get css() { return Object.keys(PICK).map(id => defs[id] ? defs[id].css : '').join('') + CSS; },
+    hello: (h, s) => [`Chào phi hành gia ${h}!`, `${h} và ${s} trả lời đúng để nạp năng lượng cho tàu nhé.`],
+    end: P.end,
+    lines: () => [...Object.values(P), ...BOND.flatMap(n => [have(n), sum(n, 20 - n)]), ...VN.slice(12).map(x => Cap(x) + '.'), ...VN.slice(1, 11).map(x => `Số ${x}.`),
+      ...Object.keys(PICK).flatMap(id => defs[id] ? defs[id].lines() : [])],
+    cover: () => G.el('div', 'LC-ship', SHIP),
+    finale: () => G.el('div', 'LC-ship go', SHIP),
+    finaleRun: async c => { await c.say(P.go); await c.nap(2600); },
+    rounds,
+  });
+})();
+
+// ===== Bài "Thám Tử Giác Quan" (id: senses, Chương 3) — nghe manh mối đoán vật; 5 giác quan; nhám, bóng, bẻ cong =====
+// Cần lessons3_0kit.js nạp trước. Manh mối đọc tiếng Anh, giảng giải tiếng Việt.
+(function () {
+  const { EN, card, pic } = G.K3;
+  const K = '#2b2140';
+  const ART = {
+    ice: `<path d="M16 32L50 14l34 18v36L50 88 16 68z" fill="#bfeaff" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M16 32l34 18 34-18M50 50v38" fill="none" stroke="${K}" stroke-width="3"/><path d="M26 46v14M60 62l12-7" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+    towel: `<path d="M14 58q0-14 14-14h48q12 0 12 12v24q0 6-6 6H22q-8 0-8-8z" fill="#ff9fc0" stroke="${K}" stroke-width="4"/><path d="M14 60q0-10 12-10h52M14 72h72" fill="none" stroke="${K}" stroke-width="3"/><path d="M22 44q0-16 14-16h40q12 0 12 14v14" fill="#ffc3d8" stroke="${K}" stroke-width="4"/>`,
+    pillow: `<path d="M14 30q36 8 72 0 8 20 0 42-36 8-72 0-8-22 0-42z" fill="#cfe0ff" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M28 42q8 6 6 14M72 42q-8 6-6 14" stroke="#9db8ea" stroke-width="4" fill="none"/>`,
+    rock: `<path d="M12 76l10-34 24-20 28 10 16 28-4 20z" fill="#9b96a3" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M34 46l10 8M58 40l8 12M30 66h8M56 66l8-4M72 66h6" stroke="#6d6877" stroke-width="4" stroke-linecap="round"/>`,
+    log: `<path d="M26 34h54a16 22 0 0 1 0 44H26z" fill="#a9764a" stroke="${K}" stroke-width="4"/><ellipse cx="26" cy="56" rx="16" ry="22" fill="#e6bd8a" stroke="${K}" stroke-width="4"/><ellipse cx="26" cy="56" rx="8" ry="11" fill="none" stroke="#a9764a" stroke-width="3"/><path d="M52 44h16M56 58h26M50 68h18" stroke="#7a5030" stroke-width="4" stroke-linecap="round"/>`,
+    spoon: `<g transform="rotate(35 50 50)"><path d="M46 44h8l3 50q-7 5-14 0z" fill="#dfe6ee" stroke="${K}" stroke-width="3.5"/><ellipse cx="50" cy="26" rx="16" ry="22" fill="#dfe6ee" stroke="${K}" stroke-width="4"/><path d="M42 18q2-8 10-8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g><path d="M80 10v14M73 17h14M88 34v8M84 38h8" stroke="#ffb800" stroke-width="4" stroke-linecap="round"/>`,
+    band: `<ellipse cx="50" cy="52" rx="38" ry="24" fill="none" stroke="${K}" stroke-width="15"/><ellipse cx="50" cy="52" rx="38" ry="24" fill="none" stroke="#ff7a5c" stroke-width="8"/>`,
+    ball: `<path d="M50 78q-4 8 2 18" stroke="${K}" stroke-width="3" fill="none"/><ellipse cx="50" cy="42" rx="30" ry="36" fill="#ff5a6e" stroke="${K}" stroke-width="4"/><path d="M34 30q2-12 12-14" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    eye: `<path d="M6 52q44-52 88 0-44 48-88 0z" fill="#fff" stroke="${K}" stroke-width="4"/><circle cx="50" cy="50" r="17" fill="#6a4a2f"/><circle cx="50" cy="50" r="8" fill="${K}"/><circle cx="56" cy="43" r="4" fill="#fff"/>`,
+  };
+  // vật: hình, và vì sao KHÔNG hợp / hợp từng manh mối
+  const CASES = [
+    { clues: ['It feels cold.', 'It is hard.'], ans: 'ice', en: 'ice', yes: 'Đá lạnh vừa lạnh vừa cứng.', opts: { ice: ART.ice, towel: ART.towel, lemon: '🍋' },
+      no: { towel: 'Cái khăn thì mềm, không cứng.', lemon: 'Quả chanh không lạnh như đá.' } },
+    { clues: ['It is yellow.', 'It tastes sour.'], ans: 'lemon', en: 'a lemon', yes: 'Quả chanh màu vàng và có vị chua.', opts: { lemon: '🍋', banana: '🍌', strawberry: '🍓' },
+      no: { banana: 'Quả chuối màu vàng nhưng có vị ngọt, không chua.', strawberry: 'Quả dâu màu đỏ, không phải màu vàng.' } },
+    { clues: ['It is shiny.', 'It makes a sound.'], ans: 'bell', en: 'a bell', yes: 'Cái chuông sáng bóng và kêu leng keng.', opts: { bell: '🔔', pillow: ART.pillow, lemon: '🍋' },
+      no: { pillow: 'Cái gối không bóng, và không kêu.', lemon: 'Quả chanh không kêu thành tiếng.' } },
+    { clues: ['It is soft.', 'It is brown.'], ans: 'teddy', en: 'a teddy bear', yes: 'Gấu bông mềm và có màu nâu.', opts: { teddy: '🧸', log: ART.log, pillow: ART.pillow },
+      no: { log: 'Khúc gỗ màu nâu nhưng cứng, không mềm.', pillow: 'Cái gối mềm nhưng màu xanh, không phải màu nâu.' } },
+  ];
+  const SENSE = {
+    eyes: { art: ART.eye, why: 'Mắt để nhìn.' }, ears: { art: '👂', why: 'Tai để nghe.' }, nose: { art: '👃', why: 'Mũi để ngửi.' },
+    tongue: { art: '👅', why: 'Lưỡi để nếm.' }, hands: { art: '✋', why: 'Da trên bàn tay để sờ.' },
+  };
+  const USE = [
+    { pic: '🔔', q: 'Mình dùng gì để nghe tiếng chuông?', a: 'ears' }, { pic: '🌹', q: 'Mình dùng gì để ngửi hoa thơm?', a: 'nose' },
+    { pic: '🍦', q: 'Mình dùng gì để nếm vị kem?', a: 'tongue' }, { pic: '🌈', q: 'Mình dùng gì để nhìn cầu vồng?', a: 'eyes' },
+    { pic: '🐱', q: 'Mình dùng gì để sờ lông mèo mềm?', a: 'hands' },
+  ];
+  const FEEL = [
+    { en: 'It is rough.', vi: 'Nhám nghĩa là sờ thấy gồ ghề.', a: 'rock', opts: { rock: ART.rock, balloon: ART.ball, spoon: ART.spoon },
+      why: { rock: 'Hòn đá gồ ghề, sờ thấy nhám.', balloon: 'Quả bóng bay trơn, không gồ ghề.', spoon: 'Cái thìa trơn, không gồ ghề.' } },
+    { en: 'It is smooth.', vi: 'Trơn nghĩa là vuốt tay thấy êm, không gồ ghề.', a: 'balloon', opts: { rock: ART.rock, balloon: ART.ball, log: ART.log },
+      why: { rock: 'Hòn đá gồ ghề, sờ thấy nhám.', balloon: 'Quả bóng bay trơn, không gồ ghề.', log: 'Vỏ khúc gỗ gồ ghề, sờ thấy nhám.' } },
+    { en: 'It is shiny.', vi: 'Bóng nghĩa là sáng lấp lánh khi có đèn chiếu.', a: 'spoon', opts: { spoon: ART.spoon, towel: ART.towel, log: ART.log },
+      why: { spoon: 'Cái thìa kim loại sáng lấp lánh.', towel: 'Cái khăn không lấp lánh.', log: 'Khúc gỗ không lấp lánh.' } },
+    { en: 'It is bendy.', vi: 'Dẻo nghĩa là bẻ cong được mà không gãy.', a: 'rubber band', opts: { 'rubber band': ART.band, rock: ART.rock, spoon: ART.spoon },
+      why: { 'rubber band': 'Dây thun kéo cong được mà không gãy.', rock: 'Hòn đá cứng, không bẻ cong được.', spoon: 'Cái thìa kim loại cứng, khó bẻ cong.' } },
+  ];
+  const P = {
+    clue: 'Con nghe hai manh mối nhé.', what: 'Đó là vật nào?', again: 'Mình nghe lại manh mối.', you: 'Con chọn',
+    strike: 'Vậy mình gạch hình này đi.', know: 'Con biết vì', find: 'Con tìm vật đúng với câu này.',
+    end: 'Vụ án đã được giải! Con là thám tử giác quan giỏi lắm!',
+  };
+  const CSS = `
+.SN-clues{flex-direction:column;gap:14px;font-size:50px;padding:24px 48px;position:relative}
+.SN-clues span{border-radius:18px;padding:2px 20px;transition:background .2s}
+.SN-clues span.K3-lit{background:#ffe680}
+.SN-mag{font-size:96px;line-height:1}
+.SN-big{width:250px;height:250px}
+.K3-card.no::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:190px;line-height:1;color:#e23d4f;-webkit-text-stroke:5px #fff;paint-order:stroke}
+`;
+  const BG = `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><rect width="1280" height="800" fill="#1f5f66"/><g fill="#2a7480">${Array.from({ length: 13 }, (_, i) => `<path d="M${i * 104} 0h52v620h-52z"/>`).join('')}</g>
+<path d="M0 620h1280v180H0z" fill="#8a5a3c"/><path d="M0 620h1280v16H0z" fill="#b57b52"/>
+<g stroke="${K}" stroke-width="5"><path d="M40 170h180v130H40z" fill="#ffe9b8"/><path d="M1120 340h130v180h-130z" fill="#a9764a"/><path d="M1120 400h130M1120 460h130" /></g>
+<path d="M62 262l36-46 26 28 30-42 44 60z" fill="#63c755"/><circle cx="184" cy="200" r="12" fill="#ffd23f"/>
+<g fill="#ffd23f"><path d="M1132 352h12v46h-12zM1206 412h12v46h-12z"/></g><g fill="#ff7f8f"><path d="M1148 358h14v40h-14zM1168 472h14v46h-14z"/></g></svg>`;
+
+  function rounds(c) {
+    const cs = [CASES[0], ...G.shuffle(CASES.slice(1)).slice(0, 2)];
+    const us = G.shuffle(USE).slice(0, 2), fs = G.shuffle(FEEL).slice(0, 3);
+    if (fs.some(f => f.a === 'rock') && fs.some(f => f.a === 'balloon') && G.shuffle([0, 1])[0]) fs.reverse();
+
+    const clueQ = (k, i) => () => {
+      const s = G.el('div', 'K3-panel SN-clues', `<div class="SN-mag">🔍</div>${k.clues.map(t => `<span>${t}</span>`).join('')}`);
+      const sp = [...s.querySelectorAll('span')];
+      const read = async () => { for (let j = 0; j < sp.length; j++) { sp[j].classList.add('K3-lit'); await c.say(EN(k.clues[j])); await c.nap(250); sp[j].classList.remove('K3-lit'); } };
+      return c.choice({
+        scene: s,
+        options: Object.entries(k.opts).map(([id, art]) => ({ id, ok: id === k.ans, cls: 'pic', html: card(art, id === 'teddy' ? 'teddy bear' : id) })),
+        ask: async replay => { if (!replay) await c.say(P.clue); await read(); await c.say(P.what); },
+        explain: async (o, cd) => { await c.say(P.again); await read(); cd.classList.add('no'); await c.say(k.no[o.id]); await c.say(P.strike); await c.nap(200); cd.classList.remove('no'); },
+        brief: async o => { await c.say(k.no[o.id]); await c.say(k.yes); },
+        after: async () => { await c.say(EN(k.en)); await c.say([P.know, k.yes]); },
+      });
+    };
+    const useQ = u => () => {
+      const s = G.el('div', 'K3-panel', `<span class="K3-p SN-big">${pic(u.pic)}</span>`);
+      const others = G.shuffle(Object.keys(SENSE).filter(x => x !== u.a)).slice(0, 2);
+      return c.choice({
+        scene: s,
+        options: [u.a, ...others].map(id => ({ id, ok: id === u.a, cls: 'pic', html: card(SENSE[id].art, id) })),
+        ask: async () => { await c.say(u.q); },
+        explain: async o => { await c.say([P.you, EN(o.id)]); await c.say(SENSE[o.id].why); await c.say(u.q); },
+        brief: async () => { await c.say(SENSE[u.a].why); },
+        after: async () => { await c.say(EN(u.a)); await c.say(SENSE[u.a].why); },
+      });
+    };
+    const feelQ = f => () => {
+      const s = G.el('div', 'K3-panel SN-clues', `<div class="SN-mag">✋</div><span>${f.en}</span>`), sp = s.querySelector('span');
+      return c.choice({
+        scene: s,
+        options: Object.entries(f.opts).map(([id, art]) => ({ id, ok: id === f.a, cls: 'pic', html: card(art, id) })),
+        ask: async () => { await c.say(P.find); sp.classList.add('K3-lit'); await c.say(EN(f.en)); sp.classList.remove('K3-lit'); await c.say(f.vi); },
+        explain: async (o, cd) => { await c.say([P.you, EN(o.id)]); cd.classList.add('no'); await c.say(f.why[o.id]); await c.nap(200); cd.classList.remove('no'); sp.classList.add('K3-lit'); await c.say(EN(f.en)); sp.classList.remove('K3-lit'); await c.say(f.vi); },
+        brief: async () => { await c.say(f.vi); await c.say(f.why[f.a]); },
+        after: async () => { await c.say(EN(f.en)); await c.say([P.know, f.why[f.a]]); },
+      });
+    };
+    return [...cs.map(clueQ), ...us.map(useQ), ...fs.map(feelQ)];
+  }
+
+  G.K3.lesson({
+    id: 'senses', title: 'Thám Tử Giác Quan', icon: '🔍', css: CSS, bg: BG,
+    hello: (h, s) => [`Chào thám tử ${h}!`, `${h} và ${s} dùng năm giác quan để tìm đồ vật bí mật nhé.`],
+    end: P.end,
+    lines: () => [...Object.values(P), ...CASES.flatMap(k => [...k.clues.map(EN), EN(k.en), k.yes, ...Object.values(k.no)]),
+      ...Object.keys(SENSE).flatMap(k => [EN(k), SENSE[k].why]), ...USE.map(u => u.q),
+      ...FEEL.flatMap(f => [EN(f.en), f.vi, ...Object.values(f.why), ...Object.keys(f.opts).map(EN)])],
+    rounds,
+  });
+})();
+
+// ===== Bài "Xưởng Âm" (id: sounds, Chương 3) — ghép âm có ck, ll, ss; ghép viên âm thành từ; đọc câu ngắn; s đọc là /s/ hay /z/ =====
+// Cần lessons3_0kit.js nạp trước. Hai chữ đọc một âm (ck, ll, ss) nằm chung một viên.
+(function () {
+  const { EN, card, pic } = G.K3;
+  const K = '#2b2140';
+  // cách viết của từng âm rời, giống bài phonics; ipa.json đổi các cách viết này sang IPA khi tạo giọng
+  const SND = { a: 'aa', b: 'buh', c: 'kuh', ck: 'kuh', d: 'duh', e: 'eh', f: 'ffff', g: 'guh', h: 'huh', i: 'ih', k: 'kuh', l: 'lll', ll: 'lll',
+    m: 'mmm', n: 'nnn', o: 'aw', p: 'puh', r: 'rrr', s: 'ssss', ss: 'ssss', t: 'tuh', u: 'uh', z: 'zzzz' };
+  const S = x => EN(SND[x]);
+  const VOW = 'aeiou';
+  const DOLL = `<path d="M30 58q20-14 40 0l12 34H18z" fill="#ff7f8f" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M24 36q-4-30 26-30t26 30l4 18H20z" fill="#a9643a" stroke="${K}" stroke-width="3.5"/><circle cx="50" cy="36" r="20" fill="#ffd9b8" stroke="${K}" stroke-width="3.5"/><circle cx="43" cy="36" r="3" fill="${K}"/><circle cx="57" cy="36" r="3" fill="${K}"/><path d="M44 45q6 5 12 0" stroke="${K}" stroke-width="3" fill="none"/><path d="M40 12l10 6 10-6v12l-10-5-10 5z" fill="#ffd23f" stroke="${K}" stroke-width="2.5"/>`;
+  const LOG = `<path d="M26 34h54a16 22 0 0 1 0 44H26z" fill="#a9764a" stroke="${K}" stroke-width="4"/><ellipse cx="26" cy="56" rx="16" ry="22" fill="#e6bd8a" stroke="${K}" stroke-width="4"/><ellipse cx="26" cy="56" rx="8" ry="11" fill="none" stroke="#a9764a" stroke-width="3"/><path d="M52 44h16M56 58h26M50 68h18" stroke="#7a5030" stroke-width="4" stroke-linecap="round"/>`;
+  const bug = col => `<path d="M22 40L8 32M20 56H4M24 72L10 82M78 40l14-8M80 56h16M76 72l14 10" stroke="${K}" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="32" ry="34" fill="${col}" stroke="${K}" stroke-width="4"/><path d="M24 38a28 24 0 0 1 52 0q-26 10-52 0z" fill="${K}"/><path d="M50 40v52" stroke="${K}" stroke-width="3.5"/><circle cx="36" cy="58" r="5.5" fill="${K}"/><circle cx="64" cy="58" r="5.5" fill="${K}"/><circle cx="38" cy="76" r="4.5" fill="${K}"/><circle cx="62" cy="76" r="4.5" fill="${K}"/><circle cx="41" cy="29" r="4.5" fill="#fff"/><circle cx="59" cy="29" r="4.5" fill="#fff"/>`;
+  const RED = `<path d="M50 8q14 8 28 6 14 14 8 32 12 16-2 30-12 18-32 14-22 8-36-8-14-14-6-32-4-20 14-30 12-2 26-12z" fill="#e8283c" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`;
+  const LEG = `<path d="M34 6h26l-4 56q22 8 34 16 4 12-8 14H34q-6-2-5-12z" fill="#ffcfa3" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M30 74h26" stroke="#d99a68" stroke-width="3"/>`;
+  const WORDS = {
+    duck: ['d,u,ck', '🦆'], bell: ['b,e,ll', '🔔'], doll: ['d,o,ll', DOLL], kiss: ['k,i,ss', '😘'], log: ['l,o,g', LOG], leg: ['l,e,g', LEG],
+    bug: ['b,u,g', bug('#ff5a6e')], red: ['r,e,d', RED], sock: ['s,o,ck', '🧦'], bed: ['b,e,d', '🛏️'], lock: ['l,o,ck', '🔒'], bus: ['b,u,s', '🚌'],
+  };
+  const W = w => ({ w, snd: WORDS[w][0].split(','), art: WORDS[w][1] });
+  // hình nhiễu giống một phần âm để bé phải nghe hết từ
+  const NEAR = { duck: ['doll', 'bug'], bell: ['bed', 'doll'], doll: ['duck', 'log'], kiss: ['duck', 'bus'], log: ['leg', 'lock'], leg: ['log', 'bed'], bug: ['bus', 'leg'], red: ['bed', 'leg'], sock: ['lock', 'kiss'] };
+
+  const g = (a, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${/^</.test(a) ? a : `<text x="50" y="82" text-anchor="middle" font-size="88">${a}</text>`}</g>`;
+  const SENT = [
+    { t: 'The bug is red.', opts: [bug('#ff4a5e'), bug('#5cc8ff'), `${g('👒', 0, 0, 1)}`], tip: ['red', 'Con nhìn màu của con bọ nhé.'] },
+    { t: 'The cat is on the bed.', opts: [g('🛏️', 5, 22, .85) + g('🐱', 42, 22, .46), g('🛏️', 5, 22, .85) + g('🐶', 42, 22, .46), g(LOG, 5, 28, .85) + g('🐱', 30, 8, .5)], tip: ['cat', 'Con tìm con vật và chỗ nằm của nó nhé.'] },
+    { t: 'I go to the bus.', opts: [g('🏃', -2, 26, .52) + g('🚌', 40, 24, .62), g('🏃', -2, 26, .52) + g('🛏️', 42, 28, .58), g('🏃', -2, 26, .52) + g(LOG, 44, 30, .55)], tip: ['bus', 'Con xem bạn nhỏ đi tới đâu nhé.'] },
+    { t: 'The dog is on the log.', opts: [g(LOG, 2, 30, .9) + g('🐶', 28, 7, .52), g(LOG, 2, 30, .9) + g('🐱', 28, 7, .52), g('🛏️', 5, 26, .85) + g('🐶', 42, 24, .46)], tip: ['dog', 'Con tìm con vật và chỗ đứng của nó nhé.'] },
+  ];
+  const TRICKY = ['i', 'the', 'to', 'no', 'go', 'into'];
+  const SZ = [{ w: 'is', z: 1, p: ['i', 'z'] }, { w: 'has', z: 1, p: ['h', 'a', 'z'] }, { w: 'was', z: 1, p: null }, { w: 'bus', p: ['b', 'u', 's'] }, { w: 'sit', p: ['s', 'i', 't'] }, { w: 'kiss', p: ['k', 'i', 'ss'] }];
+  const SNAKE = '🐍', BEE = '🐝';
+
+  const P = {
+    hear: 'Con nghe từng âm rồi chọn hình nhé.', two: 'Hai chữ trên một viên đọc chung một âm.', pick: 'Con chạm vào hình đúng nhé.',
+    you: 'Con chọn', slow: 'Mình ghép lại thật chậm nhé.', sayIt: 'Con nói thử từ này trong đầu xem.',
+    build: 'Con ghép các viên âm thành từ này nhé.', youTap: 'Con chọn âm', need: 'Mình cần âm', eachSound: 'Mình nghe từng âm nhé.',
+    read: 'Con tự đọc câu này, rồi chọn hình đúng nhé. Cần giúp thì chạm vào cái loa.', readSlow: 'Mình đọc chậm từng từ nhé.',
+    sz: 'Chữ s trong từ này đọc giống con rắn hay con ong?', snake: 'Con rắn kêu', bee: 'Con ong kêu', neck: 'Con đặt tay lên cổ. Âm của con ong làm cổ rung lên.',
+    again: 'Con nghe lại từ này.', end: 'Xưởng Âm chạy tốt rồi! Con ghép âm và đọc câu giỏi lắm!',
+  };
+  const CSS = `
+.SD-row{display:flex;gap:18px;align-items:center;justify-content:center}
+.SD-tile{min-width:136px;height:150px;padding:0 18px 12px;box-sizing:border-box;border-radius:30px;background:#fffaf0;border:6px solid ${K};box-shadow:0 8px 0 ${K};font-size:96px;line-height:1;font-weight:900;display:flex;align-items:center;justify-content:center;transition:transform .2s,background .2s}
+.SD-tile.v,.K3-card.SD-t.v,.K3-slot i .v{color:#e8457a}
+.SD-tile.two,.K3-card.SD-t.two{background:#d9f0ff}
+.SD-tile.K3-lit{background:#ffe680;transform:translateY(-14px) scale(1.08)}
+.K3-card.SD-t{min-width:128px;height:140px;padding:0 16px 10px;font-size:86px}
+.sounds3 .K3-card.pic{width:226px;height:216px}
+.sounds3 .K3-card.pic .K3-p{width:172px;height:172px}
+.SD-pic{width:200px;height:200px}
+.K3-slot i{font-size:86px;font-weight:900;padding-bottom:8px;box-sizing:border-box}
+.SD-sent{gap:12px;font-size:62px;padding:24px 26px 32px;white-space:nowrap}
+.SD-sent span{border-radius:18px;padding:0 8px;transition:background .2s,transform .2s}
+.SD-sent .tr{color:#7a4fd0}
+.SD-sent span.K3-lit{background:#ffe680;transform:translateY(-8px)}
+`;
+  const BG = `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><rect width="1280" height="800" fill="#f6b94f"/><path d="M0 0h1280v90H0z" fill="#e29a35"/>
+<g fill="none" stroke="#d98f2b" stroke-width="26">${[[150, 300, 70], [1140, 420, 90], [1010, 190, 50]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/><path d="${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `M${(x + Math.cos(a) * r).toFixed(0)} ${(y + Math.sin(a) * r).toFixed(0)}L${(x + Math.cos(a) * (r + 30)).toFixed(0)} ${(y + Math.sin(a) * (r + 30)).toFixed(0)}`; }).join('')}"/>`).join('')}</g>
+<path d="M0 620h1280v180H0z" fill="#8f5b46"/><path d="M0 604h1280v44H0z" fill="#5b4a6d" stroke="${K}" stroke-width="5"/>${Array.from({ length: 16 }, (_, i) => `<circle cx="${40 + i * 80}" cy="626" r="13" fill="#b9b3da" stroke="${K}" stroke-width="4"/>`).join('')}</svg>`;
+
+  const vc = s => (VOW.includes(s) ? ' v' : '') + (s.length > 1 ? ' two' : '');
+
+  function rounds(c) {
+    const seq = G.shuffle(['duck', 'bell', 'doll', 'kiss', 'log', 'leg', 'bug', 'red', 'sock']);
+    // luôn có ít nhất hai từ mang âm hai chữ ở phần nghe và phần ghép
+    const dig = seq.filter(w => W(w).snd.some(s => s.length > 1)), pl = seq.filter(w => !dig.includes(w));
+    const A = [pl[0], dig[0], pl[1], dig[1]], B = [pl[2], dig[2], dig[3]];
+    const tilesRow = snd => { const r = G.el('div', 'SD-row', snd.map(s => `<div class="SD-tile${vc(s)}">${s}</div>`).join('')); return r; };
+    async function blend(els, snd, word, slow) {
+      for (let i = 0; i < els.length; i++) { els[i].classList.add('K3-lit'); await c.say(S(snd[i])); await c.nap(slow ? 450 : 200); els[i].classList.remove('K3-lit'); }
+      if (word) { els.forEach(e => e.classList.add('K3-lit')); await c.say(EN(word)); await c.nap(250); els.forEach(e => e.classList.remove('K3-lit')); }
+    }
+
+    const hearQ = (w, i) => () => {
+      const o = W(w), row = tilesRow(o.snd), els = [...row.children];
+      return c.choice({
+        scene: row,
+        options: [w, ...NEAR[w]].map(x => ({ x, ok: x === w, cls: 'pic', html: card(WORDS[x][1]) })),
+        ask: async replay => { if (!replay && i === 0) await c.say(P.hear); if (!replay && i === 1) await c.say(P.two); await blend(els, o.snd, null, true); await blend(els, o.snd, null, false); if (!replay && i < 2) await c.say(P.pick); },
+        explain: async q => { const x = W(q.x); await c.say([P.you, EN(q.x)]); for (const s of x.snd) await c.say(S(s)); await c.say(P.slow); await blend(els, o.snd, null, true); await c.say(P.sayIt); },
+        brief: () => blend(els, o.snd, w, true),
+        after: () => blend(els, o.snd, w, false),
+      });
+    };
+
+    const buildQ = (w, i) => () => {
+      const o = W(w), top = G.el('div', 'K3-panel', `<span class="K3-p SD-pic">${pic(o.art)}</span>`);
+      const pool = ['a', 'e', 'i', 'o', 'u', 's', 't', 'm', 'n', 'p', 'h', 'f'].filter(s => !o.snd.some(q => SND[q] === SND[s]));
+      const extra = [G.shuffle(pool.filter(s => VOW.includes(s)))[0], ...(i ? [G.shuffle(pool.filter(s => !VOW.includes(s)))[0]] : [])];
+      return c.order({
+        scene: top, slots: o.snd.map(() => ''), slotSize: [150, 146],
+        items: [...o.snd.map((s, k) => ({ s, pos: k })), ...extra.map(s => ({ s }))].map(x => ({ ...x, cls: 'SD-t' + vc(x.s), html: `<span class="${vc(x.s).trim()}">${x.s}</span>` })),
+        ask: async replay => { if (!replay) await c.say(P.build); await c.say(EN(w)); await c.nap(300); await c.say(EN(w)); },
+        placed: async x => { await c.say(S(x.s)); },
+        explain: async (x, pos, api) => {
+          await c.say([P.youTap, S(x.s)]); await c.say(P.eachSound);
+          for (let k = 0; k < o.snd.length; k++) { api.slots[k].classList.add('lit'); await c.say(S(o.snd[k])); await c.nap(350); api.slots[k].classList.remove('lit'); }
+          await c.say(EN(w)); api.slots[pos].classList.add('lit'); await c.say([P.need, S(o.snd[pos])]); api.slots[pos].classList.remove('lit');
+        },
+        brief: async (x, pos, api) => { api.slots[pos].classList.add('lit'); await c.say([P.need, S(o.snd[pos])]); api.slots[pos].classList.remove('lit'); },
+        after: async api => { for (let k = 0; k < o.snd.length; k++) { api.slots[k].classList.add('lit'); await c.say(S(o.snd[k])); api.slots[k].classList.remove('lit'); } await c.say(EN(w)); },
+      });
+    };
+
+    const readQ = s => () => {
+      const ws = s.t.replace('.', '').split(' ');
+      const top = G.el('div', 'K3-panel SD-sent', ws.map((w, i) => `<span class="${TRICKY.includes(w.toLowerCase()) ? 'tr' : ''}">${w}${i === ws.length - 1 ? '.' : ''}</span>`).join(''));
+      const sp = [...top.children];
+      const slow = async () => { for (let i = 0; i < ws.length; i++) { sp[i].classList.add('K3-lit'); await c.say(EN(ws[i].toLowerCase())); await c.nap(180); sp[i].classList.remove('K3-lit'); } };
+      return c.choice({
+        scene: top,
+        options: s.opts.map((a, i) => ({ ok: i === 0, cls: 'pic', html: card(a) })),
+        ask: async replay => { if (replay) await slow(); else await c.say(P.read); },
+        explain: async () => { await c.say(P.readSlow); await slow(); await c.say(s.tip[1]); },
+        brief: async () => { await slow(); await c.say(EN(s.t)); },
+        after: async () => { await c.say(EN(s.t)); },
+      });
+    };
+
+    const szQ = o => () => {
+      const top = G.el('div', 'K3-panel SD-sent', `<span>${o.w.replace(/s+/, m => `<b style="color:#e23d4f">${m}</b>`)}</span>`), sp = top.firstChild;
+      const word = async () => { sp.classList.add('K3-lit'); await c.say(EN(o.w)); await c.nap(250); sp.classList.remove('K3-lit'); };
+      const both = async () => { await c.say([P.snake, S('s')]); await c.say([P.bee, S('z')]); };
+      return c.choice({
+        scene: top,
+        options: [{ z: 0, a: SNAKE, t: 'sss' }, { z: 1, a: BEE, t: 'zzz' }].map(x => ({ ok: !!x.z === !!o.z, cls: 'pic', html: card(x.a, x.t) })),
+        ask: async replay => { if (!replay) await c.say(P.sz); await both(); await word(); await word(); },
+        explain: async () => { await c.say(P.neck); await both(); await c.say(P.again); if (o.p) for (const x of o.p) { await c.say(S(x)); await c.nap(250); } await word(); },
+        brief: async () => { if (o.p) for (const x of o.p) await c.say(S(x)); await word(); },
+        after: async () => { await c.say(o.z ? [P.bee, S('z')] : [P.snake, S('s')]); await c.say(EN(o.w)); },
+      });
+    };
+    return [...A.map(hearQ), ...B.map(buildQ), ...G.shuffle(SENT).slice(0, 2).map(readQ), szQ(G.shuffle(SZ)[0])];
+  }
+
+  G.K3.lesson({
+    id: 'sounds', title: 'Xưởng Âm', icon: '⚙️', css: CSS, bg: BG,
+    hello: (h, s) => [`Chào ${h}! Đây là Xưởng Âm.`, `${h} và ${s} ghép âm thành từ tiếng Anh nhé.`],
+    end: P.end,
+    lines: () => [...Object.values(P), ...Object.keys(SND).map(S), ...Object.keys(WORDS).map(EN), ...SZ.map(x => EN(x.w)),
+      ...SENT.flatMap(s => [EN(s.t), s.tip[1], ...s.t.toLowerCase().replace('.', '').split(' ').map(EN)])],
+    rounds,
+  });
 })();
 </script>
 <script>// ===== Bum Giải Cứu Em — lớp "đánh Quái Mây" 3D cho mọi bài học (battle.js) =====
@@ -10354,7 +11585,7 @@ button.${P}-tile{cursor:pointer}
   function toonPatch(m) {
     m.onBeforeCompile = sh => {
       sh.uniforms.uSat = { value: uSat }; sh.uniforms.uLit = { value: uLit };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float isl;\nuniform float uSat[24];\nuniform float uLit[24];\nvarying float vSat;\nvarying float vLit;')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float isl;\nuniform float uSat[40];\nuniform float uLit[40];\nvarying float vSat;\nvarying float vLit;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nint ii = int(isl + 0.5); vSat = uSat[ii]; vLit = uLit[ii];');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSat;\nvarying float vLit;')
         .replace('#include <color_fragment>', '#include <color_fragment>\nfloat gy = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\ndiffuseColor.rgb = mix(vec3(gy) * vec3(0.95, 0.95, 1.08) + 0.06, diffuseColor.rgb, vSat) * (1.0 + vLit);');
@@ -10753,7 +11984,7 @@ button.${P}-tile{cursor:pointer}
   let islands = [], castle, keysIM, keysOut, flagsIM, flagsOut, arrow, ring, lock, lockHalo, door, sparks, sparkMat, clouds, birds, butter, monster, monsterFace, faceA, faceB, water, waterMat;
   let dino, dinoLegs = [], dinoTail, shadows = [], floaters = [];
   const st = { done: [0, 0, 0, 0, 0], next: 0, all: false, rescued: false, fly: -1, slotShown: [0, 0, 0, 0, 0], slotPop: [0, 0, 0, 0, 0] };
-  const sat = new Float32Array(24).fill(1), lit = new Float32Array(24);
+  const sat = new Float32Array(40).fill(1), lit = new Float32Array(40);
   const SAT_LOW = 0.5;
 
   function keyGeo() {
@@ -10826,10 +12057,10 @@ button.${P}-tile{cursor:pointer}
   function waterMaterial() {
     const isl = []; for (let k = 0; k < 16; k++) { const I = ISL[k]; isl.push(I ? new T.Vector3(I.x, I.z, I.r * 1.18) : new T.Vector3(0, 0, -50)); }
     return new T.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uIs: { value: isl }, uN: { value: 5 }, uCam: { value: new T.Vector3() } },
+      uniforms: { uT: { value: 0 }, uIs: { value: isl }, uN: { value: 5 }, uNight: { value: 0 }, uCam: { value: new T.Vector3() } },
       vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: `
-uniform float uT; uniform vec3 uIs[16]; uniform int uN; uniform vec3 uCam; varying vec3 vW;
+uniform float uT; uniform vec3 uIs[16]; uniform int uN; uniform float uNight; uniform vec3 uCam; varying vec3 vW;
 void main(){
   float dmin = 100.0;
   for (int i = 0; i < 16; i++) { if (i >= uN) break; float d = length(vW.xz - uIs[i].xy) - uIs[i].z; dmin = min(dmin, d); }
@@ -10847,6 +12078,17 @@ void main(){
   col = mix(col, vec3(1.0), clamp(foam + ring + spark * 0.55, 0.0, 1.0));
   float dist = length(vW - uCam);
   col = mix(col, vec3(0.88, 0.96, 1.0), smoothstep(30.0, 72.0, dist));
+  if (uNight > 0.0) {   // Chương 3: trời đêm có tinh vân và sao lấp lánh
+    float n1 = sin(vW.x * 0.16 + sin(vW.z * 0.21) * 1.7) * sin(vW.z * 0.19 + sin(vW.x * 0.13) * 1.9) * 0.5 + 0.5;
+    vec3 nt = mix(vec3(0.10, 0.09, 0.29), vec3(0.33, 0.20, 0.58), n1 * n1);
+    nt = mix(nt, vec3(0.13, 0.32, 0.60), 0.45 * smoothstep(0.55, 1.0, sin(vW.x * 0.11 - vW.z * 0.17) * 0.5 + 0.5));
+    vec2 sg = vW.xz * 0.8, si = floor(sg); float sh2 = fract(sin(dot(si, vec2(12.9898, 78.233))) * 43758.5453);
+    vec2 sc2 = vec2(0.25 + 0.5 * fract(sh2 * 17.0), 0.25 + 0.5 * fract(sh2 * 31.0));
+    float sd = length(fract(sg) - sc2), sr = 0.05 + 0.10 * fract(sh2 * 7.0);
+    nt += vec3(1.0, 0.95, 0.8) * step(0.62, sh2) * (1.0 - smoothstep(sr * 0.3, sr, sd)) * (0.65 + 0.35 * sin(uT * 2.0 + sh2 * 60.0));
+    nt = mix(nt, vec3(0.16, 0.13, 0.40), smoothstep(40.0, 80.0, dist));
+    col = mix(col, nt, uNight);
+  }
   gl_FragColor = vec4(col, 1.0);
 }`,
     });
@@ -10991,6 +12233,7 @@ void main(){
     ch1G = new T.Group(); scene.add(ch1G);
     for (const o of [...islands, castle, brMesh, keysIM, keysOut, flagsIM, flagsOut, lock, lockHalo, door, sparks, monster, ...floaters.map(f => f.sp)]) ch1G.add(o);
     buildCh2();
+    buildCh3();
   }
   function floater(tex, x, y, z, s, ph, isl) {
     const m = new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }); disposables.push(m);
@@ -11254,17 +12497,275 @@ void main(){
     for (const N of N2) if (N.reg === r2) { x += N.x; n++; zmin = Math.min(zmin, N.z); }
     return out.set(x / n, 2.2, zmin - 2.2);
   }
-  const islYC = ri => chap === 1 ? (ri < 5 ? islands[ri].position.y : castle.position.y - C.y) : islands2[Math.min(15, ri)].position.y;
+  // ======================= CHƯƠNG 3: BẦU TRỜI SAO =======================
+  // các hành tinh nhỏ nổi giữa trời đêm + bệ phóng tàu vũ trụ (đảo cuối), nằm ở +X3.
+  // Thêm bài: thêm một dòng vào P3 (tối đa 8 hành tinh) và một dòng vào CH3 trong shell.
+  const X3 = X2 * 2;                              // = chB * X2 khi chB = 2, nên mây/chim không phải tính riêng
+  const P3 = [
+    ['clock', -10.2, 3.8, '#ffb35c', '#d9793a'], ['sounds', -4.9, 5.2, '#7fe0d0', '#3aa79c'], ['earth', 0.6, 3.6, '#8fd46a', '#3f8fd9'],
+    ['day', 5.6, 0.9, '#ff9ec4', '#c95f9b'], ['senses', 1.4, -3.4, '#c3a6ff', '#7f62cf'],
+  ];
+  const N3 = P3.map(([id, x, z, c1, c2]) => ({ id, x: X3 + x, z, c1, c2, r: 2.2, top: 2.3 }));
+  const NP = N3.length;                           // chỉ số của bệ phóng
+  N3.push({ id: 'launch', x: X3 - 5.4, z: -4.3, c1: '#d5dcf0', c2: '#8a93b8', r: 2.7, top: 4.2 });
+  const ISL3 = j => 24 + j;
+  const ground3 = (j, lx, lz) => { const r = N3[j].r, d = Math.hypot(lx, lz) / r; return BASE + DOME * Math.sqrt(Math.max(0, 1 - d * d)); };
+  const st3 = { done: new Array(NP).fill(0), shown: new Array(NP).fill(0), pop: new Array(NP).fill(0), next: 0, open: false, flown: false };
+  const BR3 = [], SEG3 = [], spotRect3 = N3.map(() => ({ x: 0, y: 0, w: 0, h: 0 }));
+  let ch3G = null, islands3 = [], orbIM, orbOut, sparks3, spark3Mat, rocket, flame, bgDay, bgNight, fogDay, fogNight, trip = null;
+  Object.assign(W.lines, {
+    ch3Intro: () => `Chương ba! Tàu vũ trụ của Đốm hết năng lượng rồi. ${nm().heroName || 'Bum'} và ${nm().sibName || 'Bean'} giúp Đốm nhé!`,
+    ch2Back: () => `Về chương hai nào!`,
+    orb: () => `Con nhận được một viên năng lượng!`,
+    padLocked: () => `Tàu chưa đủ năng lượng. Con đi hết các hành tinh nhé!`,
+    padOpen: () => `Tàu đủ năng lượng rồi! Con chạm vào tàu vũ trụ nhé!`,
+    lift: () => `Tàu vũ trụ bay lên nào!`,
+    ch3Done: () => `Hoan hô! Con đã giúp tàu vũ trụ bay lên bầu trời sao!`,
+  });
+
+  function stand3(j, out) { const n = N3[j], k = j === NP ? 0.62 : STAND2[1]; return out.set(n.x + STAND2[0] * n.r, ground3(j, STAND2[0] * n.r, k * n.r), n.z + k * n.r); }
+  function buildPaths3() {
+    for (let k = 0; k < NP; k++) {
+      const A = N3[k], B = N3[k + 1], dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+      const ax = A.x + ux * A.r * 0.9, az = A.z + uz * A.r * 0.9, bx = B.x - ux * B.r * 0.9, bz = B.z - uz * B.r * 0.9;
+      const ay = ground3(k, ax - A.x, az - A.z), by = ground3(k + 1, bx - B.x, bz - B.z);
+      const P = { ax, ay, az, by, dx: bx - ax, dz: bz - az, len: Math.hypot(bx - ax, bz - az), arc: 0.35 };
+      BR3.push(P);
+      const pts = [stand3(k, new T.Vector3())];
+      if (k + 1 === NP) pts.push(new T.Vector3(ax, ay, az));
+      for (let j = 0; j <= 8; j++) { const q = brPoint(P, j / 8, new T.Vector3()); q.y += 0.07; pts.push(q); }
+      pts.push(stand3(k + 1, new T.Vector3()));
+      const cu = new T.CatmullRomCurve3(pts, false, 'centripetal'); cu.getLength(); SEG3.push(cu);
+    }
+  }
+  function pathAt3(s, out) {
+    s = Math.max(0, Math.min(NP, s));
+    const k = Math.min(NP - 1, Math.floor(s)), f = s - k;
+    if (f < 1e-4 && s < NP) return stand3(k, out);
+    return SEG3[k].getPointAt(Math.min(1, f), out);
+  }
+  function buildIsland3(j) {
+    let m = new Merge(false); const N = N3[j], mt = new Merge(true), i = ISL3(j), r = N.r, g = (x, z) => ground3(j, x, z);
+    seed = 700 + j * 37;
+    // nửa trên thoai thoải để đứng, nửa dưới tròn như quả bóng
+    m.add(new T.SphereGeometry(1, 30, 9, 0, PI * 2, 0, PI / 2), [0, BASE, 0], null, [r, DOME, r], N.c1, i);
+    m.add(new T.SphereGeometry(1, 30, 12, 0, PI * 2, PI / 2, PI / 2), [0, BASE, 0], null, [r, r * 0.92, r], N.c2, i);
+    m.add(new T.TorusGeometry(r * 0.995, 0.09, 6, 40), [0, BASE, 0], [PI / 2, 0, 0], 1, '#fff6d8', i);
+    const id = N.id, base = m;
+    if (id !== 'launch') for (const [a, d, s] of [[2.6, 0.78, 0.26], [0.5, 0.8, 0.2], [4.0, 0.83, 0.17]]) {   // miệng hố
+      const x = Math.cos(a) * d * r, z = Math.sin(a) * d * r;
+      m.add(new T.TorusGeometry(s, 0.06, 6, 16), [x, g(x, z) + 0.01, z], [PI / 2, 0, 0], 1, N.c2, i);
+    }
+    if (id !== 'launch') m = new Merge(false);
+    if (id === 'clock') {
+      const z = -0.85, y = g(0, z), R = new T.Matrix4().makeRotationX(-0.45).setPosition(0, y + 0.72, z);   // đồng hồ báo thức lớn: 3 giờ
+      const put = (geo, p, rot, sc, c) => m.add(geo, null, null, 1, c, i, { matrix: R.clone().multiply(mtx(p, rot || [0, 0, 0], sc || 1)) });
+      put(new T.CylinderGeometry(0.68, 0.68, 0.3, 32), [0, 0, 0], [PI / 2, 0, 0], 1, '#ff5a5a');
+      put(new T.CylinderGeometry(0.56, 0.56, 0.05, 32), [0, 0, 0.15], [PI / 2, 0, 0], 1, '#ffffff');
+      for (let k = 0; k < 12; k++) { const q = k / 12 * PI * 2; put(new T.SphereGeometry(k % 3 ? 0.03 : 0.05, 6, 5), [Math.sin(q) * 0.46, Math.cos(q) * 0.46, 0.18], null, 1, OUT); }
+      put(new T.BoxGeometry(0.07, 0.4, 0.04), [0, 0.2, 0.2], null, 1, OUT); put(new T.BoxGeometry(0.28, 0.08, 0.04), [0.14, 0, 0.2], null, 1, '#3f7cff');
+      for (const q of [-1, 1]) { put(new T.SphereGeometry(0.22, 14, 10), [q * 0.42, 0.68, 0], null, [1, 0.8, 1], '#ffd23f'); put(new T.CylinderGeometry(0.06, 0.05, 0.3, 8), [q * 0.4, -0.72, 0], [0, 0, q * 0.4], 1, '#ffd23f'); }
+    } else if (id === 'sounds') {
+      tile(mt, -0.6, g(-0.6, -0.8), -0.8, 12, 0.52, '#ffd6e7', i); tile(mt, 0.02, g(0.02, -0.95), -0.95, 13, 0.52, '#d6ecff', i); tile(mt, -0.28, g(-0.28, -0.88) + 0.52, -0.88, 6, 0.44, '#fff3b0', i);
+      const x = 0.95, z = -0.7, y = g(x, z);                                                           // loa kèn
+      m.add(new T.CylinderGeometry(0.05, 0.06, 0.6, 8), [x, y + 0.3, z], null, 1, '#8a5a2b', i);
+      m.add(new T.CylinderGeometry(0.38, 0.09, 0.62, 20), [x, y + 0.82, z], [0, -0.5, -PI / 2 - 0.0], 1, '#ffd23f', i);
+      m.add(new T.CylinderGeometry(0.3, 0.3, 0.05, 20), [x + 0.28, y + 0.82, z + 0.15], [0, -0.5, -PI / 2], 1, '#ff9f43', i);
+    } else if (id === 'earth') {
+      const y = g(-0.25, -0.85);
+      m.add(new T.CylinderGeometry(0.22, 0.32, 0.22, 14), [-0.25, y + 0.1, -0.85], null, 1, '#a0693a', i);
+      m.add(new T.SphereGeometry(0.52, 22, 16), [-0.25, y + 0.75, -0.85], null, 1, '#3f9fe8', i);
+      for (const [a, b, s] of [[0.3, 0.35, 0.27], [-0.65, 0.0, 0.22], [0.75, -0.35, 0.18], [0.0, 1.0, 0.18]])
+        m.add(jit(new T.SphereGeometry(s, 9, 7), 0.05), [-0.25 + Math.sin(a) * Math.cos(b) * 0.43, y + 0.75 + Math.sin(b) * 0.43, -0.85 + Math.cos(a) * Math.cos(b) * 0.43], null, 1, '#5cc54a', i);
+      const x = 1.0, z = -0.6, h = g(x, z);                                                             // kính thiên văn
+      for (const a of [0, 2.1, 4.2]) m.add(new T.CylinderGeometry(0.03, 0.03, 0.62, 5), [x + Math.cos(a) * 0.12, h + 0.28, z + Math.sin(a) * 0.12], [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35 * -1], 1, '#8a5a2b', i);
+      m.add(new T.CylinderGeometry(0.13, 0.17, 0.72, 12), [x, h + 0.75, z], [0.5, 0, -0.75], 1, '#ff7a5a', i);
+    } else if (id === 'day') {
+      const z = -0.9, y = g(0, z);
+      m.add(new T.TorusGeometry(0.85, 0.07, 8, 26, PI), [0, y, z], null, 1, '#ffffff', i);              // vòm ngày và đêm
+      m.add(new T.SphereGeometry(0.3, 16, 12), [-0.6, y + 0.66, z], null, 1, '#ffd23f', i);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; m.add(new T.ConeGeometry(0.07, 0.17, 6), [-0.6 + Math.cos(a) * 0.4, y + 0.66 + Math.sin(a) * 0.4, z], [0, 0, a - PI / 2], 1, '#ff9f43', i); }
+      m.add(new T.TorusGeometry(0.22, 0.09, 8, 16, PI * 1.25), [0.6, y + 0.66, z], [0, 0, PI * 0.6], 1, '#fff3a8', i);
+      m.add(new T.BoxGeometry(0.6, 0.46, 0.08), [0, y + 0.3, z + 0.35], [-0.2, 0, 0], 1, '#fffaf0', i);  // tờ lịch
+      m.add(new T.BoxGeometry(0.6, 0.13, 0.1), [0, y + 0.49, z + 0.32], [-0.2, 0, 0], 1, '#ff5a5a', i);
+    } else if (id === 'senses') {
+      const x = -0.15, z = -0.85, y = g(x, z);
+      m.add(new T.TorusGeometry(0.44, 0.08, 8, 26), [x, y + 0.95, z], null, 1, '#ffd23f', i);            // kính lúp có con mắt
+      m.add(new T.CylinderGeometry(0.41, 0.41, 0.04, 24), [x, y + 0.95, z], [PI / 2, 0, 0], 1, '#ffffff', i);
+      m.add(new T.CylinderGeometry(0.21, 0.21, 0.05, 20), [x, y + 0.95, z + 0.03], [PI / 2, 0, 0], 1, '#3f7cff', i);
+      m.add(new T.CylinderGeometry(0.1, 0.1, 0.06, 16), [x, y + 0.95, z + 0.05], [PI / 2, 0, 0], 1, OUT, i);
+      m.add(new T.CylinderGeometry(0.07, 0.08, 0.6, 8), [x, y + 0.27, z], null, 1, '#a0693a', i);
+      const f = 1.0, fz = -0.6, h = g(f, fz);                                                            // bông hoa để ngửi
+      m.add(new T.CylinderGeometry(0.035, 0.04, 0.6, 6), [f, h + 0.3, fz], null, 1, '#3fae55', i);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * PI * 2; m.add(new T.SphereGeometry(0.13, 8, 6), [f + Math.cos(a) * 0.17, h + 0.68 + Math.sin(a) * 0.17, fz], null, [1, 1, 0.5], '#ff7aa2', i); }
+      m.add(new T.SphereGeometry(0.11, 8, 6), [f, h + 0.68, fz + 0.05], null, 1, '#ffd23f', i);
+    } else if (id === 'launch') {
+      const y = g(0, -0.3);
+      m.add(new T.CylinderGeometry(1.35, 1.5, 0.22, 28), [0, y + 0.02, -0.3], null, 1, '#6d7599', i);
+      m.add(new T.TorusGeometry(1.18, 0.07, 6, 36), [0, y + 0.15, -0.3], [PI / 2, 0, 0], 1, '#ffd23f', i);
+      for (const s of [-1, 1]) m.add(new T.BoxGeometry(0.12, 2.3, 0.12), [1.15 + s * 0.14, y + 1.2, -0.95], null, 1, '#ff7a5a', i);
+      for (let k = 0; k < 4; k++) m.add(new T.BoxGeometry(0.4, 0.08, 0.12), [1.15, y + 0.5 + k * 0.52, -0.95], null, 1, '#ffb39f', i);
+      for (let k = 0; k < NP; k++) { const [x, z] = padSlot(k); m.add(new T.CylinderGeometry(0.2, 0.24, 0.2, 12), [x, g(x, z) + 0.06, z], null, 1, '#4d5478', i); }
+    }
+    const grp = new T.Group(); grp.position.set(N.x, 0, N.z);
+    mesh(base.build(), matV, grp);
+    if (m !== base) {
+      const K = 1.4, pr = new T.Group(); pr.scale.setScalar(K); pr.position.set(-0.05, g(0, -0.85) * (1 - K), 0.85 * (K - 1) - 0.12); grp.add(pr);
+      mesh(m.build(), matV, pr); if (mt.n) mesh(mt.build(), matTex, pr);
+    }
+    return grp;
+  }
+  // chỗ cắm viên năng lượng: vòng cung phía trước bệ
+  const padSlot = k => { const a = PI * (0.92 - 0.84 * (NP > 1 ? k / (NP - 1) : 0.5)); return [Math.cos(a) * 2.05, Math.sin(a) * 1.75 - 0.05]; };
+  function rocketParts() {
+    const m = new Merge(false), f = new Merge(false);
+    m.add(new T.CylinderGeometry(0.46, 0.52, 1.5, 20), [0, 1.35, 0], null, 1, '#ffffff', 6);
+    m.add(new T.SphereGeometry(0.46, 20, 12, 0, PI * 2, 0, PI / 2), [0, 2.1, 0], null, [1, 1.75, 1], '#ff5a5a', 6);
+    m.add(new T.CylinderGeometry(0.53, 0.53, 0.16, 20), [0, 0.72, 0], null, 1, '#ff5a5a', 6);
+    m.add(new T.CylinderGeometry(0.3, 0.42, 0.24, 16), [0, 0.52, 0], null, 1, '#4d5478', 6);
+    m.add(new T.TorusGeometry(0.23, 0.06, 8, 20), [0, 1.62, 0.46], null, 1, '#ffd23f', 6);
+    m.add(new T.SphereGeometry(0.21, 14, 10), [0, 1.62, 0.42], null, [1, 1, 0.4], '#7fd3ff', 6);
+    for (let k = 0; k < 3; k++) { const a = k / 3 * PI * 2 + PI / 6; m.add(new T.BoxGeometry(0.12, 0.75, 0.5), [Math.cos(a) * 0.62, 0.62, Math.sin(a) * 0.62], [0, -a + PI / 2, 0], 1, '#3fa9f5', 6); }
+    f.add(new T.ConeGeometry(0.34, 1.2, 14), [0, -0.2, 0], [PI, 0, 0], 1, '#ff9f43', 6);
+    f.add(new T.ConeGeometry(0.2, 0.8, 12), [0, 0.0, 0.05], [PI, 0, 0], 1, '#fff3a8', 6);
+    return [m.build(), f.build()];
+  }
+  const PAD_Y = () => ground3(NP, 0, -0.3) + 0.12;
+  function buildCh3() {
+    bgDay = scene.background; fogDay = scene.fog.color.clone(); fogNight = new T.Color(0x1b1746);
+    const c = cv(16, 512), x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 512);
+    gr.addColorStop(0, '#0f0d33'); gr.addColorStop(0.5, '#2a2064'); gr.addColorStop(1, '#4a3390'); x.fillStyle = gr; x.fillRect(0, 0, 16, 512); bgNight = texOf(c);
+    ch3G = new T.Group(); ch3G.visible = false; scene.add(ch3G);
+    buildPaths3();
+    for (let j = 0; j <= NP; j++) { const g = buildIsland3(j); ch3G.add(g); islands3.push(g); }
+    // cầu bằng các phiến sao + vành đai hành tinh ở xa
+    const m = new Merge(false);
+    for (const P of BR3) { const n = Math.max(2, Math.round(P.len / 0.62)); for (let j = 0; j <= n; j++) { brPoint(P, j / n, tv); m.add(new T.CylinderGeometry(0.36, 0.3, 0.12, 6), [tv.x, tv.y, tv.z], [0, j, 0], 1, j % 2 ? '#ffe680' : '#ffb8dc', 6); } }
+    for (const [px, py, pz, r, c1, c2] of [[12.5, 1.0, -8.5, 1.5, '#ffc88a', '#fff0c9'], [-15.5, 0.0, -6.5, 1.0, '#8fc7ff', '#dff1ff'], [11.8, -1.5, 5.6, 0.7, '#ff9ec4', null]]) {
+      m.add(new T.SphereGeometry(r, 20, 14), [X3 + px, py, pz], null, 1, c1, 6);
+      if (c2) m.add(new T.TorusGeometry(r * 1.55, 0.13, 6, 40), [X3 + px, py, pz], [PI / 2 - 0.35, 0.3, 0], [1, 1, 0.5], c2, 6);
+    }
+    mesh(m.build(), matV, ch3G, matOutThin);
+    // viên năng lượng: NP viên nổi trên hành tinh + NP viên cắm ở bệ phóng
+    const om = new Merge(false); om.add(new T.OctahedronGeometry(0.3), [0, 0, 0], null, [0.85, 1.25, 0.85], '#5ef0ff', 6); om.add(new T.OctahedronGeometry(0.15), [-0.07, 0.1, 0.17], null, 1, '#ffffff', 6);
+    const og = om.build(); disposables.push(og);
+    orbIM = new T.InstancedMesh(og, matV, NP * 2 + 1); orbOut = new T.InstancedMesh(og, matOutThin, NP * 2 + 1);
+    for (const o of [orbIM, orbOut]) { o.frustumCulled = false; ch3G.add(o); }
+    const [rg, fg] = rocketParts(); disposables.push(rg, fg);
+    rocket = new T.Group(); ch3G.add(rocket); mesh(rg, matV, rocket);
+    flame = mesh(fg, matV, rocket, matOutThin); flame.visible = false;
+    const cnt = NP * 12 + 40, sp = new Float32Array(cnt * 3), ph = new Float32Array(cnt), il = new Float32Array(cnt);
+    let n = 0;
+    for (let j = 0; j <= NP; j++) for (let k = 0; k < (j < NP ? 12 : 40); k++) { const a = rnd() * PI * 2, d = Math.sqrt(rnd()) * N3[j].r * 0.9; sp.set([N3[j].x + Math.cos(a) * d, 0.6 + rnd() * (j < NP ? 0.6 : 2.2), N3[j].z + Math.sin(a) * d * 0.8], n * 3); ph[n] = rnd(); il[n] = j; n++; }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3)); sg.setAttribute('ph', new T.BufferAttribute(ph, 1)); sg.setAttribute('isl', new T.BufferAttribute(il, 1));
+    spark3Mat = sparkMaterial(NP + 1); disposables.push(sg, spark3Mat);
+    sparks3 = new T.Points(sg, spark3Mat); sparks3.frustumCulled = false; ch3G.add(sparks3);
+  }
+  function setOrb(i, x, y, z, s, t) {
+    kv.p.set(x, y, z); kv.e.set(0, t * 1.5 + i, 0); kv.q.setFromEuler(kv.e); kv.s.setScalar(s); kv.m.compose(kv.p, kv.q, kv.s);
+    orbIM.setMatrixAt(i, kv.m); orbOut.setMatrixAt(i, kv.m);
+  }
+  let orbFly = null;
+  function updateCh3(t, dt) {
+    const nx = st3.next, on = spark3Mat.uniforms.uOn.value;
+    if (nx >= 0) lit[ISL3(nx)] = 0.08 + 0.08 * Math.sin(t * (hintI === nx ? 9 : 4));
+    for (let j = 0; j <= NP; j++) {
+      const g = islands3[j], N = N3[j];
+      let y = 0, s = 1;
+      if (chap === 3 && hintI === j) y = Math.max(0, Math.sin(t * 7)) * 0.25;
+      if (chap === 3 && hopI === j) { const h = t - hopT; if (h < 0.6) s = 1 - Math.sin(h / 0.6 * PI) * 0.05; else hopI = -1; }
+      g.position.x = N.x + (chap === 3 && shakeI === j && t - shakeT < 0.5 ? Math.sin((t - shakeT) * 40) * 0.08 * (1 - (t - shakeT) / 0.5) : 0);
+      g.position.y = y; g.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s));
+      const want = j < NP ? (st3.done[j] || nx === j ? 1 : 0.62) : (st3.open || st3.flown ? 1 : 0.62);
+      sat[ISL3(j)] += (want - sat[ISL3(j)]) * damp(4, dt);
+      if (j < NP) {
+        const has = st3.done[j] && st3.shown[j], pop = st3.pop[j] ? Math.max(0, 1 - (t - st3.pop[j]) / 0.6) : 0;
+        setOrb(j, N.x, N.top + 0.75 + Math.sin(t * 2 + j) * 0.12 + y, N.z - 0.8, has ? 1 : 0, t);
+        const [px, pz] = padSlot(j), P = N3[NP];
+        setOrb(NP + j, islands3[NP].position.x + px, ground3(NP, px, pz) + 0.5, P.z + pz, has ? 0.72 * (1 + Math.sin(pop * PI) * 0.8) : 0, t);
+        on[j] = has ? 1 : 0;
+      }
+    }
+    if (orbFly) {
+      const F = orbFly, u = Math.min(1, (t - F.t0) / 1.2), e = ease(u);
+      kv.a.copy(F.a).lerp(F.b, e); setOrb(NP * 2, kv.a.x, kv.a.y + Math.sin(u * PI) * 2.6, kv.a.z, 1.5 - u * 0.7, t * 4);
+      if (u >= 1) { orbFly = null; F.done(); }
+    } else setOrb(NP * 2, 0, 0, 0, 0, t);
+    orbIM.instanceMatrix.needsUpdate = orbOut.instanceMatrix.needsUpdate = true;
+    on[NP] = st3.flown ? 1.6 : 0; spark3Mat.uniforms.uT.value = t;
+    // tàu: đứng trên bệ, hoặc bay một vòng quanh bầu trời rồi đáp xuống
+    const P = N3[NP], hx = islands3[NP].position.x, hy = PAD_Y() + islands3[NP].position.y, hz = P.z - 0.3;
+    if (trip) {
+      const e = t - trip.t0, D = 8.6, u = Math.min(1, e / D);
+      if (e < 0.9) { rocket.position.set(hx + Math.sin(t * 60) * 0.04, hy, hz); rocket.rotation.set(0, 0, 0); }
+      else { trip.pos(Math.max(0, (e - 0.9) / (D - 0.9)), kv.a); trip.pos(Math.min(1, (e - 0.9) / (D - 0.9) + 0.012), kv.b); rocket.position.copy(kv.a);
+        const v = kv.b.sub(kv.a), k = Math.min(1, Math.sin(Math.min(1, (e - 0.9) / (D - 0.9)) * PI) * 2.2);
+        if (v.lengthSq() > 1e-7) { kv.c.set(v.x, Math.max(0.25, v.y) + (1 - k) * 0.8, v.z).normalize(); if (k < 0.12) kv.c.set(0, 1, 0); kv.p.set(0, 1, 0); kv.q.setFromUnitVectors(kv.p, kv.c); rocket.quaternion.slerp(kv.q, damp(7, dt)); } }
+      flame.visible = u < 1; flame.scale.set(1, 0.8 + Math.random() * 0.5, 1);
+      if (u >= 1) { const f = trip; trip = null; f.done(); }
+    } else { flame.visible = false; rocket.quaternion.identity(); rocket.position.set(hx, hy + (st3.open || st3.flown ? Math.max(0, Math.sin(t * 5)) * 0.1 : 0), hz); }
+    if (chap === 3) {
+      const n3 = st3.next; arrow.visible = ring.visible = n3 >= 0 && !trip;
+      if (n3 >= 0) {
+        const N = N3[n3], big = hintI === n3, fr = big ? 8 : 4, sq = 1 + Math.sin(t * fr) * 0.06;
+        arrow.position.set(N.x + (n3 === NP ? 1.9 : 0), (n3 === NP ? 1.6 : N.top + 0.6) + islands3[n3].position.y + Math.abs(Math.sin(t * fr * 0.5)) * (big ? 0.55 : 0.28), N.z - 0.3);
+        arrow.rotation.set(-0.55, Math.sin(t * 2) * 0.35, 0); arrow.scale.set(sq, 1 / sq, sq);
+        const R = N.r * 1.16 * (1 + 0.04 * Math.sin(t * 4)); ring.position.set(N.x, BASE, N.z); ring.scale.set(R, 1, R); ring.material.opacity = 0.75 + 0.25 * Math.sin(t * 4);
+      }
+    }
+  }
+  // trời tối dần khi bay sang Chương 3
+  function updateNight() {
+    const k = Math.min(1, Math.max(0, cam.chB - 1)); waterMat.uniforms.uNight.value = k; water.position.y = -7 * k; water.position.x = cam.chB * X2;
+    const bg = k > 0.5 ? bgNight : bgDay; if (scene.background !== bg) scene.background = bg;
+    scene.fog.color.copy(fogDay).lerp(fogNight, k);
+    clouds.visible = birds.visible = k < 0.5; butter.visible = chap !== 3;
+  }
+  function projRect3(j, R) {
+    const W2 = host.clientWidth / 2, H2 = host.clientHeight / 2, N = N3[j], r = N.r;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const [dx, dy, dz] of [[-r, 0.2, 0], [r, 0.2, 0], [0, 0.2, r], [0, 0.2, -r], [0, N.top, -0.5]]) {
+      pv.set(N.x + dx, islands3[j].position.y + dy, N.z + dz).project(camera);
+      const sx = (pv.x + 1) * W2, sy = (1 - pv.y) * H2;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    R.x = (x0 + x1) / 2; R.y = (y0 + y1) / 2; R.w = (x1 - x0) * 0.92; R.h = (y1 - y0) * 0.92;
+  }
+  // viên năng lượng bay từ hành tinh j sang bệ phóng
+  W.flyOrb = function (j) {
+    if (!W.ok || chap !== 3) return Promise.resolve();
+    if (window.G && G.sfx) G.sfx('pop');
+    const N = N3[j], P = N3[NP], [px, pz] = padSlot(j);
+    return new Promise(res => { orbFly = { t0: now, a: new T.Vector3(N.x, N.top + 0.3, N.z - 0.6), b: new T.Vector3(P.x + px, ground3(NP, px, pz) + 0.5, P.z + pz), done: () => {
+      st3.shown[j] = 1; st3.pop[j] = now; hopI = NP; hopT = now;
+      const r = W.project(orbPos(j)); if (window.G) { G.sfx && G.sfx('star'); G.burst && G.burst(r.x, r.y); } res(r);
+    } }; });
+  };
+  const orbPos = j => { const P = N3[NP], [px, pz] = padSlot(j); return new T.Vector3(P.x + px, ground3(NP, px, pz) + 0.5, P.z + pz); };
+  // tàu bay một vòng; Bum và Bean ngồi trong tàu nên tạm ẩn
+  W.launch = function () {
+    if (!W.ok || chap !== 3 || trip) return Promise.resolve();
+    const P = N3[NP], h = new T.Vector3(P.x, PAD_Y(), P.z - 0.3), Y = (x, y, z) => new T.Vector3(x, y, z);
+    const cu = new T.CatmullRomCurve3([h.clone(), Y(h.x, h.y + 2.4, h.z), Y(X3 - 2, 5, -4.5), Y(X3 + 4.6, 4.6, -2.4), Y(X3 + 5.4, 4, 1.8), Y(X3 + 1, 4.2, 5), Y(X3 - 8, 4.4, 3), Y(X3 - 9.5, 5, -2), Y(h.x, h.y + 3.2, h.z), h.clone()], false, 'centripetal');
+    cu.getLength(); W.busy = true; hideKids(true);
+    return new Promise(res => { trip = { t0: now, pos: (u, out) => cu.getPointAt(Math.min(1, ease(u) * 0.6 + u * 0.4), out), done: () => { st3.flown = true; W.busy = false; hideKids(false); setHero('cheer', 'cheer'); setTimeout(() => { if (!walk.on) setHero('idle', 'happy'); }, 2500); res(); } }; });
+  };
+  function hideKids(h) { for (const a of [A_BUM, A_BEAN]) if (a.box) a.box.style.visibility = h ? 'hidden' : ''; dino.visible = !h; for (const s of shadows) s.visible = !h; }
+  W.ch3Ids = () => N3.map(n => n.id);
+  W.ch3Layout = () => N3.map(n => ({ id: n.id, x: n.x - X3, z: n.z }));
+
+  const islYC = ri => chap === 3 ? islands3[Math.min(NP, ri)].position.y : chap === 1 ? (ri < 5 ? islands[ri].position.y : castle.position.y - C.y) : islands2[Math.min(15, ri)].position.y;
   function groundC(ri, wx, wz, islY, fb) {
+    if (chap === 3) { const q = Math.min(NP, ri); return ground3(q, wx - N3[q].x, wz - N3[q].z) + islY; }
     if (chap === 1) return ri < 5 ? ground(ri, wx - ISL[ri].x, wz - ISL[ri].z) + islY : fb;
     const j = Math.min(15, ri); return ground2(j, wx - N2[j].x, wz - N2[j].z) + islY;
   }
-  const pathC = (s, out) => chap === 1 ? pathAt(s, out) : pathAt2(s, out);
-  const standC = (i, out) => chap === 1 ? standW(i, out) : stand2(i, out);
-  const NMAX = () => chap === 1 ? 5 : 15;
+  const pathC = (s, out) => chap === 3 ? pathAt3(s, out) : chap === 1 ? pathAt(s, out) : pathAt2(s, out);
+  const standC = (i, out) => chap === 3 ? stand3(i, out) : chap === 1 ? standW(i, out) : stand2(i, out);
+  const NMAX = () => chap === 3 ? NP : chap === 1 ? 5 : 15;
   function setWaterIslands() {
     const a = waterMat.uniforms.uIs.value;
-    const list = chap === 1 ? ISL : N2;
+    const list = chap === 3 ? [] : chap === 1 ? ISL : N2;
     for (let k = 0; k < 16; k++) { const I = list[k]; if (I) a[k].set(I.x, I.z, I.r * 1.18); else a[k].set(0, 0, -50); }
     waterMat.uniforms.uN.value = Math.min(16, list.length);
   }
@@ -11349,16 +12850,20 @@ void main(){
     }
     const ex = Math.min(0.2, 150 / w);   // keep room at the screen edge for the chapter button
     cam.A = fitFor(fitPts, new T.Vector3(0, 1.5, -2.5), [-FIT_X, FIT_X - ex]); cam.B = fitFor(fitPts2, new T.Vector3(X2, 1.5, -1), [-FIT_X + ex * 1.15, FIT_X]);
+    const f3 = [];
+    for (const I of N3) for (const [dx, dz, y] of [[-I.r, 0, 0], [I.r, 0, 0], [0, I.r * 1.25, 0], [0, -I.r, 0], [0, -0.4, I.top]]) f3.push(new T.Vector3(I.x + dx, y, I.z + dz));
+    cam.C = fitFor(f3, new T.Vector3(X3, 1.5, -1), [-FIT_X + ex * 1.15, FIT_X - 0.04]);
     if (!cam.T0) cam.T0 = new T.Vector3();
     camBlend();
     const dpr = Math.min(2, window.devicePixelRatio || 1) * prScale;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
-    sparkMat.uniforms.uScale.value = spark2Mat.uniforms.uScale.value = h * dpr / (2 * Math.tan(camera.fov * PI / 360));
+    sparkMat.uniforms.uScale.value = spark2Mat.uniforms.uScale.value = spark3Mat.uniforms.uScale.value = h * dpr / (2 * Math.tan(camera.fov * PI / 360));
   }
   function camBlend() {
     const b = cam.chB, lift = 1 + 0.42 * Math.sin(Math.PI * Math.min(1, Math.max(0, cam.flying ? (b - cam.chFrom) / ((cam.chTo - cam.chFrom) || 1) : 0)));
-    cam.T0.copy(cam.A.T).lerp(cam.B.T, b); cam.D0 = (cam.A.D + (cam.B.D - cam.A.D) * b) * lift;
+    const p = b > 1 ? cam.B : cam.A, q = b > 1 ? cam.C : cam.B, f = b > 1 ? b - 1 : b;
+    cam.T0.copy(p.T).lerp(q.T, f); cam.D0 = (p.D + (q.D - p.D) * f) * lift;
   }
   function fitFor(pts, Tg, xr) {
     let D = 30;
@@ -11402,7 +12907,8 @@ void main(){
     for (let k = 0; k < list.length; k++) {
       const el = list[k], i = +el.dataset.i, j = el.dataset.j != null ? +el.dataset.j : -1;
       let R;
-      if (j >= 0 && j < 16) { R = spotRect2[j]; projRect2(j, R); }
+      if (chap === 3 && j >= 0 && j <= NP) { R = spotRect3[j]; projRect3(j, R); }
+      else if (j >= 0 && j < 16) { R = spotRect2[j]; projRect2(j, R); }
       else if (i >= 0 && i <= 5) { R = spotRect[i]; projRect(i, R); }
       else continue;
       const c = el._w3 || (el._w3 = [NaN, NaN, NaN, NaN]), s = el.style;
@@ -11475,7 +12981,7 @@ void main(){
     else { MP.x = C.x + 1.7 * CS; MP.y = C.y + 0.36 * CS + (castle.position.y - C.y); MP.z = C.z + 1.35 * CS; }
 
     // island states
-    for (let i = 0; i < 24; i++) lit[i] = 0;
+    for (let i = 0; i < 40; i++) lit[i] = 0;
     const nx = chap === 1 ? st.next : -1;
     if (nx >= 0) lit[nx] = 0.08 + 0.08 * Math.sin(t * (hintI === nx ? 9 : 4));
     for (let i = 0; i < 5; i++) {
@@ -11539,6 +13045,8 @@ void main(){
       }
     }
     if (ch2G.visible) updateCh2(t, dt);
+    if (ch3G.visible) updateCh3(t, dt);
+    updateNight();
     // castle lock / door / monster
     const lockOn = !st.rescued;
     lock.visible = lockOn;
@@ -11587,7 +13095,7 @@ void main(){
     birds.instanceMatrix.needsUpdate = true;
     const bf = butter.userData.b;
     for (let k = 0; k < bf.length; k++) {
-      const b = bf[k], I = chap === 1 ? ISL[b.i] : N2[b.i * 3 + 1], a = t * b.w + b.ph;
+      const b = bf[k], I = chap === 1 ? ISL[b.i] : N2[b.i * 3 + 1], a = t * b.w + b.ph; if (chap === 3) break;
       kv.p.set(I.x + Math.sin(a) * b.r, b.h + Math.sin(a * 2.3) * 0.25, I.z + Math.sin(a * 2) * b.r * 0.45 + 0.3);
       const fl = Math.sin(t * 22 + k) * 1.0 + 0.2;
       for (let s = 0; s < 2; s++) {
@@ -11746,13 +13254,15 @@ void main(){
   // state: {done:[bool x5], next:-1..5, all, rescued, fly: idx|-1}; opt: {at, focus:idx|null, instant}
   function applyVis() {
     if (!ch1G) return;
-    ch1G.visible = chap === 1 || cam.flying; ch2G.visible = chap === 2 || cam.flying;
+    const via = c => cam.flying && c - 1 >= Math.min(cam.chFrom, cam.chTo) - 0.01 && c - 1 <= Math.max(cam.chFrom, cam.chTo) + 0.01;
+    ch1G.visible = chap === 1 || via(1); ch2G.visible = chap === 2 || via(2); ch3G.visible = chap === 3 || via(3);
     const m = chap === 1 && !cam.flying;
     if (A_MIU.box) A_MIU.box.style.visibility = m ? '' : 'hidden';
     if (A_MIU.bub) A_MIU.bub.style.visibility = m ? '' : 'hidden';
   }
   function setState(s) {
     if (s.done) { st.done = s.done.map(x => x ? 1 : 0); st.next = s.next; st.all = !!s.all; st.rescued = !!s.rescued; }
+    if (s.done3) { for (let j = 0; j < NP; j++) st3.done[j] = s.done3[j] ? 1 : 0; st3.next = s.next3 == null ? -1 : s.next3; st3.open = !!s.open3; st3.flown = !!s.flown3; }
     if (s.done2) {
       for (let j = 0; j < 15; j++) st2.done[j] = s.done2[j] ? 1 : 0;
       st2.next = s.next2 == null ? -1 : s.next2; st2.all = !!s.all2;
@@ -11764,11 +13274,14 @@ void main(){
   W.enter = function (s, opt) {
     if (!W.ok) return;
     opt = opt || {};
-    const ch = s.chap === 2 ? 2 : 1;
+    const ch = s.chap === 3 ? 3 : s.chap === 2 ? 2 : 1;
+    if (trip) { const f = trip; trip = null; f.done(); }
+    orbFly = null;
     if (opt.instant && W.busy && ch === chap) { setState(s); W.setLook((window.G && G.state && G.state.look) || {}); return; }
     setState(s);
     if (s.done) { st.fly = s.fly; st.slotShown = st.done.map((d, i) => d && i !== s.fly ? 1 : 0); st.slotPop = [0, 0, 0, 0, 0]; }
     if (s.done2) for (let j = 0; j < 15; j++) { st2.shown[j] = st2.done[j] && j !== s.fly2 ? 1 : 0; st2.pop[j] = 0; }
+    if (s.done3) for (let j = 0; j < NP; j++) { st3.shown[j] = st3.done[j] && j !== s.fly3 ? 1 : 0; st3.pop[j] = 0; }
     let fly = false;
     if (ch !== chap) {
       if (entered && !opt.instant) { cam.flying = true; cam.chFrom = cam.chB; cam.chTo = ch - 1; cam.chT0 = now; fly = true; }
@@ -12377,7 +13890,7 @@ void main(){
     checkRest();
   }
   function checkRest() {
-    if (restOn || chestOn || !due()) return;
+    if (restOn || chestOn || !due() || document.querySelector('#map.lift')) return;
     if (!SAFE.includes(curScreen)) return;          // đang học: đợi xong bài
     if (G.LS.get('chestPending', false) && curScreen === 'map') return; // mở rương trước
     if (shop) closeShop();
@@ -12449,7 +13962,14 @@ void main(){
       if (curScreen === 'parent') injectParent();
       placeBtn();
       if (curScreen === 'map' && G.LS.get('chestPending', false)) {
-        setTimeout(() => { if (curScreen === 'map' && !chestOn && !restOn && G.LS.get('chestPending', false)) openChest(); }, pendingDelay());
+        let held = false;
+        const tryChest = () => {
+          if (curScreen !== 'map' || chestOn || restOn || !G.LS.get('chestPending', false)) return;
+          if (document.querySelector('#map.lift')) { held = true; setTimeout(tryChest, 500); return; }   // tàu đang bay
+          if (held) { held = false; setTimeout(tryChest, 5000); return; }                                // để bé nghe lời khen, xem pháo hoa
+          openChest();
+        };
+        setTimeout(tryChest, pendingDelay());
       } else setTimeout(checkRest, 400);
     });
     document.addEventListener('g-stars', updateBtn);
@@ -14111,6 +15631,7 @@ function goMap(opt = {}) {
   $('#map').classList.toggle('w3d', u3);
   drawChNav();
   if (mapCh === 2) return goMap2(opt, tok, u3);
+  if (mapCh === 3) return goMap3Ch(opt, tok, u3);
   if (!u3) bg($('#bgMap'), 'map');
   const P = mapGeom();
   const ni = nextIdx(), rescued = G.LS.get('rescued', false), all = STATIONS.every(x => S.keys.includes(x.id));
@@ -14195,14 +15716,14 @@ function armHint() {
     const right = x + dx + 104 < innerWidth;
     h.style.left = (right ? x + dx : x - dx - 84) + 'px'; h.style.top = (y - 50) + 'px';
     h.textContent = right ? '👈' : '👉'; h.style.display = 'block';
-    G.say(mapCh === 2 && !nextOk2() ? L2.festLocked() : L.map());
+    G.say(mapCh === 3 && next3() === PAD3 ? L2.padOpen() : mapCh === 2 && !nextOk2() ? L2.festLocked() : L.map());
   }, 5000);
 }
 $('#map').addEventListener('pointerdown', () => { if ($('#map').classList.contains('on')) armHint(); });
 $('#spots').addEventListener('click', async e => {
   const b = e.target.closest('.spot'); if (!b) return;
   if (Date.now() - swipeAt < 450) return;
-  if (b.dataset.j != null) return spotTap2(b);
+  if (b.dataset.j != null) return mapCh === 3 ? spotTap3Ch(b) : spotTap2(b);
   if ($('#map').classList.contains('w3d') && W3D.ok) return spotTap3D(b);
   G.sfx('tap'); stopHint(); const i = +b.dataset.i;
   if (i === 5) { if (STATIONS.every(x => S.keys.includes(x.id))) startStory(RESCUE); else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); G.say(L.locked()); } return; }
@@ -14240,8 +15761,107 @@ const CH2 = [
   ['bond', 'Tách Số'], ['compare', 'Lớn Bé'], ['tens', 'Bó Que'], ['hop', 'Nhảy Số'], ['pattern', 'Quy Luật'],
   ['phonics', 'Tiếng Anh'], ['beans', 'Đậu Thần'], ['sort', 'Săn Đồ'], ['story', 'Kể Chuyện'], ['simon', 'Nghe Làm'],
 ].map(([id, short]) => ({ id, short }));
-const L2 = (window.W3D && W3D.lines) || { ch2Intro: () => '', ch1Back: () => '', beansToday: () => '', festLocked: () => '', ch2Done: () => '' };
-let mapCh = G.LS.get('mapCh', 1) === 2 ? 2 : 1, lastSpot2 = null, swipeAt = 0;
+// ---------- Chương 3: Bầu Trời Sao (các hành tinh + bệ phóng tàu vũ trụ)
+// Thêm bài: một dòng ở đây, một dòng trong P3 (world3d.js), cùng thứ tự.
+const CH3 = [['clock', 'Đồng Hồ', '⏰'], ['sounds', 'Xưởng Âm', '🔤'], ['earth', 'Trái Đất', '🌍'], ['day', 'Một Ngày', '📅'], ['senses', 'Giác Quan', '🔍']].map(([id, short, ic]) => ({ id, short, ic }));
+const PAD3 = CH3.length;
+const trial3 = new Set();                       // chỉ dùng ở bản chơi thử (window.BUM_TRIAL): viên năng lượng tặng cho hành tinh chưa có bài
+let lastSpot3 = null, flown3 = false;
+const got3 = id => S.keys.includes(id) || trial3.has(id);
+const can3 = c => !!les2(c.id) || !!window.BUM_TRIAL;
+const flownYet = () => S.keys.includes('launch') || flown3;
+const all3 = () => CH3.every(c => got3(c.id));
+const next3 = () => { const i = CH3.findIndex(c => !got3(c.id) && can3(c)); return i >= 0 ? i : (all3() && !flownYet() ? PAD3 : -1); };
+function geom3() {
+  const lay = (W3D && W3D.ch3Layout && W3D.ch3Layout()) || CH3.map((c, j) => ({ x: -10 + j * 4, z: j % 2 ? 4 : 0 })).concat([{ x: -5, z: -4 }]);
+  const W = innerWidth, H = innerHeight;
+  return lay.map(n => ({ x: W * (0.2 + 0.66 * (n.x + 10.2) / 15.8), y: H * (0.27 + 0.52 * (n.z + 4.3) / 9.5) }));
+}
+function bg3(el, P) {
+  const W = innerWidth, H = innerHeight, path = P.map(p => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' ');
+  el.style.background = '';
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15123f"/><stop offset="1" stop-color="#4a3390"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g3)"/>
+${Array.from({ length: 70 }, (_, k) => `<circle cx="${(k * 197.3) % W}" cy="${(k * 113.7) % H}" r="${1 + k % 3}" fill="#fff" opacity=".8"/>`).join('')}
+<polyline points="${path}" fill="none" stroke="#ffe680" stroke-width="10" stroke-dasharray="4 24" stroke-linecap="round"/></svg>`;
+}
+function goMap3Ch(opt, tok, u3) {
+  const P = u3 ? null : geom3();
+  const fly = pendingKey && (pendingKey === 'launch' || CH3.some(c => c.id === pendingKey)) ? pendingKey : null; if (fly) pendingKey = null;
+  const flyJ = fly ? CH3.findIndex(c => c.id === fly) : -1, lift = fly === 'launch';
+  { const c = $('#map').classList; c.toggle('lift', opt.instant ? c.contains('lift') && !!u3 && W3D.flying() : lift); }   // giữ rương quà và lời nhắc nghỉ đợi tàu bay xong
+  const dn = CH3.map(c => got3(c.id)), ni = next3(), open = all3() || flownYet();
+  $('#spots').innerHTML = CH3.map((c, j) => `<button class="spot s2 s3 ${dn[j] ? 'done' : (j === ni ? 'next' : '')}" data-j="${j}" data-l="${c.id}" ${P ? `style="left:${P[j].x}px;top:${P[j].y}px"` : ''} aria-label="${c.short}"><span class="ic">${c.ic}</span><span class="lbl"><b>${c.ic}</b>${c.short}</span></button>`).join('')
+    + `<button class="spot s2 s3 ${flownYet() ? 'won' : (open ? 'next' : 'locked')}" data-j="${PAD3}" data-l="launch" ${P ? `style="left:${P[PAD3].x}px;top:${P[PAD3].y}px"` : ''} aria-label="Tàu Vũ Trụ"><span class="ic">🚀</span><span class="lbl"><b>🚀</b>Tàu Vũ Trụ</span></button>`;
+  $('#starN').textContent = S.stars;
+  $('#keyRow').innerHTML = CH3.map((c, j) => `<span class="${dn[j] && j !== flyJ ? 'got' : ''}">⚡</span>`).join('');
+  $('#doneBadge').style.display = 'none';
+  const target = ni >= 0 ? ni : (open ? PAD3 : (lastSpot3 != null ? lastSpot3 : 0));
+  const from = (lastSpot3 != null && !opt.instant) ? lastSpot3 : target;
+  const say = () => {
+    if (lift) return;
+    if (opt.switched) return G.say([L2.ch3Intro(), ...(ni === PAD3 ? [L2.padOpen()] : [])]);
+    if (flyJ >= 0) return G.say(ni === PAD3 ? [L2.orb(), L2.padOpen()] : [L2.orb(), L.map()]);
+    if (ni === PAD3) return G.say(L2.padOpen());
+    G.say(flownYet() && ni < 0 ? L2.ch3Done() : L.map());
+  };
+  const land = () => { const n = $('#keyRow').children[flyJ]; if (n) n.classList.add('got', 'land'); };
+  if (u3) {
+    W3D.bindSpots($('#spots'));
+    W3D.onSettle = () => { if ($('#map').classList.contains('on')) fitLabels(); };
+    W3D.enter({ chap: 3, done3: dn, next3: ni, open3: open, flown3: flownYet() && !lift, fly3: flyJ }, { at: opt.instant && W3D.busy ? W3D.where() : from, focus: opt.instant || opt.switched ? null : from, instant: !!opt.instant });
+    fitLabels(); lastSpot3 = target;
+    if (opt.instant) { armHint(); return; }
+    say();
+    (async () => {
+      if (opt.switched) { await wait(1900); if (tok !== mapTok) return; fitLabels(); }
+      if (flyJ >= 0) { await wait(700); if (tok !== mapTok) return; await W3D.flyOrb(flyJ); if (tok !== mapTok) return; land(); await wait(500); if (tok !== mapTok) return; }
+      if (from !== target) { await W3D.walkTo(target); if (tok !== mapTok) return; }
+      if (lift) return liftOff(tok);
+      armHint();
+    })();
+    return;
+  }
+  bg3($('#bgMap'), P); fitLabels();
+  const me = $('#me'); me.classList.remove('walk'); me.innerHTML = `<div class="flip"><div class="hop">${hero('happy')}</div></div>`;
+  placeMe(P[target]); lastSpot3 = target;
+  if (opt.instant) { armHint(); return; }
+  if (flyJ >= 0) { G.burst(P[flyJ].x, P[flyJ].y); land(); }
+  if (lift) return liftOff(tok);
+  say(); armHint();
+}
+async function liftOff(tok) {
+  stopHint(); $('#map').classList.add('lift');
+  G.say(L2.lift()); G.sfx('win');
+  if ($('#map').classList.contains('w3d') && W3D.ok) { await wait(600); await W3D.launch(); } else await wait(1200);
+  $('#map').classList.remove('lift');
+  flown3 = true;
+  if (tok !== mapTok || !$('#map').classList.contains('on')) return;
+  const p = document.querySelector('#spots .spot[data-l="launch"]'); if (p) p.className = 'spot s2 s3 won';
+  G.sfx('win'); fireworks(4000); G.say(L2.ch3Done()); armHint();
+}
+async function spotTap3Ch(b) {
+  const u3 = $('#map').classList.contains('w3d') && window.W3D && W3D.ok;
+  if ($('#map').classList.contains('lift') || (u3 && (W3D.busy || W3D.flying()))) return;
+  G.sfx('tap'); stopHint(); const j = +b.dataset.j;
+  const nope = t => { if (u3) W3D.shake(j); else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } return G.say(t); };
+  const les = les2(j === PAD3 ? 'launch' : CH3[j].id);
+  if (j === PAD3) {
+    if (!all3() && !flownYet()) { nope(L2.padLocked()); armHint(); return; }
+    if (!les || flownYet()) {                                   // đã bay rồi thì chạm là bay lại
+      if (!les && !window.BUM_TRIAL && !flownYet()) { nope('Vùng này đang được xây, con chọn vùng khác nhé.'); return; }
+      const tok = ++mapTok; if (u3) await W3D.walkTo(j); if (tok !== mapTok) return; lastSpot3 = j; return liftOff(tok);
+    }
+  } else if (!les) {
+    const tok = ++mapTok; const said = nope('Vùng này đang được xây, con chọn vùng khác nhé.');
+    if (window.BUM_TRIAL && !got3(CH3[j].id)) { await said; if (tok !== mapTok || !$('#map').classList.contains('on')) return; trial3.add(CH3[j].id); pendingKey = CH3[j].id; lastSpot3 = j; goMap(); } else armHint();
+    return;
+  }
+  mapTok++; G.say(les.title);
+  if (u3) { const ok = await W3D.walkTo(j, { lesson: true }); if (!ok || !$('#map').classList.contains('on')) return; }
+  lastSpot3 = j; setCh(3); runLesson(les);
+}
+const L2 = (window.W3D && W3D.lines) || { ch3Intro: () => '', ch2Back: () => '', orb: () => '', padLocked: () => '', padOpen: () => '', lift: () => '', ch3Done: () => '', ch2Intro: () => '', ch1Back: () => '', beansToday: () => '', festLocked: () => '', ch2Done: () => '' };
+let mapCh = [2, 3].includes(G.LS.get('mapCh', 1)) ? G.LS.get('mapCh', 1) : 1, lastSpot2 = null, swipeAt = 0;
 const les2 = id => G.LESSONS.find(l => l.id === id);
 const done2 = () => CH2.map(c => S.keys.includes(c.id));
 const nextIdx2 = () => CH2.findIndex(c => !S.keys.includes(c.id));
@@ -14257,28 +15877,32 @@ function setCh(c) { mapCh = c; G.LS.set('mapCh', c); }
 document.addEventListener('bum:screen', e => {
   if (!e.detail || e.detail.id !== 'lesson' || !G.curLesson) return;
   const j = CH2.findIndex(c => c.id === G.curLesson);
+  const k3j = G.curLesson === 'launch' ? PAD3 : CH3.findIndex(c => c.id === G.curLesson);
   if (j >= 0) { setCh(2); lastSpot2 = j; }
+  else if (k3j >= 0) { setCh(3); lastSpot3 = k3j; }
   else if (STATIONS.some(x => x.id === G.curLesson)) setCh(1);
 });
 function drawChNav() {
   const n = $('#chNav');
-  n.className = mapCh === 1 ? 'r' : 'l';
-  n.innerHTML = mapCh === 1 ? '🎪<i>➜</i><b>2</b>' : '🏰<i>⬅</i><b>1</b>';
+  n.className = 'chNav ' + (mapCh === 1 ? 'r' : 'l');
+  n.innerHTML = mapCh === 1 ? '🎪<i>➜</i><b>2</b>' : mapCh === 3 ? '🎪<i>⬅</i><b>2</b>' : '🏰<i>⬅</i><b>1</b>';
+  $('#chNav3').style.display = mapCh === 2 ? '' : 'none';
 }
 function switchCh(c) {
-  if (c === mapCh || (window.W3D && W3D.ok && (W3D.busy || W3D.flying()))) return;
+  if (c === mapCh || $('#map').classList.contains('lift') || (window.W3D && W3D.ok && (W3D.busy || W3D.flying()))) return;
   G.sfx('tap'); stopHint(); setCh(c);
   goMap({ switched: true });
 }
-$('#chNav').onclick = e => { e.stopPropagation(); switchCh(mapCh === 1 ? 2 : 1); };
+$('#chNav').onclick = e => { e.stopPropagation(); switchCh(mapCh === 2 ? 1 : 2); };
+$('#chNav3').onclick = e => { e.stopPropagation(); switchCh(3); };
 { let sx = 0, sy = 0, st0 = 0;
   $('#map').addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; st0 = Date.now(); });
   $('#map').addEventListener('pointerup', e => {
     const dx = e.clientX - sx, dy = e.clientY - sy;
     if (Date.now() - st0 > 2000 || Math.abs(dx) < 130 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
-    if (e.target.closest && e.target.closest('.top,#chNav')) return;
+    if (e.target.closest && e.target.closest('.top,.chNav')) return;
     swipeAt = Date.now();
-    switchCh(dx < 0 ? 2 : 1);
+    switchCh(Math.max(1, Math.min(3, mapCh + (dx < 0 ? 1 : -1))));
   });
 }
 // 2D fallback layout: same arrangement as the 3D chapter-2 world
@@ -14463,7 +16087,7 @@ function openParent() {
 $('#pPair').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.pair = b.dataset.v; G.save(); openParent(); };
 $('#pWait').onclick = e => { const b = e.target.closest('button'); if (!b) return; G.WAIT_ON = b.dataset.v === '1'; G.LS.set('wait', G.WAIT_ON); openParent(); };
 $('#pPhotoDel').onclick = () => { S.look.faceImg = null; G.save(); drawSplash(); };
-$('#pReset').onclick = () => { S.keys = []; S.stars = 0; G.save(); G.LS.set('seenStory', false); G.LS.set('rescued', false); lastSpot = null; $('#parent').classList.remove('on'); drawSplash(); show('splash'); };
+$('#pReset').onclick = () => { S.keys = []; S.stars = 0; trial3.clear(); flown3 = false; lastSpot3 = null; G.save(); G.LS.set('seenStory', false); G.LS.set('rescued', false); lastSpot = null; $('#parent').classList.remove('on'); drawSplash(); show('splash'); };
 $('#pClose').onclick = () => {
   S.heroName = $('#pHero').value.trim() || 'Bum'; S.sibName = $('#pSib').value.trim() || 'Bean'; S.friendName = $('#pFr').value.trim() || 'Miu'; G.save();
   $('#parent').classList.remove('on'); drawSplash();
