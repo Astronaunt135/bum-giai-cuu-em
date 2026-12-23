@@ -18355,7 +18355,7 @@ void main(){
   let W = null, start = '', sel = null, box;
   const dm = day => { const [, m, d] = day.split('-').map(Number); return d + '/' + m; };
   const today = () => G.learn.today(), wkOf = k => G.skill.weekStart(today(), k);
-  const title = id => { const l = (G.LESSONS || []).find(x => x.id === id) || (G.Q && G.Q.get(id.replace(/^q_/, ''))); return l ? l.title : id; };
+  const title = id => { const l = (G.LESSONS || []).find(x => x.id === id) || (G.Q && G.Q.get(id.replace(/^q_/, ''))) || (id === 'q_gach' && { title: 'Lắp gạch theo sổ (trong Xưởng)' }); return l ? l.title : id; };
   const list = a => a.map(x => x.name).join(', ').replace(/, ([^,]*)$/, ' và $1');
 
   function headline(w) {
@@ -18669,7 +18669,7 @@ void main(){
   const K = '#2b2140', S = G.learn.SUBJECTS;
   S.rb = S.rb || { name: 'Robot', icon: '🤖' }; S.ve = S.ve || { name: 'Vẽ', icon: '🎨' };
   Object.assign(G.learn.SKILLS, {
-    'rb.nghe': 'Nghe lệnh, lắp robot', 'rb.lenh': 'Ra lệnh từng bước', 'rb.lap': 'Lệnh lặp lại', 'rb.loi': 'Tìm lệnh sai', 'rb.neu': 'Lệnh nếu, thì', 'rb.mach': 'Mạch điện',
+    'rb.nghe': 'Nghe lệnh, lắp robot', 'rb.lenh': 'Ra lệnh từng bước', 'rb.lap': 'Lệnh lặp lại', 'rb.loi': 'Tìm lệnh sai', 'rb.neu': 'Lệnh nếu, thì', 'rb.mach': 'Mạch điện', 'rb.gach': 'Lắp gạch theo sổ',
     've.net': 'Tô nét, viết chữ', 've.hinh': 'Vẽ từ hình cơ bản', 've.doixung': 'Vẽ nửa đối xứng', 've.noi': 'Nối số thành hình', 've.mau': 'Pha màu',
   });
   const COL = {
@@ -18805,6 +18805,268 @@ void main(){
   G.XK = { K, COL, robot, BOT, mine, BG, CSS, trace, T, sw: k => `<span class="XK-sw" style="background:${COL[k].h}"></span>`, lines: () => Object.values(T) };
 })();
 
+// ===== Gạch của Bum, phần 1 (G.GACH): bộ mẫu, tự chia mẫu thành viên gạch, vẽ gạch — giao diện ở quest_9gach_xuong.js =====
+// Mẫu viết bằng khối ô vuông: b(x, y, z, rộng, sâu, cao, màu), lệnh sau đè lệnh trước, màu null là khoét bỏ. +x nhìn sang phải, +y nhìn sang trái (mặt trước), z lên trên.
+// Chỉ cần tô khối; tile() tự chia thành gạch thật, viên nào cũng phải nằm trên viên khác hoặc trên đế. Thêm mẫu xong chạy: node tools/gach_test.js
+(function () {
+  const X = G.XK, K = X.K;
+  const SIZES = [[4, 2], [3, 2], [2, 2], [4, 1], [3, 1], [2, 1], [1, 1]];
+  // e(x, y, z, hướng): viên mắt; hướng 0 +x, 1 +y, 2 -x, 3 -y
+  const MODELS = [
+    { id: 'cay', lv: 1, t: 'Cái Cây', f: b => { b(1, 1, 0, 2, 2, 2, 'nau'); b(0, 0, 2, 4, 4, 2, 'la'); b(3, 3, 3, 1, 1, 1, 'do'); b(0, 2, 3, 1, 1, 1, 'do'); b(1, 1, 4, 2, 2, 1, 'la'); } },
+    { id: 'vit', lv: 1, t: 'Con Vịt', f: (b, e) => { b(0, 0, 0, 2, 5, 2, 'vang'); b(0, 0, 2, 2, 1, 1, 'vang'); b(0, 3, 2, 2, 2, 2, 'vang'); b(0, 4, 2, 2, 2, 1, 'cam'); e(0, 4, 3, 2); e(1, 4, 3, 0); b(0, 3, 4, 2, 2, 1, 'vang'); } },
+    { id: 'nha', lv: 1, t: 'Ngôi Nhà', f: b => { b(0, 0, 0, 4, 4, 2, 'trang'); b(1, 1, 0, 2, 2, 2, null); b(1, 3, 0, 2, 1, 2, 'nau'); b(3, 1, 1, 1, 2, 1, 'nhat'); b(0, 0, 2, 4, 4, 1, 'do'); b(0, 1, 3, 4, 2, 1, 'do'); b(3, 1, 4, 1, 1, 1, 'xam'); } },
+    { id: 'oto', lv: 1, t: 'Ô Tô', f: b => { for (const y of [1, 4]) { b(0, y, 0, 1, 1, 1, 'den'); b(2, y, 0, 1, 1, 1, 'den'); } b(1, 1, 0, 1, 4, 1, 'xam'); b(0, 0, 0, 3, 1, 1, 'xam'); b(0, 5, 0, 3, 1, 1, 'xam'); b(0, 0, 1, 3, 6, 1, 'duong'); b(0, 5, 1, 1, 1, 1, 'vang'); b(2, 5, 1, 1, 1, 1, 'vang'); b(0, 1, 2, 3, 3, 1, 'nhat'); b(0, 1, 3, 3, 3, 1, 'duong'); } },
+    { id: 'robot', lv: 2, t: 'Robot Reo Vui', f: (b, e) => { for (const x of [1, 4]) { b(x, 0, 0, 2, 3, 1, 'den'); b(x, 0, 1, 2, 2, 2, 'xam'); } b(1, 0, 3, 5, 2, 3, 'duong'); b(3, 1, 4, 1, 1, 1, 'vang'); b(0, 0, 5, 7, 2, 1, 'duong'); for (const x of [0, 6]) { b(x, 0, 6, 1, 2, 1, 'duong'); b(x, 0, 7, 1, 2, 1, 'vang'); } b(2, 0, 6, 3, 2, 2, 'xam'); e(2, 1, 7, 1); e(4, 1, 7, 1); b(3, 0, 8, 1, 1, 2, 'do'); } },
+    { id: 'long', lv: 2, t: 'Khủng Long', f: (b, e) => { for (const x of [0, 2]) { b(x, 3, 0, 1, 2, 1, 'la'); b(x, 6, 0, 1, 2, 1, 'la'); } b(0, 2, 1, 3, 7, 2, 'la'); b(1, 0, 0, 1, 2, 1, 'la'); b(1, 0, 1, 1, 3, 1, 'la'); b(0, 7, 3, 3, 2, 2, 'la'); b(0, 7, 5, 3, 4, 2, 'la'); b(1, 7, 5, 1, 4, 1, 'do'); e(0, 9, 6, 2); e(2, 9, 6, 0); for (const y of [2, 4, 6]) b(1, y, 3, 1, 1, 1, 'cam'); b(1, 7, 7, 1, 1, 1, 'cam'); } },
+    { id: 'cuuhoa', lv: 2, t: 'Xe Cứu Hoả', f: b => { b(1, 0, 0, 1, 9, 1, 'xam'); b(0, 0, 0, 3, 1, 1, 'xam'); b(0, 8, 0, 3, 1, 1, 'xam'); for (const x of [0, 2]) for (const y of [1, 6]) b(x, y, 0, 1, 2, 1, 'den'); b(0, 0, 1, 3, 9, 1, 'do'); b(0, 8, 1, 1, 1, 1, 'vang'); b(2, 8, 1, 1, 1, 1, 'vang'); b(0, 0, 2, 3, 5, 1, 'trang'); b(0, 0, 3, 3, 5, 1, 'do'); b(0, 6, 2, 3, 3, 1, 'do'); b(0, 6, 3, 3, 3, 1, 'nhat'); b(0, 6, 4, 3, 3, 1, 'do'); b(0, 7, 5, 1, 1, 1, 'duong'); b(2, 7, 5, 1, 1, 1, 'duong'); b(0, 0, 4, 1, 5, 1, 'xam'); b(2, 0, 4, 1, 5, 1, 'xam'); b(1, 1, 4, 1, 1, 1, 'xam'); b(1, 3, 4, 1, 1, 1, 'xam'); } },
+    { id: 'tauthuy', lv: 2, t: 'Tàu Thuỷ', f: b => { b(1, 0, 0, 3, 10, 1, 'do'); b(0, 0, 1, 5, 10, 1, 'do'); b(0, 0, 2, 5, 10, 1, 'trang'); b(1, 1, 2, 3, 8, 1, null); b(1, 2, 2, 3, 4, 2, 'vang'); b(3, 3, 3, 1, 2, 1, 'nhat'); b(2, 5, 3, 1, 1, 1, 'nhat'); b(2, 3, 4, 1, 2, 2, 'do'); b(2, 3, 6, 1, 2, 1, 'den'); b(2, 7, 2, 1, 1, 4, 'nau'); b(2, 7, 6, 1, 2, 1, 'cam'); } },
+    { id: 'tenlua', lv: 3, t: 'Tàu Vũ Trụ', f: b => { b(2, 2, 0, 2, 2, 1, 'cam'); b(1, 1, 1, 4, 4, 1, 'xam'); for (let z = 2; z < 8; z++) { b(1, 1, z, 4, 4, 1, z === 3 || z === 7 ? 'duong' : 'trang'); b(2, 2, z, 2, 2, 1, null); } b(2, 4, 5, 2, 1, 2, 'nhat'); b(4, 2, 5, 1, 2, 2, 'nhat'); for (const [x, y, w, d] of [[0, 2, 1, 2], [5, 2, 1, 2], [2, 0, 2, 1], [2, 5, 2, 1]]) b(x, y, 0, w, d, 3, 'do'); b(1, 1, 8, 4, 4, 1, 'do'); b(2, 2, 9, 2, 2, 2, 'do'); b(2, 2, 11, 2, 2, 1, 'vang'); } },
+    { id: 'voi', lv: 3, t: 'Chú Voi', f: (b, e) => { for (const x of [1, 4]) for (const y of [0, 5]) { b(x, y, 0, 2, 2, 3, 'xam'); b(x, y + 1, 0, 2, 1, 1, 'trang'); } b(1, 0, 3, 5, 7, 3, 'xam'); b(2, 1, 4, 3, 5, 1, null); b(2, 7, 5, 3, 2, 1, 'xam'); b(2, 5, 6, 3, 4, 2, 'xam'); for (const x of [2, 4]) b(x, 6, 5, 1, 4, 1, 'trang'); for (const x of [0, 5]) b(x, 6, 6, 2, 1, 2, 'hong'); e(2, 8, 7, 1); e(4, 8, 7, 1); b(3, 9, 6, 1, 1, 3, 'xam'); b(3, 9, 9, 1, 1, 1, 'nhat'); b(2, 5, 8, 3, 2, 1, 'xam'); b(1, 1, 6, 5, 3, 1, 'do'); b(2, 2, 7, 3, 1, 1, 'vang'); } },
+    { id: 'rong', lv: 3, t: 'Rồng Lửa', f: (b, e) => { for (const x of [4, 6]) for (const y of [4, 9]) b(x, y, 0, 1, 2, 2, 'do'); b(4, 4, 2, 3, 8, 2, 'do'); b(5, 1, 0, 1, 2, 2, 'do'); b(5, 0, 2, 1, 4, 1, 'do'); b(5, 0, 3, 1, 1, 1, 'cam'); b(2, 5, 4, 7, 2, 1, 'cam'); for (const [x, y] of [[1, 8], [0, 9]]) { const z = x ? 5 : 6; b(x, 4, z, 2, 3, 1, 'cam'); b(y, 4, z, 2, 3, 1, 'cam'); } b(0, 4, 7, 1, 3, 2, 'vang'); b(10, 4, 7, 1, 3, 2, 'vang'); b(4, 10, 4, 3, 2, 2, 'do'); b(5, 11, 3, 1, 1, 3, 'vang'); b(4, 10, 6, 3, 4, 2, 'do'); b(5, 11, 6, 1, 4, 1, 'cam'); e(4, 13, 7, 2); e(6, 13, 7, 0); b(4, 10, 8, 1, 1, 2, 'vang'); b(6, 10, 8, 1, 1, 2, 'vang'); b(5, 4, 4, 1, 1, 1, 'vang'); b(5, 8, 4, 1, 1, 1, 'vang'); } },
+    { id: 'laudai', lv: 3, t: 'Lâu Đài', f: b => {
+      b(2, 1, 0, 6, 8, 3, 'xam'); b(1, 2, 0, 8, 6, 3, 'xam'); b(2, 2, 0, 6, 6, 3, null); b(4, 8, 0, 2, 1, 2, 'nau'); for (const i of [3, 6]) { b(i, 1, 3, 1, 1, 1, 'xam'); b(i, 8, 3, 1, 1, 1, 'xam'); b(1, i, 3, 1, 1, 1, 'xam'); b(8, i, 3, 1, 1, 1, 'xam'); }
+      for (const x of [0, 7]) for (const y of [0, 7]) { b(x, y, 0, 3, 3, 5, 'trang'); b(x + 1, y + 1, 0, 1, 1, 5, null); b(x + 1, y + 2, 3, 1, 1, 1, 'nhat'); b(x + 2, y + 1, 3, 1, 1, 1, 'nhat'); b(x, y, 5, 3, 3, 1, 'tim'); b(x + 1, y + 1, 6, 1, 1, 1, 'tim'); b(x + 1, y + 1, 7, 1, 1, 1, 'vang'); }
+    } },
+  ];
+
+  const at = (x, y, z) => x + ',' + y + ',' + z;
+  // khối ô -> danh sách gạch [{ x, y, z, w, d, c, eye? }] theo thứ tự lắp; cùng mẫu luôn ra cùng kết quả
+  function tile(m) {
+    if (m.bricks) return m;
+    const vox = new Map(), set = (x, y, z, v) => (v ? vox.set(at(x, y, z), Object.assign({ x, y, z }, v)) : vox.delete(at(x, y, z)));
+    m.f((x, y, z, w, d, h, c) => { for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) for (let k = 0; k < h; k++) set(x + i, y + j, z + k, c && { c }); }, (x, y, z, eye) => set(x, y, z, { c: 'trang', eye }));
+    const V = [...vox.values()]; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const H = Math.max(...V.map(v => v.z)) + 1, out = [];
+    for (let z = 0; z < H; z++) {
+      const L = V.filter(v => v.z === z), hold = v => !z || vox.has(at(v.x, v.y, z - 1)); let best = null;
+      // ô càng xa chỗ có gạch đỡ thì càng được lo trước
+      const far = new Map(L.map(v => [v, hold(v) ? 0 : Math.min(9, ...L.filter(u => u.c === v.c && hold(u)).map(u => Math.abs(u.x - v.x) + Math.abs(u.y - v.y)))]));
+      for (let tries = 0; tries < 24; tries++) {
+        const free = new Map(L.map(v => [at(v.x, v.y, z), v])), res = []; let bad = 0;
+        const order = L.map(v => [-far.get(v), rnd() + (v.x + v.y) * .15, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]);
+        for (const v of order) {
+          if (!free.has(at(v.x, v.y, z))) continue;
+          let pick = null;
+          for (const [p, q] of v.eye == null ? SIZES : [[1, 1]]) for (const [w, d] of p === q ? [[p, q]] : rnd() < .5 ? [[p, q], [q, p]] : [[q, p], [p, q]]) for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) {
+            const cs = []; for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) cs.push(free.get(at(v.x - i + a, v.y - j + b, z)));
+            if (cs.some(c => !c || c.c !== v.c || c.eye !== v.eye) || !cs.some(hold)) continue;
+            const score = w * d + rnd() * .5; if (!pick || score > pick.s) pick = { s: score, cs, b: { x: v.x - i, y: v.y - j, z, w, d, c: v.c, ...(v.eye == null ? {} : { eye: v.eye }) } };
+          }
+          if (!pick) { bad++; free.delete(at(v.x, v.y, z)); continue; }
+          pick.cs.forEach(c => free.delete(at(c.x, c.y, z))); res.push(pick.b);
+        }
+        const s = bad * 1000 + res.length; if (!best || s < best.s) best = { s, res, bad };
+      }
+      if (best.bad) console.error(`Mẫu gạch ${m.id}: tầng ${z} có ${best.bad} ô không có gì đỡ`);
+      out.push(...best.res.sort((a, b) => a.x + a.y - b.x - b.y || a.x - b.x));
+    }
+    const nx = Math.min(...out.map(b => b.x)) - 1, ny = Math.min(...out.map(b => b.y)) - 1; out.forEach(b => { b.x -= nx; b.y -= ny; });
+    m.W = Math.max(...out.map(b => b.x + b.w)) + 1; m.D = Math.max(...out.map(b => b.y + b.d)) + 1; m.H = H; m.bricks = out;
+    // trang sổ: mỗi trang chỉ gồm gạch cùng một tầng, đặt viên nào trước cũng được
+    const per = [0, 1, 2, 4][m.lv]; m.pages = [];
+    for (let z = 0, i = 0; z < H; z++) { const L = out.filter(b => b.z === z), n = Math.ceil(L.length / per); for (let p = 0; p < n; p++) { const k = Math.ceil(L.length * (p + 1) / n) - Math.ceil(L.length * p / n); m.pages.push([i, i + k]); i += k; } }
+    return m;
+  }
+
+  // ---------- vẽ. cam = { a: nửa bề ngang một ô, ox, oy, v: 0..3 góc nhìn, W, D }
+  const RISE = 1.2, mix = (h, t, k) => { const n = parseInt(h.slice(1), 16), m = parseInt(t.slice(1), 16), f = s => Math.round(((n >> s) & 255) * (1 - k) + ((m >> s) & 255) * k); return `rgb(${f(16)},${f(8)},${f(0)})`; };
+  const shades = {}, shade = (c, dim) => shades[c + dim] || (shades[c + dim] = (() => { const h = X.COL[c].h, base = dim ? .5 : 0, m = k => { const s = mix(h, ...k); if (!dim) return s; const [r, g, b] = s.match(/\d+/g).map(v => Math.round(v * (1 - base) + 238 * base)); return `rgb(${r},${g},${b})`; }; return { top: m(['#ffffff', .22]), l: m(['#ffffff', 0]), r: m(['#1a1230', .2]), s: m(['#1a1230', .1]), e: dim ? 'rgba(43,33,64,.28)' : c === 'den' ? '#0c0a14' : mix(h, '#1a1230', .62) }; })());
+  const turn = (b, v, W, D) => { let r = { ...b }; for (; v > 0; v--) { r = { ...r, x: r.y, y: W - r.x - r.w, w: r.d, d: r.w, ...(r.eye == null ? {} : { eye: (r.eye + 3) % 4 }) };[W, D] = [D, W]; } return r; };
+  const P = (cam, x, y, z) => { let W = cam.W, D = cam.D; for (let v = cam.v || 0; v > 0; v--) { [x, y] = [y, W - x];[W, D] = [D, W]; } return [cam.ox + (x - y) * cam.a, cam.oy + (x + y) * cam.a / 2 - z * cam.a * RISE]; };
+  // đặt máy nhìn sao cho cả đế và chiều cao H nằm gọn trong w x h
+  function fit(w, h, W, D, H, v = 0, pad = 8) {
+    const a = Math.min((w - pad * 2) / (W + D), (h - pad * 2) / ((W + D) / 2 + (H + .3) * RISE + .5)), odd = v % 2, L = odd ? W : D, hh = a * ((W + D) / 2 + (H + .3) * RISE + .5);
+    return { a, v, W, D, ox: w / 2 + (L - (odd ? D : W)) * a / 2, oy: (h - hh) / 2 + (H + .3) * a * RISE };
+  }
+  // o.dim(b): vẽ nhạt; o.hot(b): viền sáng; o.base: có đế; o.alpha
+  function draw(g, bricks, cam, o = {}) {
+    const { a, ox, oy, v = 0 } = cam, h = a * RISE, W = v % 2 ? cam.D : cam.W, D = v % 2 ? cam.W : cam.D, p = (x, y, z) => [ox + (x - y) * a, oy + (x + y) * a / 2 - z * h];
+    const poly = (pts, f) => { g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.fillStyle = f; g.fill(); g.strokeStyle = f; g.lineWidth = .8; g.stroke(); };
+    const seg = (q, r, col, w) => { g.beginPath(); g.moveTo(...q); g.lineTo(...r); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+    const stud = (x, y, z, s, up) => { const [cx, cy] = p(x + .5, y + .5, z), rx = a * .56, ry = a * .28; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI); g.lineTo(cx - rx, cy - up); g.ellipse(cx, cy - up, rx, ry, 0, Math.PI, 0, true); g.lineTo(cx + rx, cy); g.closePath(); g.fillStyle = s.s; g.fill(); g.strokeStyle = s.e; g.lineWidth = Math.max(.6, a * .045); g.stroke(); g.beginPath(); g.ellipse(cx, cy - up, rx, ry, 0, 0, 7); g.fillStyle = s.top; g.fill(); g.stroke(); };
+    g.save(); g.lineJoin = g.lineCap = 'round'; if (o.alpha) g.globalAlpha = o.alpha;
+    if (o.base) { const t = .35; poly([p(0, D, 0), p(W, D, 0), p(W, D, -t), p(0, D, -t)], '#5f9e52'); poly([p(W, 0, 0), p(W, D, 0), p(W, D, -t), p(W, 0, -t)], '#4c8542'); poly([p(0, 0, 0), p(W, 0, 0), p(W, D, 0), p(0, D, 0)], '#8fce7d'); const s = { s: '#74b563', e: 'rgba(40,90,40,.45)', top: '#9ad888' }; for (let i = 0; i < W; i++) for (let j = 0; j < D; j++) stud(i, j, 0, s, a * .1); }
+    const m = new Map(), cells = [];
+    for (const b0 of bricks) { const b = turn(b0, v, cam.W, cam.D), t = { b, s: shade(b.c, o.dim && o.dim(b0) ? 1 : 0), hot: !!(o.hot && o.hot(b0)) }; for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) { const q = { x: b.x + i, y: b.y + j, z: b.z, t }; cells.push(q); m.set(at(q.x, q.y, q.z), t); } }
+    cells.sort((q, r) => q.x + q.y - r.x - r.y || q.z - r.z);
+    for (const { x, y, z, t } of cells) {
+      const s = t.s, has = (i, j, k) => m.get(at(x + i, y + j, z + k)), same = (i, j) => has(i, j, 0) === t, ew = t.hot ? Math.max(2.4, a * .17) : Math.max(.8, a * .075), ec = t.hot ? (/^(do|cam|hong)$/.test(t.b.c) ? '#1f3fd6' : '#ff6a00') : s.e;
+      const A = p(x, y, z + 1), B = p(x + 1, y, z + 1), C = p(x + 1, y + 1, z + 1), E = p(x, y + 1, z + 1), B0 = p(x + 1, y, z), C0 = p(x + 1, y + 1, z), E0 = p(x, y + 1, z);
+      const fl = !has(0, 1, 0), fr = !has(1, 0, 0), ft = !has(0, 0, 1);
+      if (fl) { poly([E, C, C0, E0], s.l); seg(E0, C0, ec, ew); if (!same(-1, 0)) seg(E, E0, ec, ew); if (!same(1, 0)) seg(C, C0, ec, ew); seg(E, C, ec, ew); }
+      if (fr) { poly([B, C, C0, B0], s.r); seg(B0, C0, ec, ew); if (!same(0, -1)) seg(B, B0, ec, ew); if (!same(0, 1)) seg(C, C0, ec, ew); seg(B, C, ec, ew); }
+      if (ft) { poly([A, B, C, E], s.top); if (!same(0, -1)) seg(A, B, ec, ew); if (!same(-1, 0)) seg(A, E, ec, ew); if (!same(1, 0)) seg(B, C, ec, ew); if (!same(0, 1)) seg(E, C, ec, ew); stud(x, y, z + 1, s, a * .24); }
+      if (t.b.eye != null && ((t.b.eye === 1 && fl) || (t.b.eye === 0 && fr))) {                 // mắt in trên mặt gạch
+        const left = t.b.eye === 1, [cx, cy] = left ? [(E[0] + C0[0]) / 2, (E[1] + C0[1]) / 2] : [(C[0] + B0[0]) / 2, (C[1] + B0[1]) / 2];
+        g.save(); g.transform(1, left ? .5 : -.5, 0, 1, cx, cy); g.beginPath(); g.ellipse(0, 0, a * .3, a * .4, 0, 0, 7); g.fillStyle = '#1d1730'; g.fill(); g.beginPath(); g.arc(-a * .08, -a * .14, a * .1, 0, 7); g.fillStyle = '#fff'; g.fill(); g.restore();
+      }
+    }
+    g.restore();
+  }
+  // khung vẽ nét gấp đôi cho màn hình tablet
+  const canvas = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; c.style.width = w + 'px'; c.style.height = h + 'px'; c._g = c.getContext('2d'); c._g.scale(2, 2); if (fn) fn(c._g, w, h); return c; };
+  // hình cả mẫu, và hình một viên rời
+  const photo = (m, w, h, v = 0) => { tile(m); return canvas(w, h, g => draw(g, m.bricks, fit(w, h, m.W, m.D, m.H, v), { base: true })); };
+  const piece = (b, a) => { const w = (b.w + b.d) * a + 8, h = (b.w + b.d) * a / 2 + a * (RISE + .35) + 8; return canvas(w, h, g => draw(g, [{ ...b, x: 0, y: 0, z: 0 }], { a, ox: 4 + b.d * a, oy: 4 + a * (RISE + .3), v: 0, W: b.w, D: b.d })); };
+  G.GACH = { MODELS, SIZES, RISE, tile, draw, fit, P, canvas, photo, piece, turn };
+})();
+
+// ===== Gạch của Bum, phần 2: lắp theo sổ hướng dẫn và lắp tự do, mở từ 🛠️ Xưởng =====
+// Lắp theo sổ: trái là trang sổ, phải là bàn lắp, dưới là khay gạch. Kéo gạch vào bàn, gạch tự hít vào nút gần nhất; chạm gạch để xoay. Không có tim, không đếm giờ.
+// Lưu sau từng viên ở G.LS 'gach' = { m: { id: { n: số viên đã lắp, w: số trang từng đặt nhầm, done } }, td: [gạch của bàn tự do] }, nên thoát ra vào lại vẫn lắp tiếp.
+// Sổ học: mỗi mẫu ghi 4 dòng (kỹ năng rb.gach), mỗi phần tư một dòng; đúng khi nhiều nhất một phần ba số trang bị đặt nhầm.
+(function () {
+  const A = G.GACH, X = G.XK, K = X.K, LVT = ['', '🌱 Dễ', '🌟 Vừa', '🚀 Thử thách'], COLS = ['do', 'cam', 'vang', 'la', 'duong', 'nhat', 'tim', 'hong', 'trang', 'xam', 'den', 'nau'], FREE = { W: 12, D: 12, H: 9, MAX: 300 };
+  const T = {
+    list: 'Con chọn một mẫu để lắp nhé.', go: 'Con nhìn sổ, rồi kéo gạch vào bàn nhé.', turn: 'Chạm vào gạch để xoay nhé.', cont: 'Mình lắp tiếp nhé!',
+    mau: 'Màu chưa đúng. Con nhìn lại sổ nhé.', co: 'Con đếm số nút trên gạch nhé.', xoay: 'Đúng gạch rồi. Con chạm vào gạch để xoay nhé.', cho: 'Chưa đúng chỗ. Con nhìn lại sổ nhé.', gan: 'Gần đúng rồi! Con nhích sang một chút nhé.', sang: 'Con đặt vào chỗ đang sáng nhé.',
+    q1: 'Con lắp giỏi quá!', q2: 'Xong một nửa rồi!', q3: 'Sắp xong rồi!', end: 'Con lắp xong rồi! Đẹp quá!', free: 'Con lắp gì cũng được nhé!', sure: 'Con chạm lần nữa để dọn hết gạch.', photo: 'Mình treo ảnh lên phòng tranh rồi.', full: 'Phòng tranh đầy rồi. Con bỏ bớt một bức nhé.', much: 'Hết gạch rồi. Con gỡ bớt ra nhé.',
+  };
+  const CSS = `
+#xuong .g-l{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:14px}
+#xuong .g-l button{border-radius:26px;background:#fffaf0;border:5px solid ${K};box-shadow:0 7px 0 rgba(43,33,64,.35);padding:4px 12px 8px;display:flex;align-items:center;gap:8px;font-size:23px;font-weight:900;line-height:1.15;text-align:left;min-width:0}
+#xuong .g-l canvas,#xuong .g-t canvas,#xuong .g-n canvas{background:none;border:0;border-radius:0;box-shadow:none;touch-action:none}
+#xuong .g-l small{display:block;font-size:19px;margin-top:4px}#xuong .g-l i{display:block;height:12px;border-radius:6px;border:3px solid ${K};margin-top:6px;overflow:hidden;background:#fff}#xuong .g-l i b{display:block;height:100%;background:#58c43a}
+#xuong .g-l .l1{background:#e4f6d6}#xuong .g-l .l2{background:#fff0b8}#xuong .g-l .l3{background:#e6dcff}
+#xuong .g-w{flex:1;min-height:0;display:flex;gap:16px}
+#xuong .g-s{width:430px;flex:none;background:#fff;border:6px solid ${K};border-radius:26px;box-shadow:0 8px 0 rgba(43,33,64,.35);display:flex;flex-direction:column;overflow:hidden;position:relative}
+#xuong .g-s canvas,#xuong .g-b canvas{border:0;border-radius:0;box-shadow:none;background:none}
+#xuong .g-n{height:104px;flex:none;background:#d7ecfb;border-bottom:5px solid ${K};display:flex;align-items:center;justify-content:center;gap:12px;font-size:30px;font-weight:900}#xuong .g-n span{display:flex;align-items:center;gap:2px}
+#xuong .g-s.flip{animation:g-flip .3s ease-out}@keyframes g-flip{0%{transform:translateX(-60px) scaleX(.6);opacity:.3}100%{transform:none;opacity:1}}
+#xuong .g-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+#xuong .g-b{flex:1;min-height:0;position:relative}#xuong .g-b canvas{position:absolute;left:0;top:0}
+#xuong .g-t{height:138px;flex:none;background:#fffaf0;border:6px solid ${K};border-radius:26px;box-shadow:0 8px 0 rgba(43,33,64,.35);display:flex;align-items:center;justify-content:space-evenly;padding:0 8px}
+#xuong .g-p{position:relative;min-width:96px;height:122px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}#xuong .g-p.off{opacity:.25}#xuong .g-p.hot{background:#ffe680;border-radius:20px;animation:spotb .9s ease-in-out infinite}#xuong .g-p.bad{animation:K3-shake .45s}
+#xuong .g-p em{position:absolute;right:0;top:4px;font-size:24px;font-style:normal;opacity:.6}
+#xuong .g-c{display:grid;grid-template-columns:repeat(2,68px);gap:8px;align-content:center}#xuong .g-c button{width:68px;height:68px;border-radius:18px;border:5px solid ${K};padding:0}
+.g-fly{position:fixed;z-index:90;pointer-events:none}
+`;
+  const X_ = () => G.xuong, nap = ms => new Promise(r => setTimeout(r, ms)), load = () => { const s = G.LS.get('gach', {}) || {}; return { m: s.m || {}, td: Array.isArray(s.td) ? s.td : [] }; }, store = fn => { const s = load(); fn(s); G.LS.set('gach', s); };
+  const frame = (t, back, ...more) => { if (!document.getElementById('g-css')) { const s = G.el('style', '', CSS); s.id = 'g-css'; document.head.appendChild(s); } return X_().frame(t, back, ...more); };
+  const btn = (...a) => X_().btn(...a);
+  const tiles = btn => [btn('x-c', '<span class="i">📘</span>Lắp theo sổ', 'Lắp theo sổ', list), btn('x-c', '<span class="i">🧱</span>Lắp tự do', 'Lắp tự do', free)];
+
+  // ---------- chọn mẫu
+  function list() {
+    const f = frame('📘 Lắp gạch theo sổ', X_().open), g = G.el('div', 'g-l'), s = load(); f.append(g); const jobs = [];
+    for (const m of A.MODELS) {
+      const b = btn('l' + m.lv, `<div style="width:150px;height:158px;flex:none"></div><span style="flex:1;min-width:0">${m.t}</span>`, m.t, () => build(m)); g.append(b);
+      jobs.push(() => { A.tile(m); const r = s.m[m.id] || {}; b.firstChild.append(A.photo(m, 150, 158)); b.lastChild.insertAdjacentHTML('beforeend', `<small>🧱 ${m.bricks.length}${r.done ? ' ⭐' : ''}</small>` + (r.n ? `<i><b style="width:${100 * r.n / m.bricks.length}%"></b></i>` : '')); });
+    }
+    const step = () => { if (!g.isConnected || !jobs.length) return; jobs.shift()(); setTimeout(step, 0); }; step(); G.say(T.list);
+  }
+
+  // ---------- bàn lắp dùng chung. o: { W, D, H, bricks: () => gạch đang có, drop(b), pick?: true thì nhấc được gạch trên bàn, lift(b), gone(b) }
+  function table(host, o) {
+    const r = host.getBoundingClientRect(), w = Math.floor(r.width), h = Math.floor(r.height), back = A.canvas(w, h), top = A.canvas(w, h); host.append(back, top);
+    let v = 0, cam, ghost = null, hint = null, held = null, raf = 0;
+    const clr = c => c._g.clearRect(0, 0, w, h), mid = b => A.P(cam, b.x + b.w / 2, b.y + b.d / 2, b.z);
+    const paint = () => { cam = A.fit(w, h, o.W, o.D, o.H, v, 6); clr(back); A.draw(back._g, o.bricks(), cam, { base: true }); over(); };
+    const over = () => { clr(top); if (hint) A.draw(top._g, [hint], cam, { alpha: .45 + .3 * Math.sin(Date.now() / 200), hot: () => true }); if (ghost) A.draw(top._g, [ghost], cam, { alpha: .88, hot: () => true }); };
+    const tick = () => { raf = 0; if (!host.isConnected) return; over(); if (hint) raf = setTimeout(() => requestAnimationFrame(tick), 60); };
+    // mặt cao nhất dưới chân viên gạch, tính cho mọi chỗ trên đế; chọn chỗ gần ngón tay nhất, chỗ o.like() được ưu tiên khi ngang nhau
+    const snap = (b, px, py) => {
+      const hm = new Int16Array(o.W * o.D); for (const q of o.bricks()) for (let i = 0; i < q.w; i++) for (let j = 0; j < q.d; j++) { const k = (q.x + i) * o.D + q.y + j; hm[k] = Math.max(hm[k], q.z + 1); }
+      let best = null; for (let x = 0; x + b.w <= o.W; x++) for (let y = 0; y + b.d <= o.D; y++) { let z = 0; for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) z = Math.max(z, hm[(x + i) * o.D + y + j]); if (z >= o.H) continue; const q = { ...b, x, y, z }, m = mid(q), s = Math.hypot(m[0] - px, m[1] - py) - (o.like && o.like(q) ? cam.a * .45 : 0) - z * .01; if (!best || s < best.s) best = { s, q }; }
+      return best && best.s < cam.a * 1.7 ? best.q : null;
+    };
+    // kéo một viên. b: gạch; el: ô trong khay (nếu có); ev: pointerdown
+    const start = (ev, b, el) => {
+      if (held) return; const a = Math.min(cam.a, 30), sh = A.turn({ ...b, x: 0, y: 0 }, v, b.w, b.d), fly = A.piece(sh, a), fw = parseFloat(fly.style.width), fh = parseFloat(fly.style.height), LIFT = ev.pointerType === 'mouse' ? 0 : 46; fly.className = 'g-fly'; document.body.append(fly); held = { b, id: ev.pointerId }; let moved = !el, x0 = ev.clientX, y0 = ev.clientY; if (el) el.classList.add('off');
+      const move = e => { if (e.pointerId !== held.id) return; if (Math.hypot(e.clientX - x0, e.clientY - y0) > 12) moved = true; const R = back.getBoundingClientRect(), px = e.clientX - R.left, py = e.clientY - R.top - LIFT; ghost = moved ? snap(b, px, py) : null; fly.style.display = ghost ? 'none' : ''; fly.style.left = e.clientX - fw / 2 + 'px'; fly.style.top = e.clientY - LIFT - fh / 2 + 'px'; over(); };
+      const end = e => { if (e.pointerId !== held.id) return; if (e.type === 'pointerup') move(e); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); fly.remove(); held = null; const g = ghost; ghost = null; over(); if (el) el.classList.remove('off'); if (!host.isConnected) return; if (e.type === 'pointercancel') { if (!el) o.drop(b); return; } if (!moved) { if (el && el._tap) el._tap(); return; } if (g) o.drop(g, el); else if (!el) o.gone(b); };
+      addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end); move(ev);
+    };
+    const hit = (px, py) => {               // viên nằm trước nhất dưới ngón tay
+      const top = o.bricks().map(b => { const t = A.turn(b, v, o.W, o.D); return [b, t]; }); let best = null;
+      for (const [b, t] of top) for (let i = 0; i < t.w; i++) for (let j = 0; j < t.d; j++) { const cx = cam.ox + (t.x + i - t.y - j) * cam.a, cy = cam.oy + (t.x + i + t.y + j) * cam.a / 2 - (t.z + 1) * cam.a * A.RISE, dx = Math.abs(px - cx) / cam.a, dy = py - cy; if (dx <= 1 && dy >= dx * cam.a / 2 && dy <= cam.a * (1 - dx / 2 + A.RISE)) { const s = (t.x + i + t.y + j) * 100 + t.z; if (!best || s > best.s) best = { s, b }; } }
+      return best && best.b;
+    };
+    if (o.pick) host.addEventListener('pointerdown', e => { if (held) return; const R = back.getBoundingClientRect(), b = hit(e.clientX - R.left, e.clientY - R.top); if (!b) return; if (o.bricks().some(q => q.z > b.z && q.x < b.x + b.w && b.x < q.x + q.w && q.y < b.y + b.d && b.y < q.y + q.d)) { G.sfx('wrong'); return; } o.lift(b); G.sfx('tap'); start(e, b, null); });
+    host.style.touchAction = 'none'; paint();
+    return { paint, start, spin: () => { v = (v + 1) % 4; paint(); }, get v() { return v; }, get cam() { return cam; }, hint: b => { hint = b; if (raf) return; if (b) tick(); else over(); }, back, get busy() { return !!held; } };
+  }
+  // ô gạch trong khay: vẽ theo góc nhìn hiện tại; chạm thì xoay
+  function chip(b, tb, max, can) {
+    const e = G.el('div', 'g-p'); e._b = b;
+    e._draw = () => { e.innerHTML = b.w === b.d ? '' : '<em>🔄</em>'; e.append(A.piece(A.turn({ ...b, x: 0, y: 0 }, tb().v, b.w, b.d), max)); };
+    e._tap = () => { if (b.w === b.d) return; [b.w, b.d] = [b.d, b.w]; G.sfx('pop'); e._draw(); };
+    e.addEventListener('pointerdown', ev => { if (tb().busy || (can && !can())) return; ev.preventDefault(); tb().start(ev, b, e); }); e._draw(); return e;
+  }
+
+  // ---------- lắp theo sổ
+  function build(m) {
+    A.tile(m); const B = m.bricks, saved = load().m[m.id] || {}; let n = saved.n && saved.n < B.length ? saved.n : 0, warned = n ? saved.w || [] : [], pg = 0, got = [], wrong = 0, busy = false, helped = null;
+    while (pg < m.pages.length - 1 && m.pages[pg][1] <= n) pg++; n = m.pages[pg][0];
+    const f = frame('', list, btn('', '🔄', 'Xoay bàn', () => { if (busy || tb.busy) return; tb.spin(); book(); [...tray.children].forEach(e => e._draw()); }), btn('', '🔊', 'Nghe lại', () => G.say(T.go))), title = f.querySelector('.x-h b');
+    const w = G.el('div', 'g-w'), s = G.el('div', 'g-s'), r = G.el('div', 'g-r'), host = G.el('div', 'g-b'), tray = G.el('div', 'g-t'), need = G.el('div', 'g-n'), pic = G.el('div'); pic.style.cssText = 'flex:1;min-height:0'; s.append(need, pic); r.append(host, tray); w.append(s, r); f.append(w);
+    const page = () => B.slice(...m.pages[pg]), left = () => page().filter(b => !got.includes(b)), same = (a, b) => a.c === b.c && a.eye === b.eye, dims = (a, b) => Math.max(a.w, a.d) === Math.max(b.w, b.d) && Math.min(a.w, a.d) === Math.min(b.w, b.d), is = (a, b) => same(a, b) && a.w === b.w && a.d === b.d && a.x === b.x && a.y === b.y && a.z === b.z;
+    const tb = table(host, { W: m.W, D: m.D, H: m.H + 1, bricks: () => [...B.slice(0, m.pages[pg][0]), ...got], like: q => left().some(b => is(q, b)), drop });
+    const key = b => [b.c, Math.max(b.w, b.d), Math.min(b.w, b.d), b.eye == null ? '' : 'm'].join();
+    function book() {
+      title.textContent = `${m.t} · ${pg + 1}/${m.pages.length}`; need.innerHTML = ''; const c = new Map(); page().forEach(b => c.set(key(b), [...(c.get(key(b)) || []), b]));
+      const a = Math.min(19, 380 / [...c.values()].reduce((t, [b]) => t + b.w + b.d + 3, 0)); for (const bs of c.values()) { const e = G.el('span', '', bs.length > 1 ? bs.length + '×' : ''); e.append(A.piece(A.turn({ ...bs[0], x: 0, y: 0 }, tb.v, bs[0].w, bs[0].d), a)); need.append(e); }
+      const [i, j] = m.pages[pg], R = [418, s.clientHeight - 109]; pic.innerHTML = '';
+      let cam = A.fit(...R, m.W, m.D, m.H, tb.v, 10); if (cam.a < 18) {              // mẫu to: phóng gần vào chỗ đang lắp
+        const k = 18 / cam.a, P = page().map(b => A.P(cam, b.x + b.w / 2, b.y + b.d / 2, b.z + .5)), ax = (Math.min(...P.map(q => q[0])) + Math.max(...P.map(q => q[0]))) / 2, ay = (Math.min(...P.map(q => q[1])) + Math.max(...P.map(q => q[1]))) / 2, lim = (o, c, L) => { const lo = L - 6 - (L - 6) * k, hi = 6 - 6 * k; return Math.max(lo, Math.min(hi, L / 2 - c * k)) + o * k; };
+        cam = { ...cam, a: 18, ox: lim(cam.ox, ax, R[0]), oy: lim(cam.oy, ay, R[1]) };
+      }
+      pic.append(A.canvas(...R, g => A.draw(g, B.slice(0, j), cam, { base: true, dim: b => B.indexOf(b) < i, hot: b => B.indexOf(b) >= i })));
+    }
+    // khay: gạch của trang này lẫn vài viên không cần
+    function fill() {
+      const P = page(), pool = P.map(b => ({ w: b.w, d: b.d, c: b.c, ...(b.eye == null ? {} : { eye: b.eye }) })), used = new Set(P.map(key)), more = [], all = [...new Set(B.map(b => b.c))];
+      for (let t = 0; t < 80 && more.length < Math.min(m.lv, 5 - pool.length + (m.lv < 3 ? 0 : 1)); t++) { const b = G.shuffle(P)[0], [p, q] = t % 2 ? [b.w, b.d] : G.shuffle(A.SIZES)[0], d = { w: p, d: q, c: t % 2 ? G.shuffle(all)[0] : b.c }; if (!used.has(key(d))) { used.add(key(d)); more.push(d); } }
+      const xs = G.shuffle([...pool, ...more]); if (m.lv > 1) xs.forEach(b => { if (b.eye == null && Math.random() < .5) [b.w, b.d] = [b.d, b.w]; }); const a = Math.min(24, 700 / xs.reduce((t, b) => t + b.w + b.d + 1.2, 0));
+      tray.innerHTML = ''; xs.forEach(b => tray.append(chip(b, () => tb, a, () => !busy)));
+    }
+    const help = () => { const b = left()[0]; helped = b; tb.hint(b); [...tray.children].forEach(e => { const ok = same(e._b, b) && dims(e._b, b); e.classList.toggle('hot', ok && ![...tray.children].some(o => o !== e && o.classList.contains('hot'))); if (e.classList.contains('hot') && e._b.w !== b.w) { [e._b.w, e._b.d] = [b.w, b.d]; e._draw(); } }); };
+    const unhelp = () => { helped = null; tb.hint(null); [...tray.children].forEach(e => e.classList.remove('hot')); };
+    const keep = done => store(st => { st.m[m.id] = { n: done ? 0 : m.pages[pg][0], w: done ? [] : warned, done: done || saved.done || 0 }; });
+    function turnPage() { got = []; wrong = 0; unhelp(); book(); tb.paint(); fill(); s.classList.remove('flip'); void s.offsetWidth; s.classList.add('flip'); if (m.lv === 1 && pg < 3) help(); }
+    async function drop(q, el) {
+      if (busy) return; const L = left(), hit = L.find(b => is(q, b));
+      if (hit) {
+        got.push(hit); el.remove(); tb.paint(); G.sfx('pop'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+        if (left().length) { if (helped) help(); return; }
+        busy = true; if (wrong) warned.push(pg); const before = Math.floor(4 * pg / m.pages.length), now = Math.floor(4 * (pg + 1) / m.pages.length); if (now > before) mark(before, now); await nap(420); if (!f.isConnected) return;
+        if (pg === m.pages.length - 1) return finish();
+        pg++; keep(); turnPage(); busy = false; if (now > before && now < 4) G.say(T['q' + now]); else G.sfx('tap'); return;
+      }
+      const C = L.filter(b => same(b, q)), S = C.filter(b => dims(b, q)), O = S.filter(b => b.w === q.w), near = O.some(b => b.z === q.z && Math.abs(b.x - q.x) + Math.abs(b.y - q.y) === 1);
+      G.sfx('wrong'); el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad');
+      if (near && !helped) { G.say(T.gan); return; }                      // lệch một ô: chỉ nhắc, không tính là nhầm
+      wrong++; if (wrong > 1) { help(); G.say(T.sang); return; }
+      G.say(!C.length ? T.mau : !S.length ? T.co : !O.length ? T.xoay : T.cho);
+    }
+    function mark(from, to) { for (let i = from; i < to; i++) { const a = Math.floor(i * m.pages.length / 4), b = Math.max(a + 1, Math.floor((i + 1) * m.pages.length / 4)), bad = warned.filter(p => p >= a && p < b).length, ok = bad <= (b - a) / 3; G.learn.q(`q_gach:${m.id}-${i + 1}`, { skill: 'rb.gach', label: `Lắp ${m.t}, phần ${i + 1} trên 4`, src: m.lv === 3 ? 'adv' : 'quest' }); if (!ok) G.learn.answer(false); G.learn.answer(true); } }
+    async function finish() {
+      const first = !saved.done; keep(1); s.remove(); tray.remove(); title.textContent = m.t; await nap(30); if (!f.isConnected) return; host.innerHTML = ''; const R = host.getBoundingClientRect(), c = A.canvas(Math.floor(R.width), Math.floor(R.height)); host.append(c); let v = 0;
+      const show = () => { c._g.clearRect(0, 0, R.width, R.height); A.draw(c._g, B, A.fit(R.width, R.height, m.W, m.D, m.H, v, 20), { base: true }); }; show(); G.sfx('win'); G.burst(); G.addStars(first ? m.lv : 1); G.say([T.end, m.t]);
+      const next = btn('x-tl', '✔', 'Xong', list); next.style.cssText = 'position:absolute;right:20px;bottom:20px;width:130px;height:110px;background:#7ed957;font-size:64px;color:#fff'; host.append(next);
+      for (let i = 0; i < 8; i++) { await nap(1300); if (!c.isConnected) return; v = (v + 1) % 4; show(); if (i === 3) G.burst(); }
+    }
+    G.GACH._run = { m, tb, tray, left, get busy() { return busy; } };               // cho máy thử
+    turnPage(); G.say(n ? [m.t, T.cont] : m.lv > 1 ? [m.t, T.go, T.turn] : [m.t, T.go]);
+  }
+
+  // ---------- lắp tự do: kéo gạch từ khay, nhấc gạch trên bàn để dời, kéo ra ngoài là gỡ
+  function free() {
+    let all = load().td.filter(b => b && X.COL[b.c] && b.w > 0 && b.d > 0), col = 'do', undo = []; const save = () => store(s => { s.td = all; }), snap = () => { undo.push(all.slice()); if (undo.length > 30) undo.shift(); };
+    let sure = 0; const f = frame('🧱 Lắp tự do', X_().open, btn('', '🔄', 'Xoay bàn', () => { if (tb.busy) return; tb.spin(); chips(); }), btn('', '↩️', 'Bỏ bước cuối', () => { if (tb.busy || !undo.length) return; all = undo.pop(); save(); tb.paint(); }), btn('', '🧹', 'Dọn hết', b => { if (!all.length) return; if (!sure) { sure = 1; b.classList.add('sel'); G.say(T.sure); setTimeout(() => { sure = 0; b.classList.remove('sel'); }, 5000); return; } sure = 0; b.classList.remove('sel'); snap(); all = []; save(); tb.paint(); }), btn('', '📷', 'Treo ảnh', photo));
+    const w = G.el('div', 'g-w'), r = G.el('div', 'g-r'), host = G.el('div', 'g-b'), tray = G.el('div', 'g-t'), cs = G.el('div', 'g-c'); r.append(host, tray); w.append(cs, r); f.append(w);
+    const shapes = A.SIZES.map(([a, b]) => ({ w: a, d: b })); shapes.push({ w: 1, d: 1, eye: 1 });
+    const chips = () => { tray.innerHTML = ''; shapes.forEach(b => { b.c = b.eye == null ? col : 'trang'; if (b.eye != null) b.eye = [1, 2, 3, 0][tb.v]; tray.append(chip(b, () => tb, 19, () => all.length < FREE.MAX || (G.say(T.much), false))); }); };
+    COLS.forEach(c => { const b = btn(c === col ? 'sel' : '', '', X.COL[c].t, () => { col = c; [...cs.children].forEach(e => e.classList.toggle('sel', e === b)); chips(); }); b.style.background = X.COL[c].h; cs.append(b); });
+    const tb = table(host, { ...FREE, bricks: () => all, pick: true, drop: b => { if (!b.lifted) snap(); const q = { ...b }; delete q.lifted; all = [...all, q]; G.sfx('pop'); save(); tb.paint(); }, lift: b => { snap(); all = all.filter(q => q !== b); b.lifted = 1; tb.paint(); }, gone: () => { G.sfx('tap'); save(); tb.paint(); } });
+    function photo() { if (!all.length) { G.say(T.free); return; } const art = G.LS.get('art', []); if (art.length >= 20) { G.say(T.full); return; } const c = document.createElement('canvas'); c.width = 498; c.height = 360; const g = c.getContext('2d'); g.fillStyle = '#d9eefb'; g.fillRect(0, 0, 498, 360); A.draw(g, all, A.fit(498, 360, FREE.W, FREE.D, Math.max(3, ...all.map(b => b.z + 1)), tb.v, 14), { base: true }); G.LS.set('art', [{ d: c.toDataURL('image/jpeg', .8), t: G.learn.today() }, ...art]); G.sfx('win'); G.burst(); G.say(T.photo); }
+    chips(); G.say(T.free);
+  }
+  Object.assign(G.GACH, { tiles, list, build, free });
+  G.addPhrases(() => [...Object.values(T), ...A.MODELS.map(m => m.t)], 'bum');
+})();
+
 // ===== Xưởng của Bum (G.xuong) — nút 🛠️ trên bản đồ: các trò Robot và Vẽ, bảng vẽ tự do, phòng tranh, robot tự lắp =====
 // Vẽ tự do không có đúng sai nên không ghi sổ học. Tranh lưu ở 'art' (JPEG nhỏ), robot ở 'robot'; đều qua G.LS nên riêng từng bé.
 (function () {
@@ -18854,7 +19116,7 @@ void main(){
       f.append(r);
     }
     const r = G.el('div', 'x-r', '<h3>✨ Tự làm</h3><div></div>'); r.style.background = '#d8f0c4';
-    r.lastChild.append(btn('x-c', '<span class="i">🖌️</span>Bảng vẽ của con', 'Bảng vẽ của con', draw), btn('x-c', `<span class="i">${X.robot(X.mine())}</span>Robot của con`, 'Robot của con', bot), btn('x-c', '<span class="i">🖼️</span>Phòng tranh', 'Phòng tranh', gallery));
+    r.lastChild.append(...G.GACH.tiles(btn), btn('x-c', '<span class="i">🖌️</span>Bảng vẽ của con', 'Bảng vẽ của con', draw), btn('x-c', `<span class="i">${X.robot(X.mine())}</span>Robot của con`, 'Robot của con', bot), btn('x-c', '<span class="i">🖼️</span>Phòng tranh', 'Phòng tranh', gallery));
     f.append(r); G.say(T.open);
   }
   function level(q) {
@@ -18919,7 +19181,7 @@ void main(){
   document.addEventListener('bum:kid', kill);
   G.mapSide({ id: 'xuong', kid: 'bum', order: 3, icon: '🛠️', label: 'Xưởng', show: () => true, count: () => 0, call: () => false, tap: open });
   G.addPhrases(() => [...Object.values(T), ...IDEAS], 'bum');
-  G.xuong = { open, draw, bot, gallery };
+  G.xuong = { open, draw, bot, gallery, frame, btn };
 })();
 
 // ===== Nhiệm vụ "Quái Ăn Âm" (amdau) — quái đầu bếp chỉ ăn món có đúng âm: âm đầu, âm cuối, âm giữa =====
