@@ -317,11 +317,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       <label>Luật "nghe hết câu, đếm 1-2-3 rồi mới trả lời"</label>
       <div class="seg" id="pWait"><button data-v="1">Bật</button><button data-v="0">Tắt</button></div></div>
       <p class="note">🔒 Ảnh mặt bé (nếu chụp) chỉ lưu trong máy này, không gửi đi đâu. Tên khác "Bum"/"Em" sẽ được đọc bằng giọng máy.</p>
+      <p class="note" id="pVoice"></p>
       <div class="row"><button id="pPhotoDel">Xoá ảnh mặt</button><button id="pReset" style="background:#ffb3c4">Chơi lại từ đầu</button><button id="pClose">Đóng ✓</button></div>
     </div>
   </div>
 </section>
 <section class="scr" id="lib"></section>
+<script>window.VOICE='voice.json';</script>
 <div id="gate"><div class="gtxt">Ba mẹ giữ nút 2 giây</div><div class="hold" id="holdBtn">🔒<i></i></div><div class="gx">(chạm ra ngoài để đóng)</div></div>
 
 <script type="module">try{const T=await import("./three.module.js");const c=document.createElement("canvas");if(c.getContext("webgl2")||c.getContext("webgl"))window.THREE=T;}catch(e){}</script>
@@ -1261,7 +1263,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     }
     let kind = opts.kind === 'sibling' || opts.kind === 'dino' || opts.kind === 'friend' ? opts.kind : 'hero';
     let look = resolveLook(opts.look), mood = opts.mood, anim = opts.anim;
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = false; // khỏi đợi card đồ hoạ báo lỗi từng shader
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.setClearColor(0x000000, opts.transparent === false ? 1 : 0);
     if (opts.transparent === false) renderer.setClearColor(0xfffaf0, 1);
@@ -1402,13 +1404,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
   function whenReady() { return new Promise(res => { const c = () => window.THREE ? res(window.THREE) : setTimeout(c, 30); c(); }); }
   // render accessory thumbnails (one shared renderer) -> Promise<{ 'slot:id': dataURL }>
+  // nghỉ giữa các món để không khựng hình
   async function thumbs(list, size = 200) {
     const T = await whenReady(), out = {};
     let r;
     try { r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return out; }
-    r.setPixelRatio(1); r.setSize(size, size, false); r.setClearColor(0x000000, 0);
+    r.debug.checkShaderErrors = false; r.setPixelRatio(1); r.setSize(size, size, false); r.setClearColor(0x000000, 0);
     const cam = new T.PerspectiveCamera(30, 1, 0.05, 50);
     for (const it of list) {
+      await new Promise(res => setTimeout(res, 16));
       const scene = new T.Scene();
       scene.add(new T.HemisphereLight(0xffffff, 0xb8a6d9, 1.5));
       const dl = new T.DirectionalLight(0xffffff, 1.9); dl.position.set(2.5, 4, 5); scene.add(dl);
@@ -1532,26 +1536,27 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     return new Promise(res0 => {
       let done = false; const res = () => { if (done) return; done = true; if (curRes === res) curRes = null; res0(); }; curRes = res;
       if (G.MUTE) return setTimeout(res, 300 + k.length * 45);   // chế độ test
-      const src = AUDIO[k];
-      if (src) {
+      const play = src => {
         const a = new Audio(src); cur = a;
         a.onended = a.onerror = () => res();
         a.play().catch(() => setTimeout(res, 400 + k.length * 60));
-        return;
-      }
-      try {
+      };
+      if (AUDIO[k]) return play(AUDIO[k]);
+      if (G.clip) { G.clip(k).then(src => { if (done) return; if (src) play(src); else machine(); }); return; }   // voice.js; done: đã bị ngắt trong lúc đợi
+      machine();
+      function machine() { try {
         const en = k.startsWith('[en]');                            // "[en]…" = câu tiếng Anh
         const u = new SpeechSynthesisUtterance(en ? k.slice(4).trim() : k); u.lang = en ? 'en-US' : 'vi-VN'; u.rate = 0.85;
         const v = speechSynthesis.getVoices().find(v => (en ? /^en/i : /vi/i).test(v.lang)); if (v) u.voice = v;
         u.onend = u.onerror = () => res();
         speechSynthesis.speak(u);
         setTimeout(res, 1500 + k.length * 120);                   // phòng khi máy không báo onend
-      } catch (e) { setTimeout(res, 400 + k.length * 60); }
+      } catch (e) { setTimeout(res, 400 + k.length * 60); } }
     });
   }
   // say("câu") hoặc say(["câu 1", "câu 2"]) — đọc lần lượt; trả Promise khi đọc xong
   G.hush = false; // true = bài cũ đã bị huỷ (thua): mọi lời đọc của bài cũ đứng im vĩnh viễn
-  G.say = async (t) => { if (G.hush) return new Promise(() => {}); G.stop(); const my = turn; speaking = true; for (const s of [].concat(t)) { if (my !== turn) return; await sayOne(s); } if (my === turn) speaking = false; };
+  G.say = async (t) => { if (G.hush) return new Promise(() => {}); G.stop(); const my = turn; speaking = true; if (G.clip && !G.MUTE) [].concat(t).forEach(s => G.clip(G.norm(s))); for (const s of [].concat(t)) { if (my !== turn) return; await sayOne(s); } if (my === turn) speaking = false; };
 
   // ---------- hiệu ứng âm thanh (WebAudio, không cần file)
   let ac = null;
@@ -1806,6 +1811,113 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     events, daily, hard, boxOf: boxObj, due,
     _use: use, _load: d => { ev = cleanEv(d.ev); days = cleanDays(d.days); box = cleanBox(d.box); save(); }, _dump: () => JSON.parse(JSON.stringify({ ev, days, box })),
   });
+})();
+
+// voice.js — giọng đọc theo gói nhỏ, chỉ có trong bản dist/ (offline.py cắt audio*.json thành voice/*.bin và ghi window.VOICE).
+// Vào chơi ngay, không đợi tải: câu nào cần mà gói chưa về máy thì lấy riêng câu đó (Range); các gói còn lại tải ngầm từng gói một.
+// Gói đặt tên theo nội dung và nằm trong cache 'giong', bản mới của game chỉ tải gói thay đổi.
+// Bản artifact không có window.VOICE: G.loadAudio đọc audio*.json như cũ.
+(() => {
+  const G = window.G; if (!window.VOICE) return;
+  const CACHE = 'giong', KEEP = 12, WAIT = 8000;
+  const url = i => 'voice/' + ix.p[i][0] + '.bin';
+  const clips = new Map(), packs = new Map(), have = new Set(), front = [];
+  let ix = null, box = null, running = false, full = false;
+
+  const ready = (async () => {
+    ix = await (await fetch(window.VOICE)).json();
+    try {
+      box = await caches.open(CACHE);
+      const here = new Set((await box.keys()).map(r => r.url.split('/').pop()));
+      ix.p.forEach((p, i) => { if (here.has(p[0] + '.bin')) have.add(i); });
+    } catch (e) { box = null; }                                   // trình duyệt không cho lưu: vẫn chơi được khi có mạng
+  })();
+  ready.catch(e => console.warn('giọng đọc', e));
+
+  const soon = async (u, opt, ms) => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try { const r = await fetch(u, Object.assign({ signal: c.signal }, opt)); if (!r.ok) throw new Error(u + ' ' + r.status); return { status: r.status, blob: await r.blob() }; }
+    finally { clearTimeout(t); }
+  };
+  async function packBlob(i) {
+    let b = packs.get(i);
+    if (!b) { const r = await box.match(url(i)); if (!r) { have.delete(i); return null; } b = await r.blob(); }
+    packs.delete(i); packs.set(i, b);
+    if (packs.size > KEEP) packs.delete(packs.keys().next().value);
+    return b;
+  }
+  async function load([i, off, len]) {
+    let b = have.has(i) ? await packBlob(i) : null;
+    if (b) b = b.slice(off, off + len);
+    else {
+      front.push(i);                                              // câu cùng gói thường được đọc tiếp theo: tải gói này trước
+      const r = await soon(url(i), { headers: { Range: `bytes=${off}-${off + len - 1}` }, cache: 'no-store', priority: 'high' }, WAIT);
+      b = r.status === 206 ? r.blob : r.blob.slice(off, off + len);
+    }
+    return URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
+  }
+  // câu -> địa chỉ để phát, hoặc null (không có giọng dựng sẵn, hoặc mất mạng khi gói chưa về)
+  G.clip = k => {
+    let p = clips.get(k);
+    if (!p) {
+      p = ready.then(() => ix.c[k] ? load(ix.c[k]) : null).catch(() => { clips.delete(k); return null; });
+      clips.set(k, p);
+    }
+    return p;
+  };
+
+  // ---------- tải ngầm
+  const next = () => {
+    while (front.length) { const i = front.pop(); if (!have.has(i)) return i; }
+    const want = ['audio_chung.json', ...G.AUDIO_FILES[G.KID].flat(), ...G.AUDIO_FILES.bum.flat(), ...G.AUDIO_FILES.bean.flat()];
+    let best = -1, rank = 1e9;
+    ix.p.forEach((p, i) => { if (have.has(i)) return; const r = (want.indexOf(ix.f[p[2]]) + 99) % 99; if (r < rank) { rank = r; best = i; } });
+    return best;
+  };
+  async function run() {
+    if (running) return; running = true;
+    try {
+      await ready;
+      let fails = 0;
+      for (let i; box && !full && (i = next()) >= 0;) {
+        try {
+          const { blob } = await soon(url(i), { cache: 'no-store', priority: 'low' }, 90000);
+          if (blob.size !== ix.p[i][1]) throw new Error('gói thiếu');
+          try { await box.put(url(i), new Response(blob)); } catch (e) { full = true; console.warn('không lưu được giọng', e); break; }
+          have.add(i); fails = 0;
+        } catch (e) {
+          if (++fails > 5) break;                                 // mất mạng: có mạng lại hoặc mở lại game thì tải tiếp
+          await new Promise(r => setTimeout(r, 2000 * fails));
+        }
+      }
+      if (box && have.size === ix.p.length) tidy();
+    } catch (e) {} finally { running = false; }
+  }
+  // đủ gói rồi mới bỏ gói của bản trước
+  async function tidy() {
+    const live = new Set(ix.p.map(p => p[0] + '.bin'));
+    for (const r of await box.keys()) if (!live.has(r.url.split('/').pop())) await box.delete(r);
+  }
+  // bản trước v2.13 giữ cả audio*.json trong cache của nó
+  async function dropOld() {
+    for (const k of await caches.keys()) if (k !== CACHE && await (await caches.open(k)).match('audio1.json')) await caches.delete(k);
+  }
+  G.voiceState = () => ({ have: have.size, all: ix ? ix.p.length : 0, full });
+  // dòng báo trong ô cài đặt ba mẹ
+  const tell = () => {
+    const el = document.getElementById('pVoice'); if (!el || !ix || !el.offsetParent) return;
+    const n = have.size, a = ix.p.length;
+    el.textContent = n === a ? '🔊 Giọng đọc đã tải đủ, chơi được khi không có mạng.'
+      : full ? '🔊 Máy hết chỗ trống nên chưa lưu đủ giọng đọc. Cần có mạng khi chơi.'
+        : `🔊 Giọng đọc đã tải ${Math.floor(n / a * 100)}%. Giữ wifi thêm chút nữa để chơi được khi không có mạng.`;
+  };
+  setInterval(tell, 1000);
+  G.loadAudio = async () => { run(); };
+  addEventListener('online', run);
+  addEventListener('load', () => setTimeout(() => {
+    try { navigator.storage.persist().catch(() => {}); dropOld().catch(() => {}); } catch (e) {}
+    run();
+  }, 1500));
 })();
 </script>
 <script>/* art_bg.js — phông nền cho "Bum Giải Cứu Em". ART.bg(name) trả về chuỗi SVG toàn cảnh 1280x800.
@@ -13524,7 +13636,7 @@ ${el(70, 218, 24, 16, '#c98a52')}${el(130, 218, 24, 16, '#c98a52')}${el(66, 221,
     const V = MON[variant] || MON._def;
     const disp = [];
     const keep = x => { disp.push(x); return x; };
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = false;
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.setClearColor(0x000000, 0);
     const cvs = renderer.domElement;
@@ -15935,7 +16047,7 @@ void main(){
   function unmountHero() { for (const a of ACT) if (a.kid) { try { a.kid.dispose(); } catch (e) {} a.kid = null; a.anim = ''; } }
 
   // ---------- loop + adaptive resolution
-  let prScale = 1, frames = 0, slow = 0;
+  let prScale = (window.devicePixelRatio || 1) > 1.5 ? 0.81 : 1, frames = 0, slow = 0;
   function frame(ts) {
     if (!active) { raf = 0; return; }
     raf = requestAnimationFrame(frame);
@@ -15964,7 +16076,7 @@ void main(){
       T = window.THREE; mapEl = el; css();
       host = document.createElement('div'); host.className = 'w3host';
       const bg = el.querySelector('#bgMap'); if (bg && bg.nextSibling) el.insertBefore(host, bg.nextSibling); else el.insertBefore(host, el.firstChild);
-      renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = false;
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       host.appendChild(renderer.domElement);
       camera = new T.PerspectiveCamera(34, 1.6, 0.5, 140);
@@ -16733,7 +16845,6 @@ void main(){
     setTimeout(() => { placeBtn(); checkRest(); }, 800);
     setInterval(placeBtn, 1500);
     setInterval(tickPlay, 5000);   // bản đồ có thể được vẽ lại (3D) — giữ nút đúng chỗ
-    if (window.KID3D && KID3D.whenReady) KID3D.whenReady().then(() => setTimeout(loadThumbs, 2500));
   }
   const pendingDelay = () => (G.MUTE ? 3200 : 3600);  // để chìa khoá bay vào ô trước
   G.SHOP.state = () => ({ screen: curScreen, chestOn, restOn, shop: !!shop, due: due(), play: pt(), limit: limitMin() });
@@ -17328,7 +17439,7 @@ void main(){
   // ------------------------------------------------------------------ cảnh 3D (three.js)
   function make3D(host, T, size) {
     const disp = new Set(); const tr = o => (o && disp.add(o), o);
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = false;
     let pr = Math.min(2, window.devicePixelRatio || 1); renderer.setPixelRatio(pr);
     const cvs = renderer.domElement; cvs.className = 'F-gl'; host.appendChild(cvs);
     const scene = new T.Scene();
@@ -29859,7 +29970,9 @@ function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.t
 
 // ---------- 3D (KID3D) with SVG fallback
 const K3 = { on: false };
-if (window.KID3D) KID3D.whenReady().then(() => { K3.on = true; try { up3d(); } catch (e) { console.warn(e); } });
+if (window.KID3D) KID3D.whenReady().then(() => { K3.on = true; try { up3d(); } catch (e) { console.warn(e); }
+  // dựng sẵn bản đồ của Bum lúc còn ở màn chọn bé, để chạm vào là chơi, không khựng
+  setTimeout(() => { if (G.KID === 'bum' && document.getElementById('splash').classList.contains('on')) use3D(); }, 1500); });
 function k3(el, key, kind, look, mood, anim) {
   if (!K3.on || !el) return false;
   try {
@@ -29960,7 +30073,7 @@ document.querySelectorAll('#splash .kid').forEach(b => { b.onclick = async () =>
   if (entering) return; entering = true;
   G.sfx('tap'); G.setKid(b.dataset.kid);
   $('#splash').classList.add('wait'); b.classList.add('go');
-  await G.loadAudio();
+  await Promise.all([G.loadAudio(), new Promise(r => setTimeout(r, 60))]);      // 60 ms để bé thấy nút vừa chạm đã nhận
   $('#splash').classList.remove('wait'); b.classList.remove('go'); entering = false;
   if (G.KID === 'bean') { goMap(); G.say(L.beanHello()); }
   else if (!G.LS.get('seenStory', false)) startStory(); else { goMap(); G.say(L.hello()); }
@@ -30627,6 +30740,9 @@ addEventListener('unhandledrejection', e => { if (e.reason === 'quit') e.prevent
 window.__ready = true;
 }
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>{const w=navigator.serviceWorker,had=!!w.controller;
+w.register('sw.js').then(r=>r.update()).catch(()=>{});
+w.addEventListener('controllerchange',()=>{const on=i=>document.getElementById(i).classList.contains('on'),s=document.getElementById('splash').classList;
+if(had&&on('splash')&&!s.contains('wait')&&!on('parent')&&document.getElementById('gate').style.display!=='flex')location.reload()})});</script>
 </body>
 </html>
