@@ -13,7 +13,7 @@
 @font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-vietnamese-800-normal.woff2) format('woff2')}
 @font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
 </style>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ff7aa2"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link rel="modulepreload" href="three.module.js"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ff7aa2"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <style>/* lõi dùng chung */
 :root{--sky:#7fd3ff;--grass:#7ed957;--sun:#ffd23f;--ink:#2b2140;--pink:#ff7aa2;--card:#fffaf0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -1821,8 +1821,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   const G = window.G; if (!window.VOICE) return;
   const CACHE = 'giong', KEEP = 12, WAIT = 8000;
   const url = i => 'voice/' + ix.p[i][0] + '.bin';
-  const clips = new Map(), packs = new Map(), have = new Set(), front = [];
-  let ix = null, box = null, running = false, full = false;
+  const clips = new Map(), packs = new Map(), have = new Set(), front = [], busy = new Set();
+  let ix = null, box = null, running = false, full = false, urgent = 0;    // urgent: số câu đang lấy gấp, gói tải ngầm nhường đường
 
   const ready = (async () => {
     ix = await (await fetch(window.VOICE)).json();
@@ -1851,7 +1851,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     if (b) b = b.slice(off, off + len);
     else {
       front.push(i);                                              // câu cùng gói thường được đọc tiếp theo: tải gói này trước
-      const r = await soon(url(i), { headers: { Range: `bytes=${off}-${off + len - 1}` }, cache: 'no-store', priority: 'high' }, WAIT);
+      let r; urgent++;
+      try { r = await soon(url(i), { headers: { Range: `bytes=${off}-${off + len - 1}` }, cache: 'no-store', priority: 'high' }, WAIT); } finally { urgent--; }
       b = r.status === 206 ? r.blob : r.blob.slice(off, off + len);
     }
     return URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
@@ -1868,30 +1869,36 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
   // ---------- tải ngầm
   const next = () => {
-    while (front.length) { const i = front.pop(); if (!have.has(i)) return i; }
+    while (front.length) { const i = front.pop(); if (!have.has(i) && !busy.has(i)) return i; }
     const want = ['audio_chung.json', ...G.AUDIO_FILES[G.KID].flat(), ...G.AUDIO_FILES.bum.flat(), ...G.AUDIO_FILES.bean.flat()];
     let best = -1, rank = 1e9;
-    ix.p.forEach((p, i) => { if (have.has(i)) return; const r = (want.indexOf(ix.f[p[2]]) + 99) % 99; if (r < rank) { rank = r; best = i; } });
+    ix.p.forEach((p, i) => { if (have.has(i) || busy.has(i)) return; const r = (want.indexOf(ix.f[p[2]]) + 99) % 99; if (r < rank) { rank = r; best = i; } });
     return best;
   };
   async function run() {
     if (running) return; running = true;
     try {
       await ready;
-      let fails = 0;
-      for (let i; box && !full && (i = next()) >= 0;) {
-        try {
-          const { blob } = await soon(url(i), { cache: 'no-store', priority: 'low' }, 90000);
-          if (blob.size !== ix.p[i][1]) throw new Error('gói thiếu');
-          try { await box.put(url(i), new Response(blob)); } catch (e) { full = true; console.warn('không lưu được giọng', e); break; }
-          have.add(i); fails = 0;
-        } catch (e) {
-          if (++fails > 5) break;                                 // mất mạng: có mạng lại hoặc mở lại game thì tải tiếp
-          await new Promise(r => setTimeout(r, 2000 * fails));
-        }
-      }
-      if (box && have.size === ix.p.length) tidy();
+      await Promise.all([worker(), worker()]);                     // hai gói một lúc: mạng trễ cao thì nhanh hơn hẳn từng gói một
+      if (box && have.size === ix.p.length) await tidy();
     } catch (e) {} finally { running = false; }
+  }
+  async function worker() {
+    let fails = 0;
+    for (let i; box && !full;) {
+      while (urgent) await new Promise(r => setTimeout(r, 100));
+      if ((i = next()) < 0) break;
+      busy.add(i);
+      try {
+        const { blob } = await soon(url(i), { cache: 'no-store', priority: 'low' }, 90000);
+        if (blob.size !== ix.p[i][1]) throw new Error('gói thiếu');
+        try { await box.put(url(i), new Response(blob)); } catch (e) { full = true; console.warn('không lưu được giọng', e); break; }
+        have.add(i); fails = 0;
+      } catch (e) {
+        if (++fails > 5) break;                                 // mất mạng: có mạng lại hoặc mở lại game thì tải tiếp
+        await new Promise(r => setTimeout(r, 2000 * fails));
+      } finally { busy.delete(i); }
+    }
   }
   // đủ gói rồi mới bỏ gói của bản trước
   async function tidy() {
