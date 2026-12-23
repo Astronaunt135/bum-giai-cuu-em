@@ -43,14 +43,29 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .ibtn{width:88px;height:88px;border-radius:50%;background:rgba(255,250,240,.95);box-shadow:0 5px 0 rgba(0,0,0,.18);font-size:40px;display:flex;align-items:center;justify-content:center}
 .ibtn:active,.chip:active{transform:translateY(3px)}
 /* splash */
-#splash .title{position:absolute;left:0;right:0;top:7%;text-align:center;font-size:84px;font-weight:800;color:#fff;text-shadow:0 6px 0 #2b2140,0 0 30px rgba(43,33,64,.35);line-height:1}
+#splash .title{position:absolute;left:0;right:0;top:4%;text-align:center;font-size:72px;font-weight:800;color:#fff;text-shadow:0 6px 0 #2b2140,0 0 30px rgba(43,33,64,.35);line-height:1}
 #splash .title small{display:block;font-size:40px;color:#ffd23f;margin-top:10px}
-#splash .cast{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:10px}
-#splash .cast>div{animation:bob 2.4s ease-in-out infinite}
-#splash .cast>div:nth-child(2){animation-delay:.4s}#splash .cast>div:nth-child(3){animation-delay:.8s}
-@keyframes bob{50%{transform:translateY(-14px)}}
-#play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:220px;height:220px;border-radius:50%;background:#ff7aa2;color:#fff;font-size:110px;box-shadow:0 12px 0 #c94a73;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.07)}}
+#splash .kids{position:absolute;left:0;right:0;bottom:5%;display:flex;justify-content:center;gap:70px}
+#splash .kid{position:relative;width:360px;height:470px;border-radius:48px;border:8px solid #2b2140;box-shadow:0 14px 0 rgba(43,33,64,.45);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 16px;overflow:hidden;transition:opacity .25s}
+#splash .kid:active{transform:translateY(8px);box-shadow:0 6px 0 rgba(43,33,64,.45)}
+#play{background:radial-gradient(circle at 50% 35%,#fff,#ffc1d5 75%)}
+#playBean{background:radial-gradient(circle at 50% 35%,#fff,#ffe27a 75%)}
+#splash .kid .pic{position:relative;width:300px;height:350px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#splash .kid .pic svg{height:320px;width:auto}
+#splash .kid .nm{font-size:58px;font-weight:900;line-height:1.1;color:#2b2140}
+#splash .kid .st{position:absolute;right:18px;top:12px;font-size:28px;font-weight:800;background:#fffaf0;border-radius:20px;padding:2px 14px;color:#2b2140}
+#splash.wait .kid{pointer-events:none}#splash.wait .kid:not(.go){opacity:.35}
+#splash .kid.go::after{content:"⏳";position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:110px;animation:idle 1s infinite}
+/* Bean: màn riêng nằm trong #map, dùng chung hàng nút trên cùng */
+#beanHome{position:absolute;inset:0;display:none;z-index:1}
+#map.bean #beanHome{display:block}
+#map.bean #spots,#map.bean #me,#map.bean #hand,#map.bean .chNav,#map.bean #doneBadge,#map.bean .w3host,#map.bean .w3reg,#map.bean #bgMap,#map.bean #keyRow{display:none!important}
+#map.bean #toCreator{visibility:hidden}
+#kidBtn{font-size:22px;font-weight:900;line-height:1.05;flex-direction:column}
+#kidBtn i{font-style:normal;font-size:34px;line-height:1}
+.bh0{position:absolute;inset:0;background:linear-gradient(#bfe9ff,#d9f3c4);padding:124px 40px 30px 150px;overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-content:start;touch-action:pan-y}
+.bh0 button{height:250px;border-radius:40px;border:7px solid #2b2140;box-shadow:0 10px 0 rgba(43,33,64,.35);background:#fffaf0;font-size:28px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.bh0 button span{font-size:110px;line-height:1.1}
 /* story */
 #story{background:#fffaf0}
 #story .bg{transition:opacity .35s ease}
@@ -233,9 +248,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 <section class="scr on" id="splash">
   <div class="bg" id="bgSplash"></div>
-  <div class="title"><span id="tName">Bum</span> &amp; <span id="tSib">Bean</span> Giải Cứu <span id="tFr">Miu</span><small>Hành trình 5 vùng đất</small></div>
-  <button id="play" aria-label="Chơi">▶</button>
-  <div class="cast"><div id="cDino"></div><div id="cHero"></div><div id="cSib"></div></div>
+  <div class="title"><span id="tName">Bum</span> &amp; <span id="tSib">Bean</span> Giải Cứu <span id="tFr">Miu</span><small>Hôm nay ai chơi?</small></div>
+  <div class="kids">
+    <button class="kid" id="play" data-kid="bum"><span class="st"></span><div class="pic"></div><span class="nm">Bum</span></button>
+    <button class="kid" id="playBean" data-kid="bean"><span class="st"></span><div class="pic"></div><span class="nm">Bean</span></button>
+  </div>
   <div class="top"><span></span><button class="ibtn" id="gearS" aria-label="Ba mẹ">⚙️</button></div>
 </section>
 
@@ -257,6 +274,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 <section class="scr" id="map">
   <div class="bg" id="bgMap"></div>
+  <div id="beanHome"></div>
   <div id="spots"></div>
   <div id="me"></div>
   <div id="hand">👆</div>
@@ -267,7 +285,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="top">
     <button class="ibtn" id="toCreator" aria-label="Nhân vật">👕</button>
     <div class="pill"><span>⭐ <b id="starN">0</b></span><span class="keys" id="keyRow"></span></div>
-    <span style="display:flex;gap:12px"><button class="ibtn" id="libBtn" aria-label="Tất cả bài">📚</button><button class="ibtn" id="gearM" aria-label="Ba mẹ">⚙️</button></span>
+    <span style="display:flex;gap:12px"><button class="ibtn" id="kidBtn" aria-label="Đổi bé"><i>🔄</i><span></span></button><button class="ibtn" id="libBtn" aria-label="Tất cả bài">📚</button><button class="ibtn" id="gearM" aria-label="Ba mẹ">⚙️</button></span>
   </div>
 </section>
 
@@ -287,15 +305,17 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="card">
     <div class="head"><span style="font-size:40px">⚙️</span><h2>Dành cho ba mẹ</h2></div>
     <div class="body">
+      <label>Cài đặt cho bé nào</label>
+      <div class="seg" id="pKid"><button data-v="bum">Bum</button><button data-v="bean">Bean</button></div>
       <div class="grid">
-        <div><label>Tên bé</label><input type="text" id="pHero" maxlength="12"></div>
-        <div><label>Tên em</label><input type="text" id="pSib" maxlength="12"></div>
+        <div><label>Tên anh (Bum)</label><input type="text" id="pHero" maxlength="12"></div>
+        <div><label>Tên em (Bean)</label><input type="text" id="pSib" maxlength="12"></div>
         <div><label>Tên bạn</label><input type="text" id="pFr" maxlength="12"></div>
       </div>
-      <label>Bài 1 – cặp chữ luyện lần này (mỗi buổi một cặp)</label>
+      <div id="pBum"><label>Bài 1 – cặp chữ luyện lần này (mỗi buổi một cặp)</label>
       <div class="seg" id="pPair"><button data-v="ee">e / ê</button><button data-v="aa">ă / â</button><button data-v="au">â / ư</button></div>
       <label>Luật "nghe hết câu, đếm 1-2-3 rồi mới trả lời"</label>
-      <div class="seg" id="pWait"><button data-v="1">Bật</button><button data-v="0">Tắt</button></div>
+      <div class="seg" id="pWait"><button data-v="1">Bật</button><button data-v="0">Tắt</button></div></div>
       <p class="note">🔒 Ảnh mặt bé (nếu chụp) chỉ lưu trong máy này, không gửi đi đâu. Tên khác "Bum"/"Em" sẽ được đọc bằng giọng máy.</p>
       <div class="row"><button id="pPhotoDel">Xoá ảnh mặt</button><button id="pReset" style="background:#ffb3c4">Chơi lại từ đầu</button><button id="pClose">Đóng ✓</button></div>
     </div>
@@ -1223,6 +1243,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   // ---------- mount ----------
   function mount(container, opts) {
     opts = Object.assign({ kind: 'hero', mood: 'happy', anim: 'idle', spin: false, transparent: true }, opts || {});
+    // Bean đang chơi thì nhân vật chính là Bean, người giúp là Bum. raw: giữ nguyên kind
+    if (!opts.raw && window.G && G.KID === 'bean') opts.kind = { hero: 'sibling', sibling: 'hero' }[opts.kind] || opts.kind;
+    opts.raw = true;
     const api = { setLook() { }, setMood() { }, play() { }, dispose() { }, _pending: [] };
     const T = window.THREE;
     if (!T) { // queue until THREE arrives
@@ -1419,38 +1442,87 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </script>
 <script>// ===== Bum & Bean — lõi game (âm thanh, luật nghe hết câu, thưởng, đăng ký bài) =====
 (function () {
-  const LS = {
-    get(k, d) { try { const v = localStorage.getItem('bum_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('bum_' + k, JSON.stringify(v)); } catch (e) {} },
-  };
   const G = (window.G = window.G || {});
+
+  // ---------- hai bé, mỗi bé một ngăn dữ liệu riêng (xem HAI_BE.md)
+  // Bum giữ tiền tố cũ 'bum_' nên dữ liệu có từ trước vẫn là của Bum; Bean dùng 'bean_'.
+  const PRE = { bum: 'bum_', bean: 'bean_' };
+  G.KIDS = ['bum', 'bean'];
+  const asked = new URLSearchParams(location.search).get('kid');              // ?kid=bean: chỉ để test
+  G.KID = PRE[asked] ? asked : 'bum';
+  G.kidKey = k => PRE[G.KID] + k;
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(G.kidKey(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(G.kidKey(k), JSON.stringify(v)); } catch (e) {} },
+  };
   G.LS = LS;
-  G.state = Object.assign({
-    heroName: 'Bum', sibName: 'Bean', friendName: 'Miu', pair: 'ee',            // pair: 'ee' (e/ê) | 'aa' (ă/â) | 'au' (â/ư)
-    stars: 0, keys: [],                                     // keys: id các bài đã qua
-    look: { outfit: 'bum', skin: 0, hair: 0, hairColor: 0, shirt: 0, faceImg: null },
-  }, LS.get('state', {}));
-  if (G.state.sibName === 'Em') G.state.sibName = 'Bean';
-  if (!G.state.friendName) G.state.friendName = 'Miu';
-  G.save = () => LS.set('state', G.state);
+  G.state = {};                                              // luôn là một đối tượng; đổi bé thì thay ruột
+  const bumState = () => { const k = G.KID; G.KID = 'bum'; const s = LS.get('state', {}); G.KID = k; return s && typeof s === 'object' ? s : {}; };
+  function loadState() {
+    const S = G.state, bum = bumState();
+    const names = { bum: bum.heroName || 'Bum', bean: !bum.sibName || bum.sibName === 'Em' ? 'Bean' : bum.sibName, friend: bum.friendName || 'Miu' };
+    const base = {
+      pair: 'ee',                                            // pair: 'ee' (e/ê) | 'aa' (ă/â) | 'au' (â/ư)
+      stars: 0, keys: [],                                    // keys: id các bài đã qua
+      look: G.KID === 'bum' ? Object.assign({}, G.DEFAULT_LOOK || { outfit: 'bum', skin: 0, hair: 0, hairColor: 0, shirt: 0, faceImg: null }) : {},
+    };
+    for (const k of Object.keys(S)) delete S[k];
+    Object.assign(S, base, LS.get('state', {}), { friendName: names.friend });
+    if (G.KID === 'bum') Object.assign(S, { heroName: names.bum, sibName: names.bean });
+    else Object.assign(S, { heroName: names.bean, sibName: names.bum, sibLook: bum.look || {} });   // tên và áo của Bum luôn theo ngăn của Bum
+  }
+  loadState();
+  G.save = () => LS.set('state', G.KID === 'bum' ? G.state : Object.assign({}, G.state, { sibLook: undefined }));
+  let playing = G.KID;                                       // khác G.KID chỉ trong lúc G.asKid
+  G.kidName = k => (k === playing ? G.state.heroName : G.state.sibName);
+  G.setNames = (bum, bean, friend) => {
+    if (G.KID === 'bum') { Object.assign(G.state, { heroName: bum, sibName: bean, friendName: friend }); G.save(); return; }
+    try { localStorage.setItem('bum_state', JSON.stringify(Object.assign(bumState(), { heroName: bum, sibName: bean, friendName: friend }))); } catch (e) {}
+    loadState();
+  };
+  // kid của bài, nhiệm vụ, nút bản đồ: 'bum' | 'bean' | 'both'
+  G.forKid = (x, def = 'bum', kid = G.KID) => { const k = (x && x.kid) || def; return k === 'both' || k === kid; };
+  // đổi bé: mọi phần giữ dữ liệu trong bộ nhớ nghe 'bum:kid' để nạp lại
+  G.setKid = k => {
+    if (!PRE[k] || k === G.KID) return;
+    G.stop(); G.KID = playing = k; loadState();
+    if (G.learn) G.learn._use(k);
+    document.dispatchEvent(new CustomEvent('bum:kid', { detail: { kid: k } }));
+  };
+  // đọc sổ của bé kia mà không đổi người đang chơi (báo cáo). fn phải chạy xong ngay, không await.
+  G.asKid = (k, fn) => {
+    const old = G.KID; if (k === old) return fn();
+    G.KID = k; G.learn._use(k);
+    try { return fn(); } finally { G.KID = old; G.learn._use(old); }
+  };
 
   // ---------- âm thanh: file giọng đọc dựng sẵn (audio.json) + dự phòng speechSynthesis
   const AUDIO = {};             // text đã chuẩn hoá -> objectURL
   G.norm = t => t.trim().replace(/\s+/g, ' ');
   G.loadAudio = async (url) => {
-    if (!url) {                                                   // 3 file đầu phải có trước khi chơi; giọng của nhiệm vụ phụ tải ngầm ngay sau đó
-      await G.loadAudio(['audio1.json', 'audio2.json', 'audio3.json']);
-      G.moreAudio = G.loadAudio('audio4.json').then(() => G.loadAudio('audio5.json')); return;
+    if (!url) {                                                   // phần đầu phải có trước khi bé này chơi; phần sau tải ngầm
+      const [first, later] = G.AUDIO_FILES[G.KID];
+      await G.loadAudio(first);
+      G.moreAudio = later.reduce((p, f) => p.then(() => G.loadAudio(f)), Promise.resolve()); return;
     }
     if (Array.isArray(url)) { await Promise.all(url.map(u => G.loadAudio(u))); return; }
+    return (loads[url] = loads[url] || loadFile(url));
+  };
+  // audio_chung.json: câu chung mà cả Bean cũng cần (khen, tủ đồ, bản đồ…), để Bean vào chơi không phải đợi giọng bài của Bum
+  G.AUDIO_FILES = {
+    bum: [['audio1.json', 'audio2.json', 'audio3.json', 'audio8.json'], ['audio4.json', 'audio5.json']],
+    bean: [['audio_chung.json', 'audio_bean.json'], []],
+  };
+  const loads = {};
+  const loadFile = async (url) => {
     try {
       const j = await (await fetch(url)).json();
       for (const [k, b64] of Object.entries(j)) {
         const bin = atob(b64), u = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-        AUDIO[k] = URL.createObjectURL(new Blob([u], { type: 'audio/mpeg' }));
+        if (!AUDIO[k]) AUDIO[k] = URL.createObjectURL(new Blob([u], { type: 'audio/mpeg' }));
       }
-    } catch (e) { console.warn('audio.json không có, dùng giọng máy', e); }
+    } catch (e) { delete loads[url]; console.warn(url + ' không có, dùng giọng máy', e); }
   };
   let cur = null, speaking = false, curRes = null, turn = 0;   // turn: lượt đọc; bị ngắt thì câu sau của lượt cũ không đọc nữa
   G.isSpeaking = () => speaking;
@@ -1553,13 +1625,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   G.giveKey = (id) => { if (!G.state.keys.includes(id)) G.state.keys.push(id); G.save(); };
 
   // ---------- đăng ký bài học
+  // kid: 'bum' (mặc định) | 'bean' | 'both'
   // G.registerLesson({ id, title, place, icon, phrases(): string[], run(stage, api) })
   //   stage: phần tử DOM full màn hình để vẽ bài; api.done({stars}) khi xong; api.quit() khi thoát
   G.LESSONS = G.LESSONS || [];
-  G.EXTRA = []; G.addPhrases = (fn) => G.EXTRA.push(fn);
+  G.EXTRA = []; G.addPhrases = (fn, kid = 'both') => { fn.kid = kid; G.EXTRA.push(fn); };   // kid: câu này đọc khi bé nào chơi
   G.registerLesson = (L) => { G.LESSONS = G.LESSONS.filter(x => x.id !== L.id); G.LESSONS.push(L); };
 
   // ---------- nút phụ ở góc trái dưới bản đồ, cho phần không phải là bài trên đảo
+  // kid: 'both' (mặc định) | 'bum' | 'bean'
   // G.mapSide({ id, order, icon: html, label, count(): số đỏ, call(): nhún gọi bé, show(): có hiện không, tap() })
   G.SIDE = [];
   G.mapSide = b => { G.SIDE = G.SIDE.filter(x => x.id !== b.id).concat(b).sort((a, c) => (a.order || 0) - (c.order || 0)); };
@@ -1574,7 +1648,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 // ===== Sổ học của bé (G.learn): ghi từng câu đúng/sai, hẹn ngày ôn câu từng sai, kho câu hỏi của mọi bài =====
 // Hợp đồng dữ liệu cho báo cáo, nhiệm vụ phụ và bài "Quái Cũ Quay Lại": xem LEARN.md.
-// Mọi thứ chỉ nằm trong localStorage của máy (bum_learn_*), không gửi đi đâu. Không đụng tới bum_state.
+// Mọi thứ chỉ nằm trong localStorage của máy (bum_learn_*, bean_learn_*), mỗi bé một sổ, không gửi đi đâu. Không đụng tới bum_state.
 (function () {
   const G = window.G, LS = G.LS;
   const MAX_EV = 4000;                       // nhật ký từng câu; cũ hơn thì chỉ còn tổng theo ngày (giữ mãi)
@@ -1585,6 +1659,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   const SUBJECTS = {
     phonics: { name: 'Phonics', icon: '🔤' }, tv: { name: 'Tiếng Việt', icon: '📖' }, en: { name: 'Tiếng Anh', icon: '🗣️' },
     so: { name: 'Số học', icon: '🔢' }, toan: { name: 'Toán', icon: '➕' }, kh: { name: 'Khoa học', icon: '🔬' }, kn: { name: 'Kỹ năng', icon: '🧠' },
+    rb: { name: 'Robot', icon: '🤖' }, ve: { name: 'Vẽ', icon: '🎨' },
   };
   const SKILLS = {
     'ph.ghep': 'Nghe âm, ghép thành từ', 'ph.xep': 'Xếp chữ thành từ', 'ph.doi': 'Hai chữ một âm (ck, ll, ss)', 'ph.cau': 'Đọc câu ngắn tiếng Anh', 'ph.sz': 'Chữ s đọc là s hay z',
@@ -1617,9 +1692,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   }
   const lessonOf = id => String(id).split(':')[0];
   const item = id => (banks[lessonOf(id)] ? table(lessonOf(id)).get(id) || null : null);
+  // không ghi lesson thì chỉ lấy câu của bé đang chơi
+  const mine = l => G.forKid((G.LESSONS || []).find(x => x.id === l));
   function items(f = {}) {
     const out = [];
-    for (const l of Object.keys(banks)) if (!f.lesson || f.lesson === l) for (const it of table(l).values()) {
+    for (const l of Object.keys(banks)) if (f.lesson ? f.lesson === l : mine(l)) for (const it of table(l).values()) {
       if ((!f.skill || it.skill === f.skill) && (!f.sub || subOf(it.skill) === f.sub) && (!f.lv || it.lv === f.lv)) out.push(it);
     }
     return out;
@@ -1640,9 +1717,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   const cleanMap = (v, ok) => Object.fromEntries(Object.entries(obj(v)).filter(([, x]) => ok(x)));
   const cleanDays = v => cleanMap(v, x => x && typeof x === 'object' && Object.values(x).every(Array.isArray));
   const cleanBox = v => cleanMap(v, x => Array.isArray(x) && typeof x[0] === 'number' && typeof x[1] === 'string');
-  let ev = cleanEv(LS.get('learn_ev', [])), days = cleanDays(LS.get('learn_days', {})), box = cleanBox(LS.get('learn_box', {}));
-  let cur = null;
-  const put = (k, v) => { try { localStorage.setItem('bum_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  const fromLS = () => ({ ev: cleanEv(LS.get('learn_ev', [])), days: cleanDays(LS.get('learn_days', {})), box: cleanBox(LS.get('learn_box', {})) });
+  let { ev, days, box } = fromLS();
+  let cur = null, who = G.KID;
+  // sổ của bé kia giữ trong bộ nhớ, để đọc qua lại (G.asKid) không mất gì khi máy đầy
+  const books = {};
+  function use(kid) { if (kid === who) return; books[who] = { ev, days, box, cur }; who = kid; const b = books[kid] || fromLS(); ({ ev, days, box } = b); cur = b.cur || null; }
+  const put = (k, v) => { try { localStorage.setItem(G.kidKey(k), JSON.stringify(v)); return true; } catch (e) { return false; } };
   // bộ nhớ đầy: bỏ bớt nhật ký cũ nhất (tổng theo ngày và lịch ôn vẫn còn) rồi ghi lại
   function save() {
     const all = () => put('learn_days', days) & put('learn_box', box) & put('learn_ev', ev);
@@ -1723,7 +1804,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     bank, items, item, card, label,
     q, answer, clear: () => { cur = null; }, get current() { return cur && cur.id; },
     events, daily, hard, boxOf: boxObj, due,
-    _load: d => { ev = cleanEv(d.ev); days = cleanDays(d.days); box = cleanBox(d.box); save(); }, _dump: () => JSON.parse(JSON.stringify({ ev, days, box })),
+    _use: use, _load: d => { ev = cleanEv(d.ev); days = cleanDays(d.days); box = cleanBox(d.box); save(); }, _dump: () => JSON.parse(JSON.stringify({ ev, days, box })),
   });
 })();
 </script>
@@ -2532,7 +2613,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     return wrap(s);
   }
 
-  window.ART = Object.assign(window.ART || {}, { hero, sibling, friend, dino, villain, key, star, stick, icon, OPTIONS, DEFAULT_LOOK, gallery });
+  // Bean đang chơi thì nhân vật chính là Bean, người giúp là Bum (giống kid3d.js); heroRaw, siblingRaw không đổi
+  const bean = () => !!window.G && G.KID === 'bean';
+  const heroK = (look, o) => (bean() ? sibling(o) : hero(look, o)), sibK = o => (bean() ? hero(Object.assign({}, DEFAULT_LOOK, G.state.sibLook), o) : sibling(o));
+  window.ART = Object.assign(window.ART || {}, { hero: heroK, sibling: sibK, heroRaw: hero, siblingRaw: sibling, friend, dino, villain, key, star, stick, icon, OPTIONS, DEFAULT_LOOK, gallery });
 })();
 </script>
 <script>// ===== Bài chữ: 'cards' (Rừng Thẻ Chữ) + 'hunt' (Hang Khủng Long) =====
@@ -8845,7 +8929,8 @@ button.${P}-tile{cursor:pointer}
   });
 })();
 
-// ===== Bài "Nghe Và Làm Theo" (id: simon, chương 2) — nghe lệnh 1 bước rồi 2 bước, chạm đúng đồ vật/màu/thứ tự =====
+// ===== Bài "Nghe Và Làm Theo" (id: simon, chương 2) — nghe lệnh 1 đến 4 bước, chạm đúng đồ vật/màu/thứ tự =====
+// Bốn mức: 1) một rồi hai việc  2) ba việc  3) bốn việc  4) chỉ nghe, không hiện chữ. Trong mức 2 đến 4, số việc tự tăng khi con đúng, tự giảm khi con sai.
 (function () {
   const O = '#2b2140';
   const COL = { do: { n: 'đỏ', c: '#ff5a5a' }, xanh: { n: 'xanh', c: '#4aa8ff' }, vang: { n: 'vàng', c: '#ffd23f' } };
@@ -8884,7 +8969,8 @@ button.${P}-tile{cursor:pointer}
   const nameOf = (it, withCol) => { const [k, c] = it.split(':'); return KIND[k] + (withCol ? ' màu ' + COL[c].n : ''); };
   function R(scene, steps, withCol) {
     const parts = steps.map(s => nameOf(s, withCol));
-    const text = parts.length === 1 ? 'Chạm vào ' + parts[0] + '.' : 'Chạm vào ' + parts[0] + ', rồi chạm vào ' + parts[1] + '.';
+    const text = parts.length === 1 ? 'Chạm vào ' + parts[0] + '.' : parts.length === 2 ? 'Chạm vào ' + parts[0] + ', rồi chạm vào ' + parts[1] + '.'
+      : 'Chạm vào ' + parts[0] + ', rồi ' + parts.slice(1).join(', rồi ') + '.';
     return { scene, steps, withCol, text, parts };
   }
   const ROUNDS = () => [
@@ -8902,7 +8988,20 @@ button.${P}-tile{cursor:pointer}
     R(['bong:do', 'chim:vang', 'hoa:xanh', 'ca:xanh', 'sao:vang', 'meo:do'], ['hoa:xanh', 'ca:xanh'], false),
     R(['meo:vang', 'sao:do', 'chim:xanh', 'ca:do', 'hoa:vang', 'bong:xanh'], ['meo:vang', 'sao:do'], false),
   ];
+  // lệnh 3 và 4 việc: mỗi chuỗi là chữ cái đầu của đồ vật (c cá, m mèo, h chim, s sao, b bóng, o hoa); cảnh có đủ 6 món, màu xoay vòng
+  const LET = { c: 'ca', m: 'meo', h: 'chim', s: 'sao', b: 'bong', o: 'hoa' };
+  const LONG = { 3: ['csm', 'bhc', 'mos', 'hbo', 'smb', 'och', 'cbs', 'hmo'], 4: ['mcbs', 'ohsc', 'bmoh', 'schb', 'cobm', 'hsmo', 'bohc', 'smco'] };
+  const long = n => LONG[n].map((w, i) => {
+    const col = {}; Object.keys(LET).forEach((l, j) => { col[l] = LET[l] + ':' + ['do', 'xanh', 'vang'][(i + j) % 3]; });
+    return R(Object.values(col), [...w].map(l => col[l]), false);
+  });
+  const pool = n => (n === 2 ? [...ROUNDS().filter(r => r.steps.length === 2), ...EASY()] : long(n));
+  const ALL = () => [...ROUNDS(), ...EASY(), ...long(3), ...long(4)];
+  // min, max: số việc ít nhất và nhiều nhất của mức
+  const LEVELS = [{ icon: '①②' }, { icon: '①②③', min: 2, max: 3 }, { icon: '①②③④', min: 3, max: 4 }, { icon: '👂', min: 2, max: 4, ear: true }];
   const chunks = t => t.split(/(?<=,)\s+/);
+  // đọc chậm từng việc; lệnh dài thì mỗi việc là một câu riêng nên dùng lại được giọng
+  const slowParts = r => (r.steps.length < 3 ? chunks(r.text) : r.parts.map((p, i) => (i ? 'Rồi ' : 'Chạm vào ') + p + '.'));
 
   const INTRO = () => ['Mình làm xong việc này đã!', 'Chào mừng ' + H() + ' và ' + SB() + ' đến Đồi Nghe Và Làm Theo!', 'Bạn Đốm nói, con nghe hết câu, rồi chạm đúng nhé.'];
   const TWO = 'Bây giờ khó hơn: hai việc, làm theo đúng thứ tự nhé.';
@@ -8915,6 +9014,12 @@ button.${P}-tile{cursor:pointer}
   const TAPTHIS = 'Con chạm vào đây nhé.';
   const FAST = 'Con nghe xong, nghĩ rồi mới chạm nhé.';
   const ONE = 'Một rồi! Còn việc thứ hai.';
+  const PICK = 'Con chọn mức đang sáng nhé.';
+  const MANY = { 3: 'Bây giờ là ba việc. Con nghe hết câu, rồi làm lần lượt nhé.', 4: 'Bây giờ là bốn việc. Con nghe hết câu, rồi làm lần lượt nhé.' };
+  const EAR = 'Lần này không có chữ. Con lắng nghe thật kỹ nhé.';
+  const ECHO = 'Nghe xong, con nói nhỏ lại cả câu, rồi mới chạm nhé.';
+  const TIP_MANY = 'Con làm lần lượt, đúng thứ tự con nghe nhé.';
+  const UP = 'Lần sau con thử mức khó hơn nhé!';
   const END = () => ['Con nghe và làm theo giỏi quá!', H() + ' và ' + SB() + ' được chìa khoá rồi!'];
 
   // ---- sổ học + kho câu hỏi: một vòng = một câu, id theo lệnh: 'simon:ca-do', 'simon:sao-vang+meo-do'
@@ -8922,6 +9027,7 @@ button.${P}-tile{cursor:pointer}
   const WHICH = 'Thẻ nào vẽ đúng thứ tự con vừa nghe?';
   const whyOf = r => r.steps.length < 2
     ? 'Con biết thẻ nào đúng, vì câu nói có tên ' + r.parts[0].replace(' màu ', ' và có cả màu ') + '.'
+    : r.steps.length > 2 ? 'Thứ tự đúng là ' + r.parts.join(', ') + '.'
     : 'Con biết ' + r.parts[0] + ' đứng trước, vì câu nói ' + r.parts[0] + ' trước, rồi mới đến ' + r.parts[1] + '.';
   // Đáp án nhiễu của thẻ, mỗi đáp án là một dãy hình. Lệnh 1 bước: nhầm màu, nhầm tên. Lệnh 2 bước: đảo thứ tự, nhầm một món.
   // Đổi kiểu giữa các câu để không đoán được đáp án nhờ so các thẻ với nhau.
@@ -8937,7 +9043,23 @@ button.${P}-tile{cursor:pointer}
     'simon:hoa-xanh+ca-xanh': ['ca:xanh hoa:xanh', 'chim:vang ca:xanh'],
     'simon:meo-vang+sao-do': ['sao:do meo:vang', 'chim:xanh meo:vang'],
   };
+  // lệnh dài: đổi chỗ hai việc liền nhau, hoặc thay một việc bằng món không có trong lệnh
+  function wrongOf(r, i) {
+    const st = r.steps, n = st.length, other = r.scene.filter(x => !st.includes(x));
+    const swap = k => { const a = st.slice(); [a[k], a[k + 1]] = [a[k + 1], a[k]]; return a.join(' '); };
+    const put = k => { const a = st.slice(); a[k] = other[i % other.length]; return a.join(' '); };
+    return i % 2 ? [swap(0), swap(n - 2)] : [swap(i % (n - 1)), put((i + 1) % n)];
+  }
+  [3, 4].forEach(n => long(n).forEach((r, i) => { WRONG[qid(r)] = wrongOf(r, i); }));
   function cardOpt(steps) {
+    if (steps.length > 2) {
+      const sz = steps.length > 3 ? 56 : 72;
+      return '<span style="display:flex;gap:6px">' + steps.map((it, i) => {
+        const [k, c] = it.split(':');
+        return '<span style="display:block;width:' + sz + 'px"><span style="display:block;height:' + sz + 'px">' + art(k, COL[c].c) + '</span>' +
+          '<b style="display:block;margin:8px auto 0;width:32px;height:32px;border-radius:50%;background:' + O + ';color:#fff;font-size:21px;line-height:32px;text-align:center">' + (i + 1) + '</b></span>';
+      }).join('') + '</span>';
+    }
     const pic = (it, i) => {
       const [k, c] = it.split(':'), two = steps.length > 1, sz = two ? 84 : 140;
       return '<span style="position:relative;display:block;width:' + sz + 'px;height:' + sz + 'px;flex:none">' + art(k, COL[c].c) +
@@ -8947,17 +9069,17 @@ button.${P}-tile{cursor:pointer}
       steps.map(pic).join('<span style="font-size:32px;line-height:1;color:' + O + '">➜</span>') + '</span>';
   }
   if (G.learn) G.learn.bank('simon', {
-    items: () => [...ROUNDS(), ...EASY()].map(r => ({
-      id: qid(r), skill: 'kn.nghe', lv: r.steps.length < 2 ? 1 : r.withCol ? 3 : 2,
-      label: 'Nghe: ' + r.steps.map(s => KIND[s.split(':')[0]].split(' ')[1] + (r.withCol ? ' ' + COL[s.split(':')[1]].n : '')).join(', rồi '),
+    items: () => ALL().map(r => ({
+      id: qid(r), skill: 'kn.nghe', lv: r.steps.length < 2 ? 1 : r.withCol || r.steps.length > 2 ? 3 : 2,
+      label: 'Nghe: ' + r.steps.map(s => KIND[s.split(':')[0]].split(' ')[1] + (r.withCol ? ' ' + COL[s.split(':')[1]].n : '')).join(r.steps.length > 2 ? ', ' : ', rồi '),
     })),
     card(id) {
-      const r = [...ROUNDS(), ...EASY()].find(x => qid(x) === id), two = r.steps.length > 1;
+      const r = ALL().find(x => qid(x) === id), two = r.steps.length > 1;
       return {
         ask: two ? [r.text, WHICH] : [r.text],
         show: '<div style="font-size:120px;line-height:1.2">👂</div>',
         opts: [{ html: cardOpt(r.steps), ok: true }, ...WRONG[id].map(w => ({ html: cardOpt(w.split(' ')) }))],
-        why: two ? [SLOW, ...chunks(r.text), whyOf(r)] : [r.text, whyOf(r)],
+        why: two ? [SLOW, ...slowParts(r), whyOf(r)] : [r.text, whyOf(r)],
         brief: [r.text],
       };
     },
@@ -8989,6 +9111,15 @@ button.${P}-tile{cursor:pointer}
   .B2-simon-step.lit{box-shadow:0 0 0 6px #7fd3ff;transform:scale(1.08)}
   .B2-simon-step svg{width:80px;height:80px}
   .B2-simon-step b{position:absolute;left:-12px;top:-14px;width:38px;height:38px;border-radius:50%;background:${O};color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center}
+  .B2-simon-steps.many{gap:8px}.B2-simon-steps.many .B2-simon-arrow{display:none}
+  .B2-simon-steps.many .B2-simon-step{width:78px;height:78px}.B2-simon-steps.many .B2-simon-step svg{width:64px;height:64px}
+  .B2-simon-txt.long{font-size:28px}
+  .B2-simon-again{position:absolute;left:946px;top:8px;width:80px;height:80px;border-radius:50%;border:5px solid ${O};background:#fffaf0;font-size:38px;line-height:1;z-index:6;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer}
+  .B2-simon-again:disabled{opacity:.35}
+  .B2-simon-pick{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:28px;z-index:4;padding-top:60px}
+  .B2-simon-lv{width:220px;height:240px;border-radius:40px;border:6px solid ${O};background:#fffaf0;color:${O};font-weight:900;font-size:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 10px 0 rgba(43,33,64,.2);cursor:pointer}
+  .B2-simon-lv i{font-style:normal;font-size:33px;letter-spacing:-1px;white-space:nowrap}.B2-simon-lv:last-child i{font-size:60px}
+  .B2-simon-lv.on{background:#fff3c4;animation:B2-simon-glow 1.2s ease-in-out infinite}
   .B2-simon-arrow{font-size:40px;align-self:center;color:${O}}
   .B2-simon-it{position:absolute;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:rgba(255,250,240,.75);box-shadow:0 10px 0 rgba(43,33,64,.18),inset 0 -8px 0 rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;transition:left .45s cubic-bezier(.5,1.4,.6,1),top .45s cubic-bezier(.5,1.4,.6,1),transform .12s,opacity .2s;z-index:3;cursor:pointer}
   .B2-simon-it>svg{width:150px;height:150px;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
@@ -9014,8 +9145,8 @@ button.${P}-tile{cursor:pointer}
   G.registerLesson({
     id: 'simon', title: 'Nghe Và Làm Theo', icon: '🎧', chapter: 2, place: 'meadow',
     phrases() {
-      const rs = [...ROUNDS(), ...EASY()];
-      return [...INTRO(), TWO, ...rs.map(r => r.text), ...rs.flatMap(r => chunks(r.text)),
+      const rs = ALL();
+      return [...INTRO(), TWO, ...rs.map(r => r.text), ...rs.flatMap(slowParts), PICK, ...Object.values(MANY), EAR, ECHO, TIP_MANY, UP,
         SLOW, AGAIN, RULE, TIP_COL, TIP_ORDER, TIP_KIND, TAPTHIS, FAST, ONE, ...END(), WHICH, ...rs.map(whyOf)];
     },
     run(stage, api) {
@@ -9026,14 +9157,15 @@ button.${P}-tile{cursor:pointer}
         '<div class="B2-simon-hill" style="left:-200px;top:230px;width:900px;height:300px"></div><div class="B2-simon-hill" style="left:600px;top:250px;width:1000px;height:320px;background:#9be070"></div>' +
         '<div class="B2-simon-cloud" style="left:1060px;top:240px;width:150px;height:50px;opacity:.5"></div>' +
         '<button class="B2-simon-home" aria-label="về bản đồ">🏠</button><div class="B2-simon-prog"></div>' +
-        '<div class="B2-simon-card"><div class="B2-simon-ear">🦖</div><div class="B2-simon-txt"></div><div class="B2-simon-steps"></div></div>';
+        '<div class="B2-simon-card"><div class="B2-simon-ear">🦖</div><div class="B2-simon-txt"></div><div class="B2-simon-steps"></div></div><button class="B2-simon-again" aria-label="nghe lại" style="display:none">🔁</button>';
       stage.appendChild(root);
       const $ = s => root.querySelector(s);
       $('.B2-simon-home').onclick = () => { if (!alive) return; alive = false; G.stop(); G.sfx('tap'); api.quit(); };
       try { if (window.ART && ART.dino) $('.B2-simon-ear').innerHTML = '<div style="width:80px;height:80px">' + ART.dino({ mood: 'happy' }).replace('<svg ', '<svg style="width:80px;height:80px" ') + '</div>'; } catch (e) {}
       const ear = $('.B2-simon-ear'), txt = $('.B2-simon-txt'), stepsBox = $('.B2-simon-steps'), prog = $('.B2-simon-prog');
 
-      let rounds = ROUNDS();
+      let rounds = ROUNDS(), lv = LEVELS[0], heardAgain = false, replay = null;
+      const again = $('.B2-simon-again'); again.onclick = () => replay && replay();
       const N = rounds.length;
       for (let i = 0; i < N; i++) prog.appendChild(G.el('div', 'B2-simon-dot', ''));
       let firstOK = 0, wrongs = 0, fastWarned = false, unlockAt = 0, hand = null;
@@ -9056,15 +9188,18 @@ button.${P}-tile{cursor:pointer}
         hand.style.left = (parseFloat(el.style.left) - 30) + 'px'; hand.style.top = (parseFloat(el.style.top) + 40) + 'px';
       }
 
+      const showText = r => { txt.className = 'B2-simon-txt' + (r.steps.length > 2 ? ' long' : ''); txt.textContent = lv.ear ? '👂 👂 👂' : r.text; };
+
       async function round(ri) {
         const r = rounds[ri];
         [...prog.children].forEach((d, k) => { d.className = 'B2-simon-dot' + (k < ri ? ' done' : k === ri ? ' cur' : ''); d.textContent = k < ri ? '✓' : ''; });
-        txt.className = 'B2-simon-txt'; txt.textContent = r.text;
+        showText(r);
         stepsBox.innerHTML = '';
         const stepEls = r.steps.map((s, i) => {
           if (i) stepsBox.appendChild(G.el('div', 'B2-simon-arrow', '➜'));
           const e = G.el('div', 'B2-simon-step', '?<b>' + (i + 1) + '</b>'); stepsBox.appendChild(e); return e;
         });
+        stepsBox.classList.toggle('many', r.steps.length > 2);
         if (r.steps.length < 2) stepsBox.style.display = 'none'; else stepsBox.style.display = '';
         root.querySelectorAll('.B2-simon-it').forEach(e => e.remove());
         let order = G.shuffle(SLOTS.map((_, i) => i));
@@ -9116,26 +9251,37 @@ button.${P}-tile{cursor:pointer}
           const f = resolve; resolve = null; f && f({ ok: false, why, el: e });
         }));
 
+        // nghe lại cả câu bao nhiêu lần cũng được; việc đã làm đúng vẫn giữ
+        heardAgain = false;
+        replay = async () => {
+          if (!alive || busy || guided) return;
+          heardAgain = true; busy = true; again.disabled = true; items.forEach(x => x.classList.add('g-locked'));
+          await speak(r.text); if (!alive) return;
+          items.forEach(x => x.classList.remove('g-locked')); unlockAt = performance.now(); busy = false; again.disabled = false;
+        };
+        again.style.display = '';
         G.learn && G.learn.q(qid(r));
         while (alive) {
           const p = new Promise(res => (resolve = res));
           if (!guided) {
-            busy = true; ear.classList.add('on');
+            busy = true; again.disabled = true; ear.classList.add('on');
             await G.askWait(r.text, items, { count: true });
             ear.classList.remove('on');
             if (!alive) return;
           }
-          busy = false; unlockAt = performance.now();
+          busy = false; unlockAt = performance.now(); again.disabled = guided;
           const res = await p;
+          again.disabled = true;
           if (!alive) return;
           if (res.ok) {
             items.forEach(x => { if (!x.classList.contains('picked')) x.classList.add('dim'); });
             await G.cheer(); if (!alive) return;
             if (!wrongHere) firstOK++;
             await G.sleep(500);
-            return;
+            return !wrongHere;
           }
           wrongs++; wrongHere++;
+          if (wrongs >= 5) G.LS.set('simon_lv', Math.max(1, LEVELS.indexOf(lv)));   // sắp hết tim: lần sau gợi ý mức dưới
           items.forEach(x => x.classList.add('g-locked'));
           await G.retry(); if (!alive) return;
           res.el.classList.remove('no');
@@ -9144,7 +9290,7 @@ button.${P}-tile{cursor:pointer}
           // xếp lại chỗ đồ vật rồi hỏi lại
           const old = order.join(); for (let t = 0; t < 10 && order.join() === old; t++) order = G.shuffle(order);
           resetProgress(); place();
-          txt.className = 'B2-simon-txt'; txt.textContent = r.text;
+          showText(r);
           await G.sleep(500);
           items.forEach(x => x.classList.remove('g-locked'));
           if (wrongHere >= 2) {
@@ -9160,7 +9306,7 @@ button.${P}-tile{cursor:pointer}
       }
 
       async function teach(r, why, brief, stepEls) {
-        const cs = chunks(r.text);
+        const cs = slowParts(r);
         // thẻ lời nói: tô từ khoá; ô bước hiện hình minh hoạ đúng thứ tự
         const html = markText(r);
         const parts = html.split(/(?<=,)\s+/);
@@ -9174,7 +9320,7 @@ button.${P}-tile{cursor:pointer}
           stepEls.forEach((e, i) => { const [k, c] = r.steps[i].split(':'); e.className = 'B2-simon-step show'; e.innerHTML = art(k, COL[c].c) + '<b>' + (i + 1) + '</b>'; });
         }
         const shown = [...stepsBox.querySelectorAll('.B2-simon-step')];
-        const tip = why === 'order' ? TIP_ORDER : why === 'col' ? TIP_COL : TIP_KIND;
+        const tip = why === 'order' ? (r.steps.length > 2 ? TIP_MANY : TIP_ORDER) : why === 'col' ? TIP_COL : TIP_KIND;
         if (!brief) {
           txt.classList.add('slow');
           await speak(SLOW); if (!alive) return;
@@ -9195,14 +9341,56 @@ button.${P}-tile{cursor:pointer}
       }
 
       let firstTwo = rounds.findIndex(r => r.steps.length > 1), onceOne = false;
+      // con chọn mức; mức vừa sức thì sáng lên. Mức nào cũng mở được.
+      async function pick() {
+        const best = Math.min(LEVELS.length, Math.max(1, +G.LS.get('simon_lv', 1) || 1));
+        const box = G.el('div', 'B2-simon-pick');
+        const btns = LEVELS.map((l, i) => { const b = G.el('button', 'B2-simon-lv' + (i + 1 === best ? ' on' : ''), 'Mức ' + (i + 1) + '<i>' + l.icon + '</i>'); box.appendChild(b); return b; });
+        root.appendChild(box);
+        const got = new Promise(res => btns.forEach((b, i) => { b.onclick = () => { if (!b.classList.contains('g-locked')) { G.sfx('tap'); res(i); } }; }));
+        await G.askWait(PICK, btns, { count: false });
+        const i = await got; box.remove();
+        return i;
+      }
+
+      // mức 2 đến 4: đúng hai câu liền thì thêm một việc, sai hai câu liền thì bớt một việc
+      async function climb(level) {
+        const bag = {}, draw = n => { if (!bag[n] || !bag[n].length) bag[n] = G.shuffle(pool(n)); return bag[n].pop(); };
+        let n = lv.min, up = 0, down = 0, told = 0, pure = 0;
+        firstTwo = -1;
+        if (lv.ear) { await speak(EAR); if (!alive) return; }
+        await speak(ECHO); if (!alive) return;
+        for (let i = 0; i < N && alive; i++) {
+          if (n > 2 && n > told) { told = n; txt.className = 'B2-simon-txt'; txt.textContent = '①②③④'.slice(0, n); await speak(MANY[n]); if (!alive) return; }
+          rounds[i] = draw(n);
+          const ok = await round(i); if (!alive) return;
+          if (ok && n === lv.max && !heardAgain) pure++;
+          if (ok) { up++; down = 0; } else { down++; up = 0; }
+          if (up >= 2 && n < lv.max) { n++; up = 0; }
+          if (down >= 2 && n > 2) { n--; down = 0; }
+        }
+        // làm đúng ngay, không cần nghe lại, 3 câu dài nhất thì lần sau gợi ý mức trên; sai quá nửa thì gợi ý mức dưới
+        return pure >= 3 ? level + 1 : firstOK < N / 2 ? level - 1 : level;
+      }
+
       (async () => {
         txt.textContent = '👂 ➜ 👆';
         await speak(INTRO()); if (!alive) return;
-        for (let i = 0; i < N && alive; i++) {
-          if (i === firstTwo) { txt.textContent = '① ➜ ②'; await speak(TWO); if (!alive) return; }
-          if (i === N - 2 && wrongs >= 3) rounds = rounds.slice(0, N - 2).concat(EASY());   // giảm độ khó
-          await round(i); if (!alive) return;
+        const li = await pick(); if (!alive) return;
+        lv = LEVELS[li];
+        let nextLv = 1;
+        if (lv.max) { nextLv = await climb(li + 1); if (!alive) return; }
+        else {
+          for (let i = 0; i < N && alive; i++) {
+            if (i === firstTwo) { txt.textContent = '① ➜ ②'; await speak(TWO); if (!alive) return; }
+            if (i === N - 2 && wrongs >= 3) rounds = rounds.slice(0, N - 2).concat(EASY());   // giảm độ khó
+            await round(i); if (!alive) return;
+          }
+          nextLv = firstOK >= N * .75 ? 2 : 1;
         }
+        nextLv = Math.min(LEVELS.length, Math.max(1, nextLv));
+        G.LS.set('simon_lv', nextLv);
+        again.style.display = 'none';
         [...prog.children].forEach(d => { d.className = 'B2-simon-dot done'; d.textContent = '✓'; });
         const acc = firstOK / N;
         const stars = acc >= 0.85 ? 3 : acc >= 0.6 ? 2 : 1;
@@ -9211,7 +9399,7 @@ button.${P}-tile{cursor:pointer}
         try { if (window.ART && ART.hero && ART.sibling) row = ART.hero(G.state.look, { mood: 'cheer' }) + ART.sibling({ mood: 'happy' }) + row; } catch (e) {}
         const end = G.el('div', 'B2-simon-end', '<div class="row">' + row + '</div><div class="st">' + '★'.repeat(stars) + '<span style="color:#d9d0c0;text-shadow:none">' + '★'.repeat(3 - stars) + '</span></div>');
         root.appendChild(end); G.sfx('win'); G.burst();
-        await speak(END()); if (!alive) return;
+        await speak(nextLv > li + 1 ? [...END(), UP] : END()); if (!alive) return;
         await G.sleep(800);
         if (alive) { alive = false; api.done({ stars }); }
       })();
@@ -12161,6 +12349,532 @@ ${o.arms ? limb(o.arms, 6) : ''}${(o.hands || []).map(p => hand(...p)).join('')}
     rounds,
   });
 })();
+
+// ===== Khung chung cho các trò của Bean (G.BK), nạp TRƯỚC các file bean_<id>.js =====
+// Luật cho bé 3 tuổi, khác bài của Bum: không quái, không tim, không mất sao. Mỗi lượt 5 câu, thẻ to, câu hỏi ngắn bằng tiếng Anh.
+// Chạm sai: đọc tên hình bé vừa chạm, thẻ đó mờ đi, hỏi lại (đáp án giữ nguyên chỗ). Còn một thẻ, hoặc sai lần hai: đáp án sáng lên và có 👆.
+// Độ khó tự chỉnh, nhớ ở G.LS 'bean_lv': mức 0 có 2 thẻ với hình dễ, mức 1 có 3 thẻ, mức 2 thêm hình khó.
+(function () {
+  const K = '#2b2140', EN = s => '[en]' + s, FAST_MS = 350;
+  const S = `stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const el = (cx, cy, rx, ry, f, x = S) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${x}/>`;
+  const p = (d, f = 'none', x = S) => `<path d="${d}" fill="${f}" ${x}/>`;
+  const N = '';                                                       // không viền
+  const eyes = (y = 48, dx = 14, r = 5) => [-1, 1].map(s => el(50 + s * dx, y, r, r * 1.15, K, N) + el(50 + s * dx + 1.5, y - 2, r * .35, r * .35, '#fff', N)).join('');
+  const blush = (y = 60, dx = 25) => el(50 - dx, y, 5, 3.4, '#ff9fb2', N) + el(50 + dx, y, 5, 3.4, '#ff9fb2', N);
+  const smile = (y = 66, w = 8) => p(`M${50 - w} ${y}q${w} ${w} ${w * 2} 0`);
+
+  // ---------- hình vẽ, khung 100x100
+  const A = {
+    dog: p('M24 34Q8 34 10 62q2 12 12 8q8-6 8-26zM76 34q16 0 14 28q-2 12-12 8q-8-6-8-26z', '#8a5a34') + el(50, 52, 31, 32, '#e0a868') + el(50, 65, 17, 14, '#fff3df') + eyes(46) + el(50, 59, 6, 4.5, K, N) + p('M50 63v5M42 68q8 7 16 0') + p('M46 72q4 12 8 0z', '#ff7f8f'),
+    cat: p('M22 44L20 12L42 26zM78 44L80 12L58 26z', '#ff9f43') + p('M26 32L25 21L34 27zM74 32L75 21L66 27z', '#ffc9d3', N) + el(50, 54, 33, 30, '#ff9f43') + p('M50 25v10M41 27l2 8M59 27l-2 8') + eyes(50) + p('M46 60h8l-4 5z', '#ff7f8f') + p('M50 65q-5 7-10 2M50 65q5 7 10 2') + p('M20 58l-14-3M20 65l-14 3M80 58l14-3M80 65l14 3'),
+    cow: p('M28 26Q18 22 20 10q12 2 16 12zM72 26q10-4 8-16q-12 2-16 12z', '#ffe9b0') + el(15, 40, 13, 7.5, '#fff') + el(85, 40, 13, 7.5, '#fff') + p('M24 36q4-18 26-18t26 18l-6 34q-20 14-40 0z', '#fff') + p('M54 19q20 2 22 18l-3 16q-19-4-19-34z', K, N) + el(50, 72, 25, 17, '#ffb3c1') + el(41, 71, 3.5, 5, K, N) + el(59, 71, 3.5, 5, K, N) + el(37, 46, 5, 6, K, N) + el(63, 46, 5.5, 6.5, '#fff', N) + el(63, 46, 4, 5, K, N) + p('M42 81q8 5 16 0'),
+    pig: p('M24 36L18 12Q36 14 42 26zM76 36L82 12Q64 14 58 26z', '#ff8fab') + el(50, 54, 34, 31, '#ffb3c6') + eyes(46, 17) + el(50, 62, 14, 10.5, '#ff8fab') + el(45, 62, 2.6, 4, K, N) + el(55, 62, 2.6, 4, K, N) + p('M42 77q8 5 16 0') + blush(62, 27),
+    duck: p('M14 66Q8 44 34 50Q46 54 48 44Q34 20 56 12q24-2 24 20q0 12-8 18q14 14 4 30q-10 14-34 14Q18 92 14 66z', '#ffd23f') + p('M78 28q18 0 17 8q-4 6-19 4z', '#ff8c2f') + el(65, 28, 4.5, 5.5, K, N) + el(66.5, 26, 1.6, 1.6, '#fff', N) + p('M26 66q16-6 28 4q-6 16-22 10', '#ffbf1f'),
+    sheep: el(16, 48, 11, 6.5, '#5b4a5e') + el(84, 48, 11, 6.5, '#5b4a5e') + p('M30 40q-14-4-8-16q6-8 14-4q4-12 16-8q12-6 16 6q14 0 12 12q4 12-10 12z', '#fff') + p('M30 38q20-10 40 0l-4 36q-16 16-32 0z', '#6b5870') + p('M28 40q2-10 12-8q10-8 20 0q10-2 12 8q-8 8-14 2q-8 6-16 0q-6 6-14-2z', '#fff') + [-1, 1].map(s => el(50 + s * 10, 54, 5, 6, '#fff', N) + el(50 + s * 10, 55, 3, 4, K, N)).join('') + p('M45 69q5 5 10 0', 'none', S.replace(K, '#fff')),
+    fish: p('M70 50L95 28Q90 50 95 72z', '#ff7f50') + p('M38 26q10-16 26-6l-4 12zM42 74q8 14 20 6l-6-12z', '#ff7f50') + el(44, 50, 36, 26, '#ff9f5a') + p('M58 28q10 22 0 44M70 38q5 12 0 24') + el(28, 44, 7, 8, '#fff') + el(27, 45, 3.6, 4.6, K, N) + p('M12 57q8 5 14 0'),
+    bird: p('M78 56L97 46L94 66z', '#2f86d6') + el(50, 54, 33, 30, '#5bb8f5') + p('M50 24q-2-14 8-16M50 24q4-10 14-9') + el(46, 66, 19, 16, '#fff3df', N) + p('M54 50q22-6 24 10q-10 14-24 6z', '#2f86d6') + el(36, 44, 7, 8, '#fff') + el(35, 45, 3.8, 5, K, N) + p('M20 50L4 57L21 63z', '#ff9f2f') + p('M42 84v10M56 84v10'),
+    bee: el(38, 26, 14, 19, '#d8f1ff', S + ' transform="rotate(-22 38 26)"') + el(63, 26, 14, 19, '#d8f1ff', S + ' transform="rotate(22 63 26)"') + el(52, 58, 36, 25, '#ffd23f') + p('M50 33q6 25 0 50h12q7-25 0-50zM72 38q6 20 0 40l9-7q6-13 0-26z', K, N) + el(52, 58, 36, 25, 'none') + el(30, 53, 4.5, 5.5, K, N) + p('M25 66q6 6 13 1') + p('M28 36q-6-12-14-10M36 33q-2-12-10-16') + p('M88 56l9 2l-9 4z', K),
+    frog: el(28, 28, 14, 14, '#6cc94f') + el(72, 28, 14, 14, '#6cc94f') + el(50, 56, 38, 29, '#6cc94f') + el(28, 27, 8, 8, '#fff', N) + el(72, 27, 8, 8, '#fff', N) + el(29, 28, 4.5, 5.5, K, N) + el(71, 28, 4.5, 5.5, K, N) + p('M24 58q26 26 52 0', '#ff8fa3') + el(45, 48, 1.8, 1.8, K, N) + el(55, 48, 1.8, 1.8, K, N) + blush(54, 30),
+    rabbit: p('M36 42Q22 4 34 3q12 0 13 34zM64 42Q78 4 66 3q-12 0-13 34z', '#fff') + p('M37 34Q31 10 35 10q5 2 6 22zM63 34Q69 10 65 10q-5 2-6 22z', '#ffb3c6', N) + el(50, 62, 31, 28, '#fff') + eyes(57) + p('M46 66h8l-4 4z', '#ff7f8f') + p('M50 70q-4 5-8 2M50 70q4 5 8 2') + p('M46 75h8v8h-8zM50 75v8', '#fff', S.replace('"3"', '"2"')) + blush(69, 23),
+    lion: p('M50 6l10 8l12-4l5 12l12 4l-2 12l9 9l-7 10l4 12l-12 5l-4 12l-13 0l-9 8l-11-7l-13 2l-4-12l-12-5l3-13l-8-9l8-10l-2-12l12-5l5-12l13 3z', '#c9702a') + el(50, 52, 28, 27, '#ffc65c') + eyes(47, 12) + p('M44 57h12l-6 6z', K) + p('M50 63q-4 7-10 3M50 63q4 7 10 3') + blush(60, 20),
+    elephant: el(20, 46, 18, 24, '#9fb4cc') + el(80, 46, 18, 24, '#9fb4cc') + el(21, 47, 11, 16, '#ffc9d3', N) + el(79, 47, 11, 16, '#ffc9d3', N) + el(50, 44, 27, 27, '#b7c9de') + p('M41 54q-2 22 2 32q8 10 20 3q3-6-3-8q-7 2-7-4q1-10 6-23z', '#b7c9de') + p('M43 66h10M43 74h9') + eyes(40, 13) + p('M32 60q-2 10 4 12q2-6 3-10z', '#fff'),
+    // đồ ăn
+    apple: p('M50 30Q34 18 20 32Q8 48 20 72q14 24 30 14q16 10 30-14q12-24 0-40Q66 18 50 30z', '#ff4d4d') + p('M50 30q-2-12 4-20') + p('M54 18q12-14 26-6q-8 14-26 6z', '#6cc94f') + el(30, 44, 5, 9, '#ffb0b0', N),
+    banana: p('M22 14l10-4q2 38 26 52q16 10 32 4q6 6-2 12q-26 16-52-6Q16 50 22 14z', '#ffdf3f') + p('M30 26q4 32 28 46q12 6 24 4') + p('M22 14l10-4l1 9l-11 3z', '#8a6a1f'),
+    orange: el(50, 54, 36, 35, '#ff9a2f') + p('M50 20q0-8 5-12') + p('M54 16q12-12 25-4q-8 12-25 4z', '#6cc94f') + el(36, 40, 6, 8, '#ffcf94', N) + [[56, 62], [66, 52], [48, 74], [64, 72], [40, 60]].map(a => el(a[0], a[1], 1.6, 1.6, '#d9741a', N)).join(''),
+    milk: p('M28 34L38 14H66L76 34V92H28z', '#fff') + p('M28 34H76V50H28z', '#5bb8f5') + p('M38 14L48 34M66 14L58 34') + p('M38 14V6H66V14z', '#d8f1ff') + p('M40 62q-6 14 4 20q14 6 18-8q0-10-8-8q-6-8-14-4z', K, N) + p('M28 34H76V92H28z'),
+    bread: p('M14 40q0-20 36-20t36 20q0 10-7 12v30q0 6-6 6H27q-6 0-6-6V52q-7-2-7-12z', '#c9803a') + p('M22 41q0-12 28-12t28 12q0 6-7 7v29H29V48q-7-1-7-7z', '#ffe2ae', N) + p('M40 48v6M56 44v6M48 62v6M62 60v6', 'none', S.replace(K, '#d9a05a')),
+    egg: p('M50 8C68 8 82 38 82 60C82 82 68 93 50 93S18 82 18 60C18 38 32 8 50 8z', '#fff4e0') + el(38, 48, 5, 11, '#fff', N) + el(60, 66, 2.5, 2.5, '#e5c79a', N) + el(50, 76, 2.5, 2.5, '#e5c79a', N) + el(62, 46, 2.5, 2.5, '#e5c79a', N),
+    cake: p('M14 54h72v30q0 6-6 6H20q-6 0-6-6z', '#ffb3c6') + p('M14 54q0-14 14-14h44q14 0 14 14v8q-6 10-12 0q-6 10-12 0q-6 10-12 0q-6 10-12 0q-6 10-12 0q-6 10-12 0z', '#fff') + p('M46 40V20h8v20z', '#5bb8f5') + p('M50 18q-8-6 0-14q8 8 0 14z', '#ffd23f'),
+    water: p('M24 14h52l-7 74q-1 4-5 4H36q-4 0-5-4z', '#eefaff') + p('M27 38q12-7 23 0t23 0l-5 48q-1 4-4 4H36q-3 0-4-4z', '#6cc8f7', N) + p('M24 14h52l-7 74q-1 4-5 4H36q-4 0-5-4z') + p('M36 50l2 26', 'none', S.replace(K, '#fff')),
+    // đồ vật
+    ball: el(50, 50, 40, 40, '#ff5a5a') + p('M50 10q26 40 0 80q-26-40 0-80z', '#fff') + p('M12 42q38 14 76 0'),
+    soap: p('M12 58q0-16 16-16h44q16 0 16 16v12q0 16-16 16H28q-16 0-16-16z', '#8fe0c8') + el(50, 60, 24, 9, '#c9f5e8') + [[28, 28, 11], [54, 20, 14], [78, 30, 8]].map(a => el(a[0], a[1], a[2], a[2], '#e8f8ff') + el(a[0] - a[2] * .35, a[1] - a[2] * .35, a[2] * .22, a[2] * .22, '#fff', N)).join(''),
+    bed: p('M6 26v60M94 50v36', 'none', S.replace('"3"', '"8"')) + p('M8 58h84v18H8z', '#c98a4b') + p('M10 46h26q6 0 6 12H10z', '#fff') + p('M38 58q0-18 16-18h26q14 0 14 18v8H38z', '#7f9cff') + [[56, 50], [70, 56], [82, 48]].map(a => p(`M${a[0]} ${a[1] - 4}l1.5 3l3 .5l-2 2l.5 3l-3-1.5l-3 1.5l.5-3l-2-2l3-.5z`, '#ffd23f', N)).join(''),
+    umbrella: p('M50 46v38q0 10 9 10t9-9', 'none', S.replace('"3"', '"6"')) + p('M8 50Q12 12 50 10q38 2 42 40q-10-9-21 0q-10-9-21 0q-10-9-21 0q-11-9-21 0z', '#ff5a7a') + p('M29 50q4-32 21-40q17 8 21 40q-10-9-21 0q-10-9-21 0z', '#ffd23f') + p('M50 10V4'),
+    toothbrush: p('M10 78L66 34l8 9L18 88q-10 2-8-10z', '#5bb8f5') + p('M62 37l18-15l9 10l-17 15z', '#5bb8f5') + p('M58 26l16-14l9 9l-16 14z', '#fff') + p('M63 22l8 9M69 17l8 9', 'none', S.replace('"3"', '"2"')) + p('M56 22q2-14 14-12q8-8 14 2q-2 8-8 6q-8 10-20 4z', '#c9f5e8'),
+    // nơi ở của con vật
+    pond: p('M4 56q4-26 46-26t46 26q-2 32-46 32T4 56z', '#5bb8f5') + p('M22 52q7-6 14 0t14 0M48 70q7-6 14 0t14 0M26 72q5-4 10 0', 'none', S.replace(K, '#fff')) + p('M74 40q10-8 18 2q-4 8-10 6z', '#6cc94f') + p('M14 40V14M21 38V20', 'none', S.replace('"3"', '"4"').replace(K, '#4b8f3a')) + el(14, 14, 3.5, 8, '#8a5a34') + el(21, 20, 3.5, 8, '#8a5a34'),
+    nest: p('M4 84q40-14 92-20', 'none', S.replace('"3"', '"9"').replace(K, '#8a5a34')) + el(38, 42, 10, 13, '#eaf7ff') + el(56, 40, 10, 13, '#eaf7ff') + p('M14 48q36 14 72 0q-2 32-36 32T14 48z', '#c98a4b') + p('M20 58l22 8M36 74l26-14M50 58l24 10M66 72l14-14M26 70l10-8') + p('M82 44q2-16 16-14q0 14-16 14z', '#6cc94f'),
+    hive: p('M50 2v10', 'none', S.replace('"3"', '"6"')) + p('M34 12h32q8 2 8 10q12 2 12 14q8 4 6 16q2 12-8 16q0 12-12 14q-4 8-22 8t-22-8q-12-2-12-14q-10-4-8-16q-2-12 6-16q0-12 12-14q0-8 8-10z', '#ffc23f') + p('M26 22h48M15 38h70M10 54h80M16 68h68M28 82h44') + el(50, 62, 11, 12, '#6b3f1a'),
+    kennel: p('M16 46h68v44H16z', '#ffb06b') + p('M4 48L50 10L96 48L88 56L50 26L12 56z', '#e8473f') + p('M34 90V66q0-16 16-16t16 16v24z', '#5b3a22') + p('M42 32h16v9H42z', '#fff3df') + p('M46 36.500h8', 'none', S),
+  };
+  // gấu Teddy: bạn dẫn trò. mood: happy | sad | angry | sleepy | scared | wow | eat
+  const FACE = {
+    happy: eyes(44, 13) + p('M39 61q11 13 22 0z', '#ff7f8f'),
+    wow: eyes(44, 13, 6) + el(50, 65, 6, 7, '#ff7f8f'),
+    eat: p('M32 45q5-6 10 0M58 45q5-6 10 0') + p('M38 60h24q-2 16-12 16t-12-16z', '#b8324a'),
+    sad: eyes(47, 13) + p('M29 38l12-5M71 38l-12-5') + p('M41 69q9-9 18 0') + p('M31 55q-7 10 0 12q7-2 0-12z', '#6cc8f7'),
+    angry: eyes(47, 13) + p('M27 34l15 8M73 34l-15 8', 'none', S.replace('"3"', '"5"')) + p('M40 69q10-8 20 0') + blush(58, 25),
+    sleepy: p('M30 46q6 6 12 0M58 46q6 6 12 0') + el(50, 66, 5, 4, '#b8324a') + `<text x="76" y="24" font-size="22" font-weight="900" fill="#5b7fd6" font-family="Arial">z</text><text x="88" y="12" font-size="16" font-weight="900" fill="#5b7fd6" font-family="Arial">z</text>`,
+    scared: el(37, 45, 8, 9, '#fff') + el(63, 45, 8, 9, '#fff') + el(37, 46, 3, 3.5, K, N) + el(63, 46, 3, 3.5, K, N) + p('M36 68l5-5l5 5l5-5l5 5l5-5l4 5'),
+  };
+  const head = (m = 'happy') => el(22, 22, 14, 14, '#b87a45') + el(78, 22, 14, 14, '#b87a45') + el(22, 23, 7, 7, '#ffcfa0', N) + el(78, 23, 7, 7, '#ffcfa0', N) + el(50, 50, 38, 36, '#c98a52') + el(50, 61, 18, 15, '#ffe2bd', N) + FACE[m] + el(50, 54, 5.5, 4, K, N);
+  for (const m of Object.keys(FACE)) A['teddy_' + m] = head(m);
+  A.teddy = A.teddy_happy;
+  // Teddy cả người, khung 200x240; các nhóm có class để nhún nhảy
+  const body = (m = 'happy') => `<svg viewBox="0 0 200 240" class="BK-ted">
+<g class="arm l">${p('M56 134Q22 140 16 172q2 14 16 10q10-22 34-24z', '#c98a52')}</g><g class="arm r">${p('M144 134q34 6 40 38q-2 14-16 10q-10-22-34-24z', '#c98a52')}</g>
+${el(70, 218, 24, 16, '#c98a52')}${el(130, 218, 24, 16, '#c98a52')}${el(66, 221, 11, 7, '#ffcfa0', N)}${el(134, 221, 11, 7, '#ffcfa0', N)}${el(100, 168, 52, 50, '#c98a52')}${el(100, 174, 33, 34, '#ffe2bd')}
+<g class="hd" transform="translate(30 0) scale(1.4)">${head(m)}</g>${p('M76 119q24 12 48 0l-2 12q-22 9-44 0z', '#ff5a5a')}</svg>`;
+
+  const svg = (a, px, extra = '') => `<svg viewBox="0 0 100 100" style="${px ? `width:${px}px;height:${px}px;` : ''}overflow:visible;display:block;${extra}">${A[a] || a}</svg>`;
+
+  // ---------- khung màn chơi
+  const CSS = `
+.BK{position:absolute;inset:0;overflow:hidden;font-family:"Baloo 2","Nunito",Arial,sans-serif;color:${K}}
+.BK-bg{position:absolute;inset:0}.BK-bg svg{width:100%;height:100%;display:block}
+.BK-home{position:absolute;left:18px;top:16px;z-index:30;width:92px;height:92px;border-radius:50%;background:#fffaf0;border:5px solid ${K};font-size:46px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.BK-prog{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:15;display:flex;gap:10px;background:rgba(255,250,240,.9);border-radius:50px;padding:8px 22px}
+.BK-prog svg{width:52px;height:52px;overflow:visible;transition:transform .4s}.BK-prog svg path{fill:#e4dac6;stroke:#b8ab93;stroke-width:5;stroke-linejoin:round}
+.BK-prog .on path{fill:#ffd23f;stroke:${K}}.BK-prog .on{transform:scale(1.12)}
+.BK-host{position:absolute;left:14px;bottom:8px;width:236px;z-index:12;pointer-events:none}
+.BK-ted{width:100%;display:block;overflow:visible}
+.BK-host .BK-ted{animation:BK-breathe 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.BK-ted .arm{transform-box:fill-box}.BK-ted .arm.l{transform-origin:90% 10%}.BK-ted .arm.r{transform-origin:10% 10%}
+.BK-host.joy .BK-ted{animation:BK-hop .5s ease-out infinite}.BK-host.joy .arm.l,.BK-big .arm.l{animation:BK-al .5s infinite alternate}.BK-host.joy .arm.r,.BK-big .arm.r{animation:BK-ar .5s infinite alternate}
+.BK-host.talk .hd{animation:BK-nod .5s ease-in-out infinite alternate}
+.BK-ear{position:absolute;right:22px;bottom:22px;z-index:14;width:104px;height:104px;border-radius:50%;background:#ffd23f;border:5px solid ${K};box-shadow:0 7px 0 ${K};font-size:54px}
+.BK-main{position:absolute;left:250px;right:30px;top:112px;bottom:20px;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.BK-row{display:flex;gap:34px;align-items:center;justify-content:center}
+.BK-c{width:290px;height:300px;border-radius:44px;background:#fffaf0;border:7px solid ${K};box-shadow:0 11px 0 ${K};display:flex;align-items:center;justify-content:center;padding:0;flex:none;transition:transform .35s,opacity .35s,background .2s;animation:BK-in .5s backwards}
+.BK-c>svg{width:226px;height:226px}
+.BK-row.has-scene .BK-c{width:250px;height:250px}.BK-row.has-scene .BK-c>svg{width:196px;height:196px}
+.BK .g-locked{opacity:1;filter:none}
+.BK .bad{animation:BK-no .5s}.BK .gone{opacity:.22!important;transform:scale(.82);pointer-events:none}
+.BK .ok{background:#d9ffc9;animation:BK-yes .7s;z-index:5}
+.BK .glow{animation:BK-glow .9s ease-in-out infinite}
+.BK-word{font-size:62px;font-weight:900;line-height:1;background:#fffaf0;border:6px solid ${K};border-radius:60px;padding:14px 44px 8px;animation:BK-in .35s}
+.BK-word.hide{visibility:hidden;animation:none}
+.BK-hand{position:absolute;z-index:40;font-size:96px;pointer-events:none;animation:BK-hand .6s ease-in-out infinite alternate}
+.BK-big{width:430px}.BK-big .BK-ted{animation:BK-hop .55s ease-out infinite}
+@keyframes BK-in{from{transform:translateY(60px) scale(.6);opacity:0}}
+@keyframes BK-no{20%,60%{transform:translateX(-14px) rotate(-3deg)}40%,80%{transform:translateX(14px) rotate(3deg)}}
+@keyframes BK-yes{30%{transform:scale(1.16) rotate(-4deg)}60%{transform:scale(1.1) rotate(4deg)}}
+@keyframes BK-glow{50%{box-shadow:0 0 0 18px #ffd23f,0 11px 0 ${K};transform:scale(1.05)}}
+@keyframes BK-hand{to{transform:translateY(-24px)}}
+@keyframes BK-breathe{50%{transform:scale(1.02,.985)}}
+@keyframes BK-hop{40%{transform:translateY(-30px) scale(.97,1.04)}}
+@keyframes BK-al{to{transform:rotate(80deg)}}@keyframes BK-ar{to{transform:rotate(-80deg)}}
+@keyframes BK-nod{to{transform:translate(30px,3px) scale(1.4)}}
+`;
+  const STAR = '<svg viewBox="0 0 100 100"><path d="M50 8l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 40l31-4z"/></svg>';
+  // nền đồng cỏ; đổi màu trời và đồi theo trò
+  const meadow = (sky = '#bfe9ff', hill = '#9be07f', front = '#7ccf62', extra = '') => `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><rect width="1280" height="800" fill="${sky}"/><g fill="#fff" opacity=".85"><path d="M150 190q8-46 58-38q22-40 66-14q44-6 44 34q26 4 22 28H146q-14-4 4-10zM920 150q8-40 50-32q20-36 60-12q40-4 38 30q24 4 20 24H918q-14-4 2-10z"/></g><path d="M0 520q220-130 520-40t760-50v370H0z" fill="${hill}"/><path d="M0 640q320-90 660-20t620-30v210H0z" fill="${front}"/>${extra}<g>${[[330, 730], [560, 762], [860, 742], [1080, 770], [1210, 700]].map(([x, y], i) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<circle cx="0" cy="-9" r="7" fill="${['#fff', '#ffb3c6', '#ffe27a'][i % 3]}" transform="rotate(${a})"/>`).join('')}<circle r="5.500" fill="#ff9f2f"/></g>`).join('')}</g></svg>`;
+
+  const PRAISE = ['Good job!', 'Well done!', 'Yay!', 'You did it!', 'Super!'].map(EN);
+  const OOPS = [EN('Oops!')];
+  const TAIL = { tap: 'Con chạm vào đây nào.' };
+  const LV = () => G.LS.get('bean_lv', {}) || {};
+  const level = id => Math.max(0, Math.min(2, LV()[id] | 0));
+  const setLevel = (id, v) => { const o = LV(); o[id] = Math.max(0, Math.min(2, v)); G.LS.set('bean_lv', o); };
+  // G.cheer và G.retry ghi sổ học, nên vẫn gọi; chỉ thay lời khen tiếng Việt bằng tiếng Anh trong lúc gọi
+  const swap = (key, list, fn) => { const o = G[key]; G[key] = list; try { return fn(); } finally { G[key] = o; } };
+  const cheer = () => swap('PRAISE', PRAISE, () => G.cheer());
+  const oops = () => swap('RETRY', OOPS, () => G.retry());
+
+  // def: { id, title, icon, bg, css, skill, hello: câu mở đầu, end: câu kết, items: { khoá: { lv, … } },
+  //        ask(k): [câu hỏi], word(k): chữ hiện khi đúng, told(k): [câu đọc khi đúng], wrong(k chạm, k đúng): [câu đọc khi sai],
+  //        label(k), art(k): hình trên thẻ, others(k, n, pool): thẻ nhiễu, scene(k): html phía trên thẻ, play(ctx, k): tự dựng câu (thay cho thẻ),
+  //        after(ctx, k, nút): diễn khi đúng, mood(k): mặt Teddy lúc hỏi, lines: [câu đọc thêm] }
+  const games = [];
+  function game(def) {
+    const keys = Object.keys(def.items), lvOf = k => def.items[k].lv || 0;
+    const pool = lv => keys.filter(k => lvOf(k) <= lv);
+    const nCards = lv => def.cards || (lv > 0 ? 3 : 2);
+    const others = (k, n, ps) => (def.others ? def.others(k, n, ps) : G.shuffle(ps.filter(x => x !== k))).slice(0, n);
+    const id = k => `${def.id}:${k}`;
+
+    G.learn.bank(def.id, {
+      items: () => keys.map(k => ({ id: id(k), skill: def.skill, label: def.label(k), lv: Math.min(3, lvOf(k) + 1) })),
+      card: x => {
+        const k = x.slice(def.id.length + 1), pic = j => svg(def.cardArt ? def.cardArt(j) : def.art(j), 150);
+        return { ask: def.askCard ? def.askCard(k) : def.ask(k), show: def.showCard ? def.showCard(k) : svg('teddy_wow', 190),
+          opts: [{ html: pic(k), ok: true }, ...others(k, 1, keys).map(j => ({ html: pic(j) }))], why: def.told(k), brief: def.told(k) };
+      },
+    });
+
+    async function run(stage, api) {
+      let alive = true;
+      stage.innerHTML = '';
+      const root = G.el('div', 'BK ' + def.id); stage.appendChild(root);
+      root.appendChild(G.el('style', null, CSS + (def.css || '')));
+      root.appendChild(G.el('div', 'BK-bg', def.bg || meadow()));
+      const home = G.el('button', 'BK-home', '🏠'); root.appendChild(home);
+      home.onclick = () => { alive = false; G.stop(); api.quit(); };
+      const prog = G.el('div', 'BK-prog', STAR.repeat(5)); root.appendChild(prog);
+      const host = G.el('div', 'BK-host'); root.appendChild(host);
+      const main = G.el('div', 'BK-main'); root.appendChild(main);
+      const ear = G.el('button', 'BK-ear', '🔊'); ear.setAttribute('aria-label', 'Nghe lại'); root.appendChild(ear);
+      const guard = async x => { const r = await x; if (!alive || !root.isConnected) throw 'quit'; return r; };
+      const mood = m => { if (host._m !== m) { host._m = m; host.innerHTML = body(m); } };
+      mood('happy');
+      const say = async t => { host.classList.add('talk'); try { return await guard(G.say(t)); } finally { host.classList.remove('talk'); } };
+      const nap = ms => guard(G.sleep(ms));
+      const lock = (els, on) => els.forEach(b => { b.disabled = on; b.classList.toggle('g-locked', on); });
+      let hand = null;
+      const noHand = () => { if (hand) hand.remove(); hand = null; };
+      const showHand = e => { noHand(); const r = e.getBoundingClientRect(), o = root.getBoundingClientRect(); hand = G.el('div', 'BK-hand', '👆'); hand.style.left = r.left + r.width / 2 - o.left - 20 + 'px'; hand.style.top = Math.min(r.bottom - o.top - 60, o.height - 130) + 'px'; root.appendChild(hand); };
+      const re = (e, c) => { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); };
+
+      // Bé chạm một trong các nút (nút có _k). Trả về true nếu đúng ngay lần đầu.
+      async function choose(k, btns, ask) {
+        const right = btns.find(b => b._k === k); right.dataset.ok = '1';
+        let left = btns.slice(), wrong = 0, busy = true, openAt = 0, finish, fail;
+        const done = new Promise((r, j) => { finish = r; fail = j; });
+        const open = () => { busy = false; lock([...left, ear], false); openAt = performance.now(); };
+        const shut = () => { busy = true; lock([...btns, ear], true); };
+        const safe = fn => async () => { try { await fn(); } catch (e) { fail(e); } };
+        const early = () => busy || performance.now() - openAt < FAST_MS;
+        shut();
+        ear.onclick = safe(async () => { if (early()) return; shut(); await say(ask); open(); });
+        btns.forEach(b => { b.onclick = safe(async () => {
+          if (early() || !left.includes(b)) return;
+          G.sfx('tap'); shut();
+          if (b._k === k) { noHand(); b.classList.remove('glow'); finish(); return; }
+          wrong++; re(b, 'bad'); await guard(oops());
+          await say(def.wrong(b._k, k));
+          left = left.filter(x => x !== b); b.classList.add('gone');
+          await say(ask);
+          if (wrong > 1 || left.length === 1) { right.classList.add('glow'); showHand(right); await say(TAIL.tap); }
+          open();
+        }); });
+        G.learn.q(id(k));
+        await say(ask);
+        open();
+        await guard(done);
+        mood('happy'); host.classList.add('joy'); re(right, 'ok');
+        await guard(cheer());
+        return !wrong;
+      }
+
+      const ctx = { root, main, host, mood, say, nap, guard, lock, choose, re, ear, cur: level(def.id) };
+      // câu mặc định: hàng thẻ hình
+      async function cards(k, lv) {
+        const list = G.shuffle([k, ...others(k, nCards(lv) - 1, pool(lv))]);
+        const word = G.el('div', 'BK-word hide', def.word(k));
+        if (def.scene) main.appendChild(G.el('div', 'BK-scene', def.scene(k)));
+        const row = G.el('div', 'BK-row' + (def.scene ? ' has-scene' : '')); main.append(row, word);
+        const btns = list.map((j, i) => { const b = G.el('button', 'BK-c', svg(def.art(j))); b._k = j; b.style.animationDelay = i * .12 + 's'; row.appendChild(b); return b; });
+        if (def.mood) mood(def.mood(k));
+        const first = await choose(k, btns, def.ask(k));
+        word.classList.remove('hide');
+        if (def.after) await def.after(ctx, k, btns.find(b => b._k === k));
+        await say(def.told(k));
+        return first;
+      }
+
+      try {
+        const lv = ctx.cur, ps = pool(lv), newest = ps.filter(k => lvOf(k) === lv);
+        // 5 câu: ưu tiên câu của mức hiện tại, không lặp nếu đủ câu
+        let bag = [...G.shuffle(newest).slice(0, 3), ...G.shuffle(ps)].filter((k, i, a) => a.indexOf(k) === i);
+        while (bag.length < 5) bag = bag.concat(G.shuffle(ps).filter(k => k !== bag[bag.length - 1]));
+        bag = G.shuffle(bag.slice(0, 5));
+        for (let i = 1; i < 5; i++) if (bag[i] === bag[i - 1]) { const j = bag.findIndex((x, n) => x !== bag[i] && bag[n - 1] !== bag[i] && bag[n + 1] !== bag[i]); if (j >= 0) [bag[i], bag[j]] = [bag[j], bag[i]]; }
+        ear.style.visibility = 'hidden';
+        main.appendChild(G.el('div', 'BK-big', body('happy'))); host.style.visibility = 'hidden';
+        await say(['Mình làm xong việc này đã!', ...[].concat(def.hello)]);
+        ear.style.visibility = host.style.visibility = '';
+        let first = 0;
+        for (let i = 0; i < 5; i++) {
+          main.innerHTML = ''; noHand(); mood('happy'); host.classList.remove('joy');
+          if (await (def.play ? def.play(ctx, bag[i], lv) : cards(bag[i], lv))) first++;
+          prog.children[i].classList.add('on'); G.sfx('star');
+          await nap(500);
+        }
+        setLevel(def.id, first >= 4 ? lv + 1 : first <= 1 ? lv - 1 : lv);
+        main.innerHTML = ''; ear.style.visibility = host.style.visibility = 'hidden';
+        main.appendChild(G.el('div', 'BK-big', body('happy'))); G.sfx('win'); G.burst();
+        await say(def.end);
+        api.done({ stars: first >= 3 ? 3 : 2, first, total: 5 });
+      } catch (e) { if (e !== 'quit') throw e; }
+    }
+    const phrases = () => [...new Set(['Mình làm xong việc này đã!', TAIL.tap, ...PRAISE, ...OOPS, ...[].concat(def.hello, def.end), ...(def.lines || []),
+      ...keys.flatMap(k => [...def.ask(k), ...(def.askCard ? def.askCard(k) : []), ...def.told(k), ...keys.flatMap(j => (j === k ? [] : def.wrong(j, k)))])])];
+    const L = { id: def.id, title: def.title, icon: def.icon, kid: 'bean', phrases, run };
+    games.push({ id: def.id, art: def.tile, color: def.color, title: def.title, lesson: L });
+    G.registerLesson(L);
+  }
+
+  G.BK = { A, S, K, EN, el, p, svg, head, body, meadow, game, games, level, setLevel };
+})();
+
+// ===== Trò của Bean: con vật (tiếng Anh). Hai trò: nghe tên con vật, nghe tiếng kêu. =====
+(function () {
+  const { EN, game, meadow } = G.BK;
+  Object.assign(G.learn.SKILLS, { 'en.be_convat': 'Con vật (tiếng Anh)', 'ph.be_nghe': 'Nghe âm thanh, tiếng kêu' });
+  const an = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+  const Z = {
+    dog: { vi: 'Con chó', lv: 0, s: 'Woof, woof!' }, cat: { vi: 'Con mèo', lv: 0, s: 'Meow, meow!' }, cow: { vi: 'Con bò', lv: 0, s: 'Moo, moo!' }, duck: { vi: 'Con vịt', lv: 0, s: 'Quack, quack!' },
+    fish: { vi: 'Con cá', lv: 0 }, pig: { vi: 'Con heo', lv: 1, s: 'Oink, oink!' }, bird: { vi: 'Con chim', lv: 1, s: 'Tweet, tweet!' }, rabbit: { vi: 'Con thỏ', lv: 1 }, sheep: { vi: 'Con cừu', lv: 1, s: 'Baa, baa!' },
+    lion: { vi: 'Con sư tử', lv: 2, s: 'Roar!' }, frog: { vi: 'Con ếch', lv: 2, s: 'Ribbit, ribbit!' }, bee: { vi: 'Con ong', lv: 2, s: 'Buzz, buzz!' }, elephant: { vi: 'Con voi', lv: 2 },
+  };
+
+  game({
+    id: 'be_animals', title: 'Chào Các Bạn Thú', icon: '🐶', skill: 'en.be_convat', tile: 'dog', color: '#ffd9a0', items: Z,
+    bg: meadow('#bfe9ff', '#a7e58a', '#7ccf62'),
+    hello: 'Các bạn thú ra chơi rồi! Con nghe tên rồi tìm bạn ấy nhé.', end: [EN('Bye bye, animals!'), 'Bean nhớ tên các bạn thú giỏi quá!'],
+    ask: k => [EN(`Where is the ${k}?`)], word: k => k, label: k => `${k} (${Z[k].vi.toLowerCase()})`, art: k => k,
+    told: k => [EN(`It's ${an(k)}!`), Z[k].vi + '!'], wrong: j => [EN(`That's ${an(j)}.`), Z[j].vi + '.'],
+  });
+
+  const V = Object.fromEntries(Object.entries(Z).filter(([, z]) => z.s));
+  game({
+    id: 'be_moo', title: 'Bạn Nào Kêu Đó', icon: '🐮', skill: 'ph.be_nghe', tile: 'cow', color: '#c9f0b8', items: V,
+    bg: meadow('#ffe9c4', '#b8e08a', '#8fce5f'),
+    hello: 'Suỵt! Con lắng tai nghe nhé. Bạn nào kêu đó?', end: [EN('What a noisy farm!'), 'Tai Bean thính quá!'], mood: () => 'wow',
+    ask: k => [EN(V[k].s), EN('Who is it?')], word: k => V[k].s, label: k => `Tiếng kêu của ${k} (${V[k].vi.toLowerCase()})`, art: k => k,
+    told: k => [EN(`The ${k} says`), EN(V[k].s)], wrong: j => [EN(`The ${j} says`), EN(V[j].s)],
+  });
+})();
+
+// ===== Trò của Bean: chạm vào các phần cơ thể của Teddy (tiếng Anh) =====
+(function () {
+  const { EN, game, meadow, svg, body, head, p, el } = G.BK;
+  Object.assign(G.learn.SKILLS, { 'en.be_cothe': 'Cơ thể (tiếng Anh)' });
+  // vùng chạm theo khung 200x240 của Teddy: [x, y, rộng, cao]; tai, tay, chân có hai vùng
+  const B = {
+    nose: ['nose', 'Cái mũi', 0, [[86, 66, 28, 20]]], ears: ['ears', 'Đôi tai', 0, [[38, 8, 44, 40], [118, 8, 44, 40]]], tummy: ['tummy', 'Cái bụng', 0, [[62, 136, 76, 66]]],
+    feet: ['feet', 'Bàn chân', 0, [[42, 202, 54, 36], [104, 202, 54, 36]]], hands: ['hands', 'Bàn tay', 1, [[8, 142, 48, 46], [144, 142, 48, 46]]], eyes: ['eyes', 'Đôi mắt', 1, [[62, 46, 34, 26], [104, 46, 34, 26]]], mouth: ['mouth', 'Cái miệng', 2, [[80, 84, 40, 22]]],
+  };
+  const ONE = { nose: 'nose', tummy: 'tummy', mouth: 'mouth' }, be = k => (ONE[k] ? 'is' : 'are');
+  // hình rời cho thẻ ôn: đầu hoặc người Teddy, phần cần tìm được khoanh
+  const ring = k => `<g transform="translate(8 0) scale(.415)">${body().replace(/^<svg[^>]*>|<\/svg>$| class="[^"]*"/g, '')}${B[k][3].map(r => `<ellipse cx="${r[0] + r[2] / 2}" cy="${r[1] + r[3] / 2}" rx="${r[2] / 2 + 5}" ry="${r[3] / 2 + 5}" fill="none" stroke="#ff2e63" stroke-width="9"/>`).join('')}</g>`;
+  game({
+    id: 'be_body', title: 'Chạm Vào Teddy', icon: '👃', skill: 'en.be_cothe', tile: 'teddy_wow', color: '#ffd0e2', items: Object.fromEntries(Object.keys(B).map(k => [k, { lv: B[k][2] }])),
+    bg: meadow('#ffe0ec', '#cfeaa8', '#a4d97c'),
+    css: `.be_body .BK-host{visibility:hidden!important}.BB{position:relative;width:530px;margin-top:-10px}.BB>button{position:absolute;background:transparent;border-radius:50%;padding:0}
+.be_body .BB>button.ok{background:rgba(255,226,63,.6);box-shadow:0 0 0 10px #ffd23f}.be_body .BB>button.gone{opacity:0!important}.be_body .BB>button.bad{background:rgba(255,120,150,.35)}
+.be_body .BB>button.glow{background:rgba(255,226,63,.5);animation:BB-g .8s ease-in-out infinite}@keyframes BB-g{50%{box-shadow:0 0 0 16px #ffd23f}}
+.be_body .BK-word{position:absolute;right:20px;top:120px}.BB.laugh .BK-ted{animation:BK-hop .5s ease-out infinite}`,
+    hello: 'Teddy muốn chơi với con. Con nghe rồi chạm vào Teddy nhé.', end: [EN('Ha ha! That tickles!'), 'Con chỉ vào mũi, tai, bụng của con nữa nhé.'],
+    ask: k => [EN(`Touch my ${B[k][0]}!`)], word: k => B[k][0], label: k => `${B[k][0]} (${B[k][1].toLowerCase()})`, art: ring, cardArt: ring,
+    told: k => [EN(`My ${B[k][0]}!`), B[k][1] + '!'], wrong: j => [EN(`${ONE[j] ? 'That is' : 'Those are'} my ${B[j][0]}.`), B[j][1] + '.'],
+    play: async (c, k) => {
+      const w = G.el('div', 'BB', body('happy')), word = G.el('div', 'BK-word hide', B[k][0]); c.main.append(w, word);
+      // mỗi phần là một nút; phần có hai bên thì nút thứ hai chuyển chạm sang nút thứ nhất
+      const btns = [], twins = [];
+      for (const j of ['tummy', 'ears', 'feet', 'hands', 'eyes', 'mouth', 'nose']) {
+        if (B[j][2] > c.cur && j !== k) continue;
+        B[j][3].forEach((r, i) => {
+          const b = G.el('button'); b._k = j; b.setAttribute('aria-label', j);
+          Object.assign(b.style, { left: r[0] / 2 + '%', top: r[1] / 2.4 + '%', width: r[2] / 2 + '%', height: r[3] / 2.4 + '%' });
+          if (i) { const m = btns[btns.length - 1]; b.onclick = () => m.click(); twins.push([m, b]); new MutationObserver(() => { b.className = m.className; }).observe(m, { attributes: true, attributeFilter: ['class'] }); } else btns.push(b);
+          w.querySelector('svg').after(b);
+        });
+      }
+      btns.concat(twins.map(t => t[1])).sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight).forEach(b => w.appendChild(b));   // vùng nhỏ nằm trên
+      const first = await c.choose(k, btns, [EN(`Touch my ${B[k][0]}!`)]);
+      word.classList.remove('hide'); w.classList.add('laugh');
+      await c.say([EN(`My ${B[k][0]}!`), B[k][1] + '!']);
+      return first;
+    },
+  });
+})();
+
+// ===== Trò của Bean: đếm đến 5, hình khối, to nhỏ dài ngắn nhiều ít =====
+(function () {
+  const { EN, game, meadow, svg, A, S, K, p, el } = G.BK;
+  Object.assign(G.learn.SKILLS, { 'so.be_dem': 'Đếm đến 5', 'toan.be_hinh': 'Hình tròn, vuông, tam giác…', 'toan.be_sosanh': 'To nhỏ, dài ngắn, nhiều ít' });
+  const NUM = ['', 'one', 'two', 'three', 'four', 'five'], VN = ['', 'Một', 'Hai', 'Ba', 'Bốn', 'Năm'];
+  const COL = ['', '#ff5a5a', '#3f8cff', '#4fc24a', '#ff9428', '#a566e8'];
+  // thẻ số: chữ số to và chấm tròn tương ứng, để bé chưa biết chữ số vẫn đếm được
+  const numCard = n => `<text x="50" y="60" text-anchor="middle" font-size="72" font-weight="900" fill="${COL[n]}" stroke="${K}" stroke-width="3" paint-order="stroke" font-family="'Baloo 2',Arial">${n}</text>` + Array.from({ length: n }, (_, i) => el(50 + (i - (n - 1) / 2) * 18, 84, 7, 7, COL[n])).join('');
+  const THING = { 1: 'cat', 2: 'duck', 3: 'fish', 4: 'bee', 5: 'frog' }, many = n => (n === 1 ? THING[n] : n === 3 ? 'fish' : THING[n] + 's');
+  game({
+    id: 'be_count', title: 'Đếm Cùng Bạn Thú', icon: '🔢', skill: 'so.be_dem', tile: numCard(3), color: '#ffd9a0', items: { 1: { lv: 0 }, 2: { lv: 0 }, 3: { lv: 0 }, 4: { lv: 1 }, 5: { lv: 1 } },
+    bg: meadow('#bff0ff', '#a7e58a', '#7ccf62'),
+    css: `.BN{display:flex;gap:16px;min-height:190px;align-items:center}.BN button{width:176px;height:176px;background:rgba(255,255,255,.6);border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;position:relative;animation:BK-in .4s backwards}.BN svg{width:130px;height:130px}
+.BN .hit{background:#fff3a8;box-shadow:0 0 0 7px #ffd23f}.BN i{position:absolute;top:-16px;right:4px;font-style:normal;font-size:44px;font-weight:900;background:#ffd23f;border:4px solid ${K};border-radius:50%;width:60px;height:60px;line-height:56px}.BN .call{animation:BK-hop .7s infinite}
+.be_count .BK-c{width:230px;height:240px}.be_count .BK-c>svg{width:190px;height:190px}`,
+    hello: 'Mình cùng đếm nhé. Con chạm vào từng bạn một.', end: [EN('One, two, three, four, five!'), 'Bean đếm giỏi quá!'],
+    ask: () => [EN('How many?')], word: n => NUM[n], label: n => `Đếm ${n}`, art: numCard,
+    askCard: n => [EN('How many?'), 'Có mấy bạn?'], showCard: n => `<div style="display:flex;gap:10px">${svg(THING[n], 130).repeat(n)}</div>`,
+    others: (k, n, ps) => G.shuffle(ps.filter(x => x !== k)),
+    told: n => [EN(`${NUM[n]} ${many(+n)}!`), VN[n] + '!'], wrong: j => [EN(`That's ${NUM[j]}.`), `Đây là số ${VN[j].toLowerCase()}.`],
+    lines: [...NUM.slice(1).map(EN), 'Có mấy bạn?', 'Con chạm vào từng bạn nhé.'],
+    play: async (c, n, lv) => {
+      n = +n;
+      const row = G.el('div', 'BN'), things = Array.from({ length: n }, (_, i) => { const b = G.el('button', '', svg(THING[n])); b.style.animationDelay = i * .1 + 's'; row.appendChild(b); return b; });
+      c.main.appendChild(row); c.ear.onclick = null;
+      // đếm từng bạn: chạm bạn nào cũng được, mỗi bạn một số
+      let i = 0, busy = false, done, fail; const all = new Promise((r, j) => { done = r; fail = j; });
+      things.forEach(b => { b.dataset.count = 1; b.onclick = async () => {
+        if (busy || b.classList.contains('hit')) return;
+        busy = true; b.classList.remove('call'); b.classList.add('hit'); delete b.dataset.count; i++; b.insertAdjacentHTML('beforeend', `<i>${i}</i>`); G.sfx('pop');
+        try { await c.say(EN(NUM[i])); } catch (e) { fail(e); return; }
+        busy = false; if (i === n) done();
+      }; });
+      const nudge = setInterval(() => { if (!row.isConnected) return clearInterval(nudge); if (!busy) things.filter(b => !b.classList.contains('hit')).slice(0, 1).forEach(b => b.classList.add('call')); }, 4000);
+      busy = true; await c.say('Con chạm vào từng bạn nhé.'); busy = false;
+      await c.guard(all); clearInterval(nudge);
+      const ps = [1, 2, 3, 4, 5].filter(x => lv > 0 || x <= 3), wrong = G.shuffle(ps.filter(x => x !== n)).slice(0, lv > 0 ? 2 : 1);
+      const cards = G.el('div', 'BK-row'); c.main.appendChild(cards);
+      const btns = [n, ...wrong].sort((a, b) => a - b).map(j => { const b = G.el('button', 'BK-c', svg(numCard(j))); b._k = String(j); cards.appendChild(b); return b; });
+      const first = await c.choose(String(n), btns, [EN('How many?'), 'Có mấy bạn?']);
+      await c.say([EN(`${NUM[n]} ${many(n)}!`), VN[n] + '!']);
+      return first;
+    },
+  });
+
+  // ---------- hình khối: kéo hoặc chạm để thả hình vào lỗ
+  const SH = {
+    circle: ['Hình tròn', 0, '#ff5a5a', '<circle cx="50" cy="50" r="38"/>'], square: ['Hình vuông', 0, '#3f8cff', '<path d="M14 14h72v72H14z"/>'], triangle: ['Hình tam giác', 0, '#ffd23f', '<path d="M50 10L92 86H8z"/>'],
+    star: ['Ngôi sao', 1, '#ff9428', '<path d="M50 6l13 29 31 4-23 21 6 32-27-16-27 16 6-32L6 39l31-4z"/>'], heart: ['Trái tim', 1, '#ff7ab0', '<path d="M50 88Q4 56 10 30q10-26 40-4q30-22 40 4q6 26-40 58z"/>'], rectangle: ['Hình chữ nhật', 2, '#4fc24a', '<path d="M6 28h88v46H6z"/>'],
+  };
+  const sh = (k, f, x = '') => `<g fill="${f}" stroke="${K}" stroke-width="4" stroke-linejoin="round" ${x}>${SH[k][3]}</g>`;
+  const face = `<g>${el(40, 52, 4, 5, K, '')}${el(60, 52, 4, 5, K, '')}${p('M43 62q7 6 14 0')}</g>`;
+  game({
+    id: 'be_shapes', title: 'Xếp Hình Vào Lỗ', icon: '🔺', skill: 'toan.be_hinh', tile: sh('triangle', '#ffd23f') + face, color: '#c4e4ff', items: Object.fromEntries(Object.keys(SH).map(k => [k, { lv: SH[k][1] }])),
+    bg: meadow('#fff0c9', '#f5d79a', '#eac27a'),
+    css: `.BS{display:flex;gap:26px;background:#e0a060;border:7px solid ${K};border-radius:44px;padding:26px 34px;box-shadow:0 12px 0 #a86f38}
+.BS button{width:220px;height:220px;border-radius:34px;background:#d08f4e;padding:0;display:flex;align-items:center;justify-content:center}.BS svg{width:176px;height:176px}.be_shapes .BS .ok{background:#d9ffc9}.be_shapes .BS .glow{animation:BB-s .8s infinite}@keyframes BB-s{50%{box-shadow:0 0 0 14px #ffd23f}}
+.BS-p{width:200px;height:200px;touch-action:none;position:relative;z-index:20;cursor:grab;animation:BK-in .5s backwards}.BS-p>svg{width:176px;height:176px;margin:12px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.2))}`,
+    hello: 'Mỗi hình có một cái lỗ. Con kéo hình vào đúng lỗ nhé.', end: [EN('All the shapes are home!'), 'Bean xếp hình khéo quá!'],
+    ask: k => [EN(`This is a ${k}.`), EN(`Where does the ${k} go?`)], word: k => k, label: k => `${k} (${SH[k][0].toLowerCase()})`, art: k => sh(k, SH[k][2]),
+    askCard: k => [EN(`Where is the ${k}?`)], told: k => [EN(`A ${k}!`), SH[k][0] + '!'], wrong: j => [EN(`That's a ${j}.`), SH[j][0] + '.'],
+    play: async (c, k, lv) => {
+      const ps = Object.keys(SH).filter(x => SH[x][1] <= lv), list = G.shuffle([k, ...G.shuffle(ps.filter(x => x !== k)).slice(0, lv > 0 ? 2 : 1)]);
+      const board = G.el('div', 'BS'), piece = G.el('div', 'BS-p', svg(sh(k, SH[k][2]) + face)); c.main.append(board, piece);
+      const btns = list.map(j => { const b = G.el('button', '', svg(sh(j, '#6b4526'))); b._k = j; board.appendChild(b); return b; });
+      let from = null;
+      const at = (dx, dy, t = '') => { piece.style.transition = t; piece.style.transform = dx || dy ? `translate(${dx}px,${dy}px)` : ''; };
+      piece.onpointerdown = e => { if (btns[0].disabled && btns[btns.length - 1].disabled) return; from = [e.clientX, e.clientY]; piece.style.animation = 'none'; try { piece.setPointerCapture(e.pointerId); } catch (x) {} };
+      piece.onpointermove = e => { if (from) at(e.clientX - from[0], e.clientY - from[1]); };
+      piece.onpointercancel = () => { from = null; at(0, 0, 'transform .3s'); };
+      piece.onpointerup = e => {
+        if (!from) return; const moved = Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 30; from = null;
+        const r = piece.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const hit = moved && btns.find(b => { const q = b.getBoundingClientRect(); return !b.disabled && x > q.left - 15 && x < q.right + 15 && y > q.top - 40 && y < q.bottom + 40; });
+        if (hit) hit.click(); if (!hit || hit._k !== k) at(0, 0, 'transform .3s');
+      };
+      const wait = c.choose(k, btns, [EN(`This is a ${k}.`), EN(`Where does the ${k} go?`)]);
+      const ok = btns.find(b => b._k === k);
+      const first = await wait;
+      piece.style.transform = ''; piece.style.transition = ''; const a = piece.getBoundingClientRect(), r = ok.getBoundingClientRect();
+      at(r.left + r.width / 2 - a.left - a.width / 2, r.top + r.height / 2 - a.top - a.height / 2, 'transform .45s'); await c.nap(480); G.sfx('pop');
+      await c.say([EN(`A ${k}!`), SH[k][0] + '!']);
+      return first;
+    },
+  });
+
+  // ---------- so sánh; mỗi câu là một cặp trái nghĩa
+  const scale = (a, s) => `<g transform="translate(${50 - 50 * s} ${96 - 96 * s}) scale(${s})">${a}</g>`;
+  const snake = l => p(`M12 62q${l / 8} -26 ${l / 4} 0t${l / 4} 0t${l / 4} 0t${l / 4} 0`, 'none', `stroke="${K}" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"`) + p(`M12 62q${l / 8} -26 ${l / 4} 0t${l / 4} 0t${l / 4} 0t${l / 4} 0`, 'none', 'stroke="#6cc94f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"') + el(13, 60, 2.6, 3.4, K, '');
+  const plate = n => el(50, 74, 46, 16, '#fff') + Array.from({ length: n }, (_, i) => `<g transform="translate(${n === 1 ? 34 : 6 + (i % 3) * 28} ${n === 1 ? 40 : 40 - Math.floor(i / 3) * 24}) scale(.32)">${A.apple}</g>`).join('');
+  const D = {
+    big: ['Which one is big?', 'It is big!', 'To!', 0, scale(A.elephant, .98), 'small'], small: ['Which one is small?', 'It is small!', 'Nhỏ!', 0, scale(A.elephant, .4), 'big'],
+    long: ['Which one is long?', 'It is long!', 'Dài!', 1, snake(76), 'short'], short: ['Which one is short?', 'It is short!', 'Ngắn!', 1, snake(28), 'long'],
+    more: ['Which one has more?', 'It has more!', 'Nhiều hơn!', 1, plate(6), 'fewer'], fewer: ['Which one has fewer?', 'It has fewer!', 'Ít hơn!', 2, plate(1), 'more'],
+  };
+  game({
+    id: 'be_size', title: 'To Và Nhỏ', icon: '🐘', skill: 'toan.be_sosanh', tile: 'elephant', color: '#e4d4ff', cards: 2, items: Object.fromEntries(Object.keys(D).map(k => [k, { lv: D[k][3] }])),
+    bg: meadow('#d9e6ff', '#b8e6a0', '#8fd273'),
+    css: '.be_size .BK-c{width:370px;height:340px}.be_size .BK-c>svg{width:290px;height:290px}',
+    hello: 'Con nhìn hai hình thật kỹ, rồi nghe và chọn nhé.', end: [EN('Big hug, Teddy!'), 'Mắt Bean tinh quá!'],
+    ask: k => [EN(D[k][0])], word: k => k, label: k => `${k} (${D[k][2].replace('!', '').toLowerCase()})`, art: k => D[k][4], others: k => [D[k][5]],
+    told: k => [EN(D[k][1]), D[k][2]], wrong: j => [EN(D[j][1]), D[j][2]],
+  });
+})();
+
+// ===== Trò của Bean: đồ ăn, màu, cảm xúc, vị trí, chăm sóc bản thân (tiếng Anh) và nhà của con vật (tiếng Việt) =====
+(function () {
+  const { EN, game, meadow, svg, A, S, K, p, el } = G.BK;
+  Object.assign(G.learn.SKILLS, {
+    'en.be_doan': 'Đồ ăn (tiếng Anh)', 'en.be_mau': 'Màu sắc (tiếng Anh)', 'en.be_vitri': 'Trong, trên, dưới (tiếng Anh)',
+    'kn.be_camxuc': 'Nhận ra cảm xúc', 'kn.be_tuphucvu': 'Tự chăm sóc mình', 'kh.be_nha': 'Con vật sống ở đâu',
+  });
+  const low = s => s[0].toLowerCase() + s.slice(1);
+
+  // ---------- cho Teddy ăn
+  const F = { apple: ['an apple', 'Quả táo', 0], banana: ['a banana', 'Quả chuối', 0], milk: ['some milk', 'Sữa', 0], cake: ['some cake', 'Bánh kem', 0], egg: ['an egg', 'Quả trứng', 1], orange: ['an orange', 'Quả cam', 1], bread: ['some bread', 'Bánh mì', 1], water: ['some water', 'Nước', 2] };
+  const table = `<path d="M0 640h1280v160H0z" fill="#e0a060"/><path d="M0 640h1280" stroke="${K}" stroke-width="6"/><path d="M0 690h1280M0 745h1280" stroke="#c98545" stroke-width="5"/>`;
+  game({
+    id: 'be_food', title: 'Cho Teddy Ăn', icon: '🍎', skill: 'en.be_doan', tile: 'apple', color: '#ffc4c4', items: Object.fromEntries(Object.keys(F).map(k => [k, { lv: F[k][2] }])),
+    bg: `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><rect width="1280" height="800" fill="#fff0c9"/><path d="${Array.from({ length: 16 }, (_, i) => `M${i * 80 + 20} 0h40v640h-40z`).join('')}" fill="#ffe6ab"/>${table}</svg>`,
+    hello: 'Teddy đói bụng rồi! Con nghe Teddy xin món gì rồi đưa cho Teddy nhé.', end: [EN("I'm full! Thank you!"), 'Teddy no rồi. Cảm ơn Bean!'], mood: () => 'wow',
+    ask: k => [EN(`I want ${F[k][0]}, please!`)], word: k => k, label: k => `${k} (${low(F[k][1])})`, art: k => k,
+    told: k => [EN('Yum, yum!'), EN(F[k][0] + '!'), F[k][1] + '!'], wrong: j => [EN(`That's ${F[j][0]}.`), F[j][1] + '.'],
+    after: async (c, k, b) => {                                      // món ăn bay vào miệng Teddy
+      const s = b.querySelector('svg'), a = s.getBoundingClientRect(), h = c.host.getBoundingClientRect(); c.mood('eat');
+      s.style.transition = 'transform .7s ease-in'; s.style.transform = `translate(${h.left + h.width * .5 - a.left - a.width / 2}px,${h.top + h.height * .36 - a.top - a.height / 2}px) scale(.12)`;
+      b.style.zIndex = 20; await c.nap(720); s.style.visibility = 'hidden'; G.sfx('pop'); c.mood('happy');
+    },
+  });
+
+  // ---------- bóng bay màu
+  const C = { red: ['#ff4646', 'Màu đỏ', 0], blue: ['#3f8cff', 'Màu xanh dương', 0], yellow: ['#ffd92e', 'Màu vàng', 0], green: ['#4fc24a', 'Màu xanh lá', 0], pink: ['#ff9ecb', 'Màu hồng', 1], orange: ['#ff9428', 'Màu cam', 1], purple: ['#a566e8', 'Màu tím', 1], black: ['#4a4456', 'Màu đen', 2], white: ['#ffffff', 'Màu trắng', 2], brown: ['#9a6236', 'Màu nâu', 2] };
+  const balloon = c => p('M50 80q-8 8 0 16t0 14') + p('M50 4q34 0 34 38q0 26-30 38l4 8H42l4-8Q16 68 16 42Q16 4 50 4z', c) + el(34, 28, 6, 11, '#fff', 'opacity=".55" transform="rotate(20 34 28)"');
+  game({
+    id: 'be_colors', title: 'Bóng Bay Màu', icon: '🎈', skill: 'en.be_mau', tile: `<g transform="translate(11 0) scale(.8)">${balloon('#ff4646')}</g>`, color: '#c4e4ff', items: Object.fromEntries(Object.keys(C).map(k => [k, { lv: C[k][2] }])),
+    bg: meadow('#a9e0ff', '#c5ec9a', '#93d66b'),
+    css: `.be_colors .BK-c{background:none;border:0;box-shadow:none;height:380px}.be_colors .BK-c>svg{width:280px;height:280px;animation:BC-f 2.4s ease-in-out infinite alternate}.be_colors .BK-c:nth-child(2)>svg{animation-delay:-1.100s}.be_colors .BK-c:nth-child(3)>svg{animation-delay:-1.900s}
+.be_colors .BK-c.ok{background:none}.be_colors .BK-c.glow{animation:BC-g .8s ease-in-out infinite}@keyframes BC-f{from{transform:translateY(26px) rotate(-3deg)}to{transform:translateY(-26px) rotate(3deg)}}@keyframes BC-g{50%{transform:scale(1.15)}}
+.be_colors .pop>svg{animation:BC-p .35s ease-out forwards!important}@keyframes BC-p{to{transform:scale(1.7);opacity:0}}`,
+    hello: 'Bóng bay kìa! Con nghe tên màu rồi chạm cho bóng nổ bụp nhé.', end: [EN('Pop, pop, pop!'), 'Bean biết nhiều màu quá!'],
+    ask: k => [EN(`Pop the ${k} balloon!`)], word: k => k, label: k => `${k} (${low(C[k][1])})`, art: k => balloon(C[k][0]),
+    told: k => [EN(low(k) + '!'), C[k][1] + '!'], wrong: j => [EN(`That's ${j}.`), C[j][1] + '.'],
+    after: async (c, k, b) => { b.classList.add('pop'); G.sfx('pop'); const r = b.getBoundingClientRect(); G.burst(r.left + r.width / 2, r.top + r.height * .4); await c.nap(350); },
+  });
+
+  // ---------- cảm xúc
+  const M = { happy: ['Teddy đang vui.', 'vui', 0], sad: ['Teddy đang buồn.', 'buồn', 0], angry: ['Teddy đang giận.', 'giận', 0], sleepy: ['Teddy đang buồn ngủ.', 'buồn ngủ', 0], scared: ['Teddy đang sợ.', 'sợ', 1] };
+  game({
+    id: 'be_feel', title: 'Khuôn Mặt Teddy', icon: '😊', skill: 'kn.be_camxuc', tile: 'teddy_happy', color: '#e4d4ff', items: Object.fromEntries(Object.keys(M).map(k => [k, { lv: M[k][2] }])),
+    bg: meadow('#e6dcff', '#cbe8a4', '#a4d97c'),
+    hello: 'Teddy có nhiều khuôn mặt lắm. Con tìm đúng mặt nhé.', end: [EN('I am happy!'), 'Bean hiểu bạn giỏi quá!'],
+    ask: k => [EN(`Teddy is ${k}.`), EN(`Where is ${k} Teddy?`)], word: k => k, label: k => `${k} (${M[k][1]})`, art: k => 'teddy_' + k,
+    told: k => [EN(`Teddy is ${k}.`), M[k][0]], wrong: j => [EN(`This Teddy is ${j}.`), M[j][0]],
+  });
+
+  // ---------- mèo trốn: trên, dưới, trong
+  const mini = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${A.cat}</g>`;
+  const tab = p('M8 46h84v10H8z', '#e0a060') + p('M16 56h9v38h-9zM75 56h9v38h-9z', '#c98545');
+  const boxB = p('M20 58h60v36H20z', '#e8b878'), boxF = p('M16 62h68v32H16z', '#f0c78a') + p('M42 62h16v12H42z', '#fff3df');
+  const P3 = {
+    on: ['on the table', 'Mèo ở trên bàn.', 0, mini(28, 2, .44) + tab], under: ['under the table', 'Mèo ở dưới bàn.', 0, tab + mini(29, 52, .42)],
+    in: ['in the box', 'Mèo ở trong hộp.', 0, boxB + mini(24, 24, .52) + boxF], next: ['next to the box', 'Mèo ở bên cạnh hộp.', 1, `<g transform="translate(34 22) scale(.76)">${boxF}</g>` + mini(-2, 48, .46)],
+  };
+  game({
+    id: 'be_hide', title: 'Mèo Trốn Đâu', icon: '🐱', skill: 'en.be_vitri', tile: P3.in[3], color: '#ffe3a0', items: Object.fromEntries(Object.keys(P3).map(k => [k, { lv: P3[k][2] }])),
+    bg: `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><rect width="1280" height="800" fill="#d5ecd0"/><g fill="#c2e0bc">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 135 + (i % 20 > 9 ? 90 : 30)}" cy="${Math.floor(i / 10) * 145 + 60}" r="16"/>`).join('')}</g><path d="M0 620h1280v180H0z" fill="#e8c79a"/><path d="M0 620h1280" stroke="${K}" stroke-width="6"/></svg>`,
+    hello: 'Mèo con đang chơi trốn tìm. Con nghe rồi tìm mèo nhé.', end: [EN('I found you, cat!'), 'Bean tìm ra mèo rồi!'],
+    ask: k => [EN(`The cat is ${P3[k][0]}.`), EN(`Find the cat ${P3[k][0]}!`)], word: k => P3[k][0], label: k => `${P3[k][0]} (${low(P3[k][1]).replace('.', '')})`, art: k => P3[k][3],
+    told: k => [EN(`The cat is ${P3[k][0]}!`), P3[k][1]], wrong: j => [EN(`This cat is ${P3[j][0]}.`), P3[j][1]],
+  });
+
+  // ---------- Teddy cần gì
+  const W = {
+    soap: ['My hands are dirty.', 'Tay Teddy bẩn rồi.', 'Wash your hands!', 'Mình rửa tay bằng xà phòng.', 'sad', 0], bed: ["I'm sleepy.", 'Teddy buồn ngủ rồi.', 'Time for bed!', 'Mình lên giường đi ngủ.', 'sleepy', 0],
+    water: ["I'm thirsty.", 'Teddy khát nước.', 'Drink some water!', 'Mình uống nước.', 'sad', 0], umbrella: ["It's raining.", 'Trời mưa rồi.', 'Take an umbrella!', 'Mình che dù.', 'wow', 0],
+    toothbrush: ['My teeth are dirty.', 'Răng Teddy bẩn rồi.', 'Brush your teeth!', 'Mình đánh răng bằng bàn chải.', 'wow', 1], bread: ["I'm hungry.", 'Teddy đói bụng rồi.', 'Eat some bread!', 'Mình ăn bánh mì.', 'sad', 1],
+  };
+  const NAME = { soap: ['soap', 'Xà phòng'], bed: ['a bed', 'Cái giường'], water: ['water', 'Nước'], umbrella: ['an umbrella', 'Cái dù'], toothbrush: ['a toothbrush', 'Bàn chải đánh răng'], bread: ['bread', 'Bánh mì'] };
+  game({
+    id: 'be_need', title: 'Giúp Teddy Nhé', icon: '🧼', skill: 'kn.be_tuphucvu', tile: 'soap', color: '#bff0e4', items: Object.fromEntries(Object.keys(W).map(k => [k, { lv: W[k][5] }])),
+    bg: meadow('#cdeffd', '#b4e6c4', '#8ad4a4'),
+    hello: 'Teddy cần Bean giúp. Con xem Teddy cần gì nhé.', end: [EN('Thank you, my friend!'), 'Bean biết chăm bạn giỏi quá!'], mood: k => W[k][4],
+    ask: k => [EN(W[k][0]), W[k][1], 'Teddy cần gì?'], word: k => NAME[k][0], label: k => `${W[k][0].replace(".", "")} (${low(NAME[k][1])})`, art: k => k,
+    told: k => [EN(W[k][2]), W[k][3]], wrong: j => [EN(`That's ${NAME[j][0]}.`), NAME[j][1] + '.'],
+  });
+
+  // ---------- nhà của con vật (tiếng Việt)
+  const H = {
+    pond: ['fish', 'Cá sống ở đâu?', 'Cá sống dưới nước.', 'Đây là ao nước.'], nest: ['bird', 'Chim sống ở đâu?', 'Chim sống trong tổ trên cây.', 'Đây là tổ chim.'],
+    hive: ['bee', 'Ong sống ở đâu?', 'Ong sống trong tổ ong.', 'Đây là tổ ong.'], kennel: ['dog', 'Chó con ngủ ở đâu?', 'Chó con ngủ trong nhà của chó.', 'Đây là nhà của chó.'],
+  };
+  game({
+    id: 'be_home', title: 'Đưa Bạn Về Nhà', icon: '🏡', skill: 'kh.be_nha', tile: 'nest', color: '#cdeeb0', items: { pond: { lv: 0 }, nest: { lv: 0 }, hive: { lv: 0 }, kennel: { lv: 0 } },
+    bg: meadow('#c4ecff', '#a7e58a', '#7ccf62'),
+    css: '.be_home .BK-scene svg{transition:transform .8s ease-in-out;animation:BK-breathe 1.600s infinite}',
+    hello: 'Các bạn thú muốn về nhà. Con chỉ đường giúp các bạn nhé.', end: 'Các bạn về nhà hết rồi. Cảm ơn Bean!',
+    scene: k => svg(H[k][0], 190), ask: k => [H[k][1]], showCard: k => svg(H[k][0], 200),
+    word: k => H[k][0], label: k => H[k][2].replace('.', ''), art: k => k,
+    told: k => [H[k][2], EN(`Bye bye, ${H[k][0]}!`)], wrong: j => [H[j][3]],
+    after: async (c, k, b) => { const s = c.main.querySelector('.BK-scene svg'), a = s.getBoundingClientRect(), r = b.getBoundingClientRect(); s.style.animation = 'none'; s.style.position = 'relative'; s.style.zIndex = 9; s.parentNode.style.zIndex = 9; s.style.transform = `translate(${r.left + r.width / 2 - a.left - a.width / 2}px,${r.top + r.height * .55 - a.top - a.height / 2}px) scale(.5)`; await c.nap(850); G.sfx('pop'); },
+  });
+})();
 </script>
 <script>// ===== Bum Giải Cứu Em — lớp "đánh Quái Mây" 3D cho mọi bài học (battle.js) =====
 // Shell gọi: G.battle.start(layerEl, les) · await G.battle.win(result) · G.battle.end()
@@ -12208,7 +12922,7 @@ ${o.arms ? limb(o.arms, 6) : ''}${(o.hands || []).map(p => hand(...p)).join('')}
   const MINI_LOSE = ['Ôi! Bạn quái trêu thắng rồi!', LOSE_LINES[1]];      // thua trong bài có quái nhỏ
   const sibName = () => (G.state && G.state.sibName) || 'Bean';
   const LINE_WIN = () => `${heroName()} và ${sibName()} tung chưởng!`;
-  if (G.addPhrases) G.addPhrases(() => { const h = (G.state && G.state.heroName) || 'Bum', sb = (G.state && G.state.sibName) || 'Bean'; return [...new Set([`${h} và ${sb} tung chưởng!`, `${h} và Bean tung chưởng!`, ...LOSE_LINES, MINI_LOSE[0], OUCH])]; });
+  if (G.addPhrases) G.addPhrases(() => { const h = (G.state && G.state.heroName) || 'Bum', sb = (G.state && G.state.sibName) || 'Bean'; return [...new Set([`${h} và ${sb} tung chưởng!`, ...LOSE_LINES, MINI_LOSE[0], OUCH])]; });   // bài có trận đánh là của Bum, trừ Quái Cũ chung cho hai bé
 
   // ---------------------------------------------------------------- CSS
   const CSS = `
@@ -13894,7 +14608,7 @@ void main(){
     festLocked: () => `Con đi hết mười lăm đảo thì lễ hội ngôi sao sẽ sáng lên nhé!`,
     ch2Done: () => `Hoan hô! Con đã đi hết chương hai! Lễ hội ngôi sao bắt đầu rồi!`,
   };
-  if (window.G && G.addPhrases) G.addPhrases(() => Object.values(W.lines).map(f => f()));
+  if (window.G && G.addPhrases) G.addPhrases(() => Object.values(W.lines).map(f => f()), 'bum');
   const ISL2 = j => 7 + j;                       // island id in the shared saturation uniform (festival = 22)
   const REG2 = [{ name: 'Biển Chữ', ic: '🌊' }, { name: 'Núi Số', ic: '⛰️' }, { name: 'Rừng Khám Phá', ic: '🌳' }];
   const REGCOL = [['#a6e27a', '#ffe7a8'], ['#8fd46a', '#e9dcc8'], ['#5fc25a', '#ffe3a3'], ['#ffd6ec', '#fff1c4']];
@@ -14897,7 +15611,7 @@ void main(){
       renderer.domElement.addEventListener('webglcontextrestored', () => { if (mapEl.classList.contains('on')) start(); });
       document.addEventListener('bum:screen', e => {
         const id = e && e.detail && e.detail.id;
-        if (id === 'map') { start(); mountHero(); }
+        if (id === 'map' && G.KID !== 'bean') { start(); mountHero(); }   // Bean có màn riêng
         else { stop(); unmountHero(); }
       });
       addEventListener('resize', () => { if (W.ok) { fit(); } });
@@ -15078,6 +15792,7 @@ void main(){
   const look = () => (S.look = S.look || {});
   const sibLook = () => (S.sibLook = (S.sibLook && typeof S.sibLook === 'object') ? S.sibLook : {});
   const lookOf = who => who === 'bean' ? sibLook() : look();
+  const solo = () => G.KID === 'bean';          // Bean có tủ riêng, chỉ mặc cho mình; 'bum' trong file này là nhân vật chính
   const kindOf = who => who === 'bean' ? 'sibling' : 'hero';
   const has3D = () => !!(window.THREE && window.KID3D && KID3D.version >= 2);
   const $ = s => document.querySelector(s);
@@ -15218,6 +15933,7 @@ void main(){
 .sh-lock{position:absolute;right:26px;bottom:26px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:18px;font-weight:800;opacity:.85}
 .sh-hold{width:118px;height:118px;border-radius:50%;background:#fffaf0;border:6px solid #ffd23f;font-size:52px;position:relative;overflow:hidden;isolation:isolate;padding:0;box-shadow:0 7px 0 rgba(0,0,0,.3)}
 .sh-hold i{position:absolute;left:0;bottom:0;width:100%;height:0;background:linear-gradient(#ffe07a,#ffd23f);z-index:-1;pointer-events:none}
+.sh-kid{position:absolute;left:24px;bottom:24px;z-index:6;height:76px;padding:0 26px;border-radius:40px;background:#fffaf0;border:5px solid #2b2140;font-size:28px;font-weight:900;color:#2b2140}
 /* parent setting */
 #shLimit .sh-used{font-size:18px;opacity:.7;margin-top:6px}
 `;
@@ -15231,7 +15947,7 @@ void main(){
     btn.classList.toggle('on', on);
     if (!on) return;
     const tc = $('#toCreator'); let x = 124, y = 14;
-    if (tc) { const r = tc.getBoundingClientRect(); if (r.width) { x = r.right + 16; y = r.top + (r.height - 88) / 2; } }
+    if (tc) { const r = tc.getBoundingClientRect(); if (!r.width || solo()) x = 18; else { x = r.right + 16; y = r.top + (r.height - 88) / 2; } }
     // không đè lên ô sao/chìa
     const pill = $('#map .pill'); if (pill) { const r = pill.getBoundingClientRect(); if (r.width && x + 88 > r.left - 6 && x < r.right && y < r.bottom) y = r.bottom + 12; }
     btn.style.left = x + 'px'; btn.style.top = Math.max(6, y) + 'px';
@@ -15250,8 +15966,9 @@ void main(){
       <div class="sh-stage"><div class="sh-spot"></div><div class="sh-pod"></div><div class="sh-hero"></div><button class="sh-buy"></button>
         <div class="sh-who"><button data-w="bum"><b>👦</b>${esc(S.heroName)}</button><button data-w="bean"><b>🧒</b>${esc(S.sibName)}</button></div></div>
       <div class="sh-right"><div class="sh-tabs">${SLOTS.map(s => `<button class="sh-tab" data-s="${s.id}">${tabIcon(s)}</button>`).join('')}</div><div class="sh-grid"></div></div>`;
+    ov.querySelector('.sh-who').style.display = solo() ? 'none' : '';
     ov.classList.add('on'); placeBtn();
-    st.hero = mountHero(ov.querySelector('.sh-hero'), st.trial, 'happy', 'idle');
+    st.hero = mountHero(ov.querySelector('.sh-hero'), st.trial, 'happy', 'idle', solo() ? 1.3 : 1.1);
     drawGrid();
     ov.querySelector('.sh-x').onclick = closeShop;
     ov.querySelector('.sh-tabs').onclick = e => { const b = e.target.closest('.sh-tab'); if (!b) return; G.sfx('tap'); st.slot = b.dataset.s; st.sel = null; drawGrid(); };
@@ -15507,7 +16224,7 @@ void main(){
     // Bum mặc thử
     // ai mặc? thú cưng -> Bum; đồ khác: lần lượt Bum / Bean
     let who = 'bum';
-    if (prize && prize.slot !== 'pet') { who = G.LS.get('chestWho', 'bum'); G.LS.set('chestWho', who === 'bum' ? 'bean' : 'bum'); }
+    if (prize && prize.slot !== 'pet' && !solo()) { who = G.LS.get('chestWho', 'bum'); G.LS.set('chestWho', who === 'bum' ? 'bean' : 'bum'); }
     const duo = G.el('div', 'sh-duo', '<div class="sh-k b"></div><div class="sh-k e"></div>'); ov.appendChild(duo);
     if (sc) { host.style.transition = 'opacity .45s'; host.style.opacity = '0'; await wait(460); sc.dispose(); sc = null; host.remove(); }
     const hb = mountHero(duo.querySelector('.b'), Object.assign({}, look()), 'wow', 'idle', 1.28, 'hero');
@@ -15547,10 +16264,10 @@ void main(){
   const limitMin = () => +G.LS.get('playlimit', 0) || 0;
   const due = () => { const L = limitMin(), p = pt(); return p.rest || (L > 0 && p.ms >= L * 60000); };
   let restOn = false, restHero = null, lastTick = Date.now();
-  const SAFE = ['map', 'splash', 'lib', 'creator', 'story'];
+  const SAFE = ['map', 'lib', 'creator', 'story'];      // màn chọn bé không tính giờ của ai
   function tickPlay() {
     const now = Date.now(), d = Math.min(20000, now - lastTick); lastTick = now;
-    if (document.hidden || restOn || document.querySelector('#parent.on')) return;   // ba mẹ đang xem cài đặt hay báo cáo thì không tính giờ của bé
+    if (document.hidden || restOn || curScreen === 'splash' || document.querySelector('#parent.on')) return;   // ba mẹ đang xem cài đặt hay báo cáo thì không tính giờ của bé
     const p = pt(); p.ms += d; G.LS.set('playtime', p);
     checkRest();
   }
@@ -15567,7 +16284,8 @@ void main(){
     ov.innerHTML = `<div class="sh-moon"></div><div class="sh-cloud" style="top:20%;width:200px"></div><div class="sh-cloud" style="top:44%;width:150px;animation-delay:-9s;animation-duration:24s"></div>
       ${Array.from({ length: 22 }, (_, i) => `<div class="sh-tw" style="left:${(i * 37) % 100}%;top:${(i * 23) % 60}%;animation-delay:${(i % 7) * 0.3}s">✦</div>`).join('')}
       <div class="sh-rt">😴 ${esc(S.heroName)} & ${esc(S.sibName)} nghỉ mắt nhé!</div><div class="sh-bed"></div><div class="sh-duo"><div class="sh-k b"></div><div class="sh-k e"></div></div><div class="sh-zz">💤</div>
-      <div class="sh-lock"><button class="sh-hold" aria-label="Ba mẹ mở">🔒<i></i></button><span>Ba mẹ giữ 2 giây</span></div>`;
+      <div class="sh-lock"><button class="sh-hold" aria-label="Ba mẹ mở">🔒<i></i></button><span>Ba mẹ giữ 2 giây</span></div><button class="sh-kid">🔄 Đổi bé</button>`;
+    ov.querySelector('.sh-kid').onclick = () => { G.sfx('tap'); hideRest(false); window.__shell.chooseKid(); };   // bé này hết giờ, bé kia vẫn chơi được
     ov.classList.add('on'); placeBtn();
     const el = ov.querySelector('.sh-duo');
     const k1 = mountHero(el.querySelector('.b'), look(), 'sleepy', 'yawn', 1.1, 'hero');
@@ -15638,6 +16356,7 @@ void main(){
       } else setTimeout(checkRest, 400);
     });
     document.addEventListener('g-stars', updateBtn);
+    document.addEventListener('bum:kid', () => { if (shop) closeShop(); lastTick = Date.now(); refreshParent(); updateBtn(); });
     addEventListener('resize', placeBtn);
     // ô cài đặt ba mẹ: chèn sẵn + làm mới mỗi lần mở (#parent bật bằng class 'on')
     injectParent();
@@ -15721,7 +16440,7 @@ void main(){
     out.push(t.sibHelp, ...t.ouch, t.final, t.sorry, t.thanks, t.highfive, t.saved, t.join, t.friends, t.tapStar);
     return out;
   }
-  if (G.addPhrases) G.addPhrases(phrases);
+  if (G.addPhrases) G.addPhrases(phrases, 'bum');
 
   // ------------------------------------------------------------------ CSS
   const CSS = `
@@ -17450,6 +18169,7 @@ void main(){
   G.mapSide({ id: 'review', order: 1, label: 'Quái cũ', show: () => count() > 0, count, call: () => true, icon: () => { const d = L.due()[0]; return d ? `<span style="width:96px;height:96px;display:block">${mini(d.id, 'tease')}</span>` : ''; }, tap: open });
   // mỗi ngày gọi bé một lần khi vào bản đồ, sau khi câu chào của bản đồ đọc xong
   let called = '', timer = 0;
+  document.addEventListener('bum:kid', () => { clearInterval(timer); called = ''; plan = null; });
   document.addEventListener('bum:screen', e => {
     clearInterval(timer);
     if (!e.detail || e.detail.id !== 'map' || called === L.today() || !count()) return;
@@ -17468,7 +18188,13 @@ void main(){
 // Ngày luôn là chuỗi 'YYYY-MM-DD' như trong G.learn. Tuần bắt đầu từ thứ Hai.
 (function () {
   const G = window.G, L = G.learn;
-  const AREAS = ['tv', 'phonics', 'en', 'so', 'toan', 'kh', 'kn'].map(id => ({ id, ...L.SUBJECTS[id] }));
+  // môn của bé đang xem. Bum: bảy môn lớp luôn có; môn khác chỉ hiện khi game có trò. Bean: chỉ các môn có trò.
+  const ORDER = ['tv', 'phonics', 'en', 'so', 'toan', 'kh', 'kn', 'rb', 've'], CORE = ORDER.slice(0, 7);
+  const inLessons = id => L.items({ sub: id }).length > 0;
+  const inQuests = id => !!G.Q && G.Q.list.some(q => q.area === id && G.forKid(q));
+  const areas = () => ORDER.filter(id => (G.KID === 'bum' && CORE.includes(id)) || inLessons(id) || inQuests(id)).map(id => ({ id, ...L.SUBJECTS[id] }));
+  // môn chỉ có nhiệm vụ phụ (Robot, Vẽ) thì đành tính trên nhiệm vụ, không thì mãi "chưa đủ dữ liệu"
+  const srcOf = id => (CORE.includes(id) || inLessons(id) ? ['lesson'] : ['lesson', 'quest', 'adv']);
   const CFG = {
     days: 28, last: 60,                                   // xét tối đa 60 câu gần nhất trong 28 ngày
     minN: 8, minDays: 2,                                  // ít hơn thì chưa kết luận
@@ -17512,7 +18238,7 @@ void main(){
   // evs: các câu của một môn, theo thứ tự thời gian
   function levelOf(a, evs, day) {
     // mỗi câu chỉ tính lần đầu trong ngày: thua rồi chơi lại thì bé đã được giảng, tính tiếp sẽ thành giỏi oan
-    const seen = new Set(), normal = evs.filter(e => { const k = e.day + e.id; if (e.src !== 'lesson' || seen.has(k)) return false; seen.add(k); return true; }), at = (d, prev) => { const w = windowOf(normal, d), base = w.slice(-CFG.last), days = nDays(w); return { base, days, status: judge(base, days, prev) }; };
+    const use = srcOf(a.id), seen = new Set(), normal = evs.filter(e => { const k = e.day + e.id; if (!use.includes(e.src) || seen.has(k)) return false; seen.add(k); return true; }), at = (d, prev) => { const w = windowOf(normal, d), base = w.slice(-CFG.last), days = nDays(w); return { base, days, status: judge(base, days, prev) }; };
     let status = 'new';
     for (let k = -CFG.back; k < 0; k++) status = at(add(weekStart(day, k), 6), status).status;
     const now = at(day, status), base = now.base, c = count(base); status = now.status;
@@ -17523,9 +18249,9 @@ void main(){
       ...items(windowOf(evs, day)),
     };
   }
-  const split = evs => { const m = Object.fromEntries(AREAS.map(a => [a.id, []])); for (const e of evs) if (m[e.sub]) m[e.sub].push(e); return m; };
+  const split = (evs, as) => { const m = Object.fromEntries(as.map(a => [a.id, []])); for (const e of evs) if (m[e.sub]) m[e.sub].push(e); return m; };
   const from = day => add(weekStart(day, -CFG.back), -CFG.days);
-  const all = (o = {}) => { const day = o.day || L.today(), m = split(L.events({ from: from(day), to: day })); return AREAS.map(a => levelOf(a, m[a.id], day)); };
+  const all = (o = {}) => { const day = o.day || L.today(), as = areas(), m = split(L.events({ from: from(day), to: day }), as); return as.map(a => levelOf(a, m[a.id], day)); };
 
   // so 2 tuần này với 2 tuần trước đó: chỉ nói lên/xuống khi chênh lệch lớn hơn mức may rủi
   function trend(cur, prev) {
@@ -17539,7 +18265,7 @@ void main(){
   function week(start) {
     const today = L.today(), end = add(start, 6), day = end < today ? end : today;
     const rows = L.daily({ to: day }), inWeek = rows.filter(r => r.day >= start);
-    const span = (id, a, b) => sum(rows.filter(r => r.sub === id && r.src === 'lesson' && r.day >= a && r.day <= b));
+    const span = (id, a, b) => sum(rows.filter(r => r.sub === id && srcOf(id).includes(r.src) && r.day >= a && r.day <= b));
     const areas = all({ day }).map(a => {
       const hist = [-5, -4, -3, -2, -1, 0].map(k => { const s = weekStart(start, k); return { start: s, ...span(a.id, s, add(s, 6)) }; });
       return { ...a, hist, trend: trend(sum(hist.slice(4)), sum(hist.slice(2, 4))) };
@@ -17555,13 +18281,15 @@ void main(){
     return { start, end, areas, days, n: sum(inWeek).n, beaten, first };
   }
 
-  G.skill = { AREAS, CFG, weekStart, all, level: (id, o) => all(o).find(a => a.id === id), week };
+  G.skill = { areas, CFG, weekStart, all, level: (id, o) => all(o).find(a => a.id === id), week };
 })();
 
 // ===== Báo cáo tuần cho ba mẹ (report.js) — mở từ góc phụ huynh, số liệu từ G.skill =====
 (function () {
   const $ = s => document.querySelector(s);
-  const hero = () => (G.state && G.state.heroName) || 'Bum';
+  let kid = 'bum';                                        // đang xem báo cáo của bé nào (không đổi người đang chơi)
+  const hero = () => G.kidName(kid);
+  const inKid = fn => G.asKid(kid, fn);
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const ST = {
     strong: { t: 'Mạnh', i: '💪' }, mid: { t: 'Khá', i: '👍' }, low: { t: 'Đang luyện', i: '🌱' }, weak: { t: 'Cần luyện', i: '🎯' }, new: { t: 'Chưa đủ dữ liệu', i: '⏳' },
@@ -17576,7 +18304,12 @@ void main(){
 #rpt .in{max-width:1280px;min-height:100%;margin:0 auto;padding:14px 28px 12px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
 #rpt button{font:inherit;color:inherit;cursor:pointer}
 #rpt .hd{display:flex;align-items:center;gap:12px}
-#rpt h2{margin:0;font-size:34px;line-height:1.1;flex:1}
+#rpt h2{margin:0;font-size:34px;line-height:1.1}
+#rpt .kd{display:flex;gap:6px;background:#f1e9da;border-radius:20px;padding:5px;margin-right:auto}
+#rpt .kd button{border:0;background:none;border-radius:16px;min-width:120px;height:52px;font-size:25px;font-weight:800;color:#5d5273}
+#rpt .kd .sel{background:#ff7aa2;color:#fff}
+#rpt .ar{max-height:92px}
+#rpt .ls.many{gap:2px}#rpt .ls.many .ar{min-height:50px;padding:1px 12px}
 #rpt .wk{font-size:22px;font-weight:700;min-width:250px;text-align:center}
 #rpt .nb{width:56px;height:56px;border-radius:50%;border:0;background:#f1e9da;font-size:26px;font-weight:800}
 #rpt .nb:disabled{opacity:.35}
@@ -17649,19 +18382,21 @@ void main(){
     if (a.hard.length) h += `<h4>Câu hay sai</h4><div class="ch">${a.hard.slice(0, 3).map(x => `<span>${esc(x.label)}<small>sai ${x.wrong}/${x.n} lần</small></span>`).join('')}</div>`;
     if (a.fixed.length) h += `<h4>Từng sai, giờ đã làm được</h4><div class="ch">${a.fixed.slice(0, 2).map(x => `<span>✓ ${esc(x.label)}</span>`).join('')}</div>`;
     if (a.hist.some(x => x.n)) h += `<h4>Đúng ngay lần đầu, 6 tuần gần đây</h4><div class="hs">${a.hist.map((x, i) => `<div class="${i === 5 ? 'now' : ''}">${x.n ? `${x.ok}/${x.n}<i style="height:${Math.max(3, Math.round(x.ok / x.n * 38))}px"></i>` : ''}<em>${dm(x.start)}</em></div>`).join('')}</div>`;
-    if (SCOPE[a.id]) h += `<p class="sc">${SCOPE[a.id]}</p>`;
+    if (kid === 'bum' && SCOPE[a.id]) h += `<p class="sc">${SCOPE[a.id]}</p>`;
     return h;
   }
 
-  function draw() {
+  const draw = () => inKid(drawNow);
+  function drawNow() {
     const cur = wkOf(0); if (!W || W.start !== start) W = G.skill.week(start);
     const w = W;
     const order = ['weak', 'strong', 'mid', 'new'];
-    if (!sel) sel = w.areas.slice().sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.n - a.n)[0].id;
+    if (!w.areas.length) { box.innerHTML = `<div class="in"><div class="hd"><h2>📊 Tuần học</h2></div></div>`; return; }
+    if (!sel || !w.areas.some(a => a.id === sel)) sel = w.areas.slice().sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.n - a.n)[0].id;
     box.innerHTML = `<div class="in">
-<div class="hd"><h2>📊 Tuần học của ${esc(hero())}</h2><button class="nb" data-go="-1" aria-label="Tuần trước" ${w.first == null || start <= w.first ? 'disabled' : ''}>‹</button><div class="wk">${start === cur ? 'Tuần này, ' : start === wkOf(-1) ? 'Tuần trước, ' : ''}${dm(start)} – ${dm(w.end)}</div><button class="nb" data-go="1" aria-label="Tuần sau" ${start >= cur ? 'disabled' : ''}>›</button><button class="x" data-x>Đóng</button></div>
+<div class="hd"><h2>📊 Tuần học</h2><div class="kd">${G.KIDS.map(k => `<button data-kid="${k}" class="${k === kid ? 'sel' : ''}${k !== kid && G.asKid(k, fresh) ? ' rpt-dot' : ''}">${esc(G.kidName(k))}</button>`).join('')}</div><button class="nb" data-go="-1" aria-label="Tuần trước" ${w.first == null || start <= w.first ? 'disabled' : ''}>‹</button><div class="wk">${start === cur ? 'Tuần này, ' : start === wkOf(-1) ? 'Tuần trước, ' : ''}${dm(start)} – ${dm(w.end)}</div><button class="nb" data-go="1" aria-label="Tuần sau" ${start >= cur ? 'disabled' : ''}>›</button><button class="x" data-x>Đóng</button></div>
 <div class="sum"><div class="say">${esc(headline(w))}${w.beaten ? `<div style="font-size:20px;font-weight:500">Đã thắng ${w.beaten} quái cũ quay lại.</div>` : ''}</div><div class="dy" aria-label="Số câu mỗi ngày">${w.days.map((d, i) => `<div class="${d.n ? 'y' : ''}"><i>${d.n || ''}</i>${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'][i]}</div>`).join('')}</div></div>
-<div class="mn"><div class="ls">${w.areas.map(a => `<button class="ar${a.id === sel ? ' sel' : ''}" data-a="${a.id}"><span class="ic">${a.icon}</span><b>${a.name}</b><span class="tr"><i style="width:${a.status === 'new' ? 0 : a.pct}%"></i></span><span class="nu">${a.status !== 'new' ? a.ok + '/' + a.n : a.n ? a.n + ' câu' : ''}</span><span class="st ${a.status}">${look(a).i} ${look(a).t}</span></button>`).join('')}</div>
+<div class="mn"><div class="ls${w.areas.length > 7 ? ' many' : ''}">${w.areas.map(a => `<button class="ar${a.id === sel ? ' sel' : ''}" data-a="${a.id}"><span class="ic">${a.icon}</span><b>${a.name}</b><span class="tr"><i style="width:${a.status === 'new' ? 0 : a.pct}%"></i></span><span class="nu">${a.status !== 'new' ? a.ok + '/' + a.n : a.n ? a.n + ' câu' : ''}</span><span class="st ${a.status}">${look(a).i} ${look(a).t}</span></button>`).join('')}</div>
 <div class="dt">${detail(w.areas.find(a => a.id === sel))}</div></div>
 <div class="ft">Điểm là số câu đúng ngay lần đầu trong tối đa ${G.skill.CFG.last} câu bài thường gần nhất, không tính câu ôn. Dữ liệu chỉ nằm trong máy này.</div></div>`;
   }
@@ -17669,12 +18404,15 @@ void main(){
   // báo cáo tuần trước còn mới (có dữ liệu, ba mẹ chưa mở) thì hiện chấm đỏ ở nút ⚙️
   const played = s => G.learn.daily({ from: s, to: G.learn.addDays(s, 6) }).length > 0;
   const fresh = () => G.LS.get('reportSeen', '') < wkOf(-1) && played(wkOf(-1));
-  function dot() { const f = fresh(); ['#gearS', '#gearM', '#rptOpen'].forEach(q => { const e = $(q); if (e) e.classList.toggle('rpt-dot', f); }); }
+  function dot() { const f = G.KIDS.some(k => G.asKid(k, fresh)); ['#gearS', '#gearM', '#rptOpen'].forEach(q => { const e = $(q); if (e) e.classList.toggle('rpt-dot', f); }); }
 
-  function open() {
-    const f = fresh();
-    start = f || (!played(wkOf(0)) && played(wkOf(-1))) ? wkOf(-1) : wkOf(0);
-    if (f) G.LS.set('reportSeen', wkOf(-1));
+  function open(k) {
+    kid = G.KIDS.includes(k) ? k : G.KID;
+    inKid(() => {
+      const f = fresh();
+      start = f || (!played(wkOf(0)) && played(wkOf(-1))) ? wkOf(-1) : wkOf(0);
+      if (f) G.LS.set('reportSeen', wkOf(-1));
+    });
     W = null; sel = null; draw(); box.classList.add('on'); box.scrollTop = 0; dot();
   }
 
@@ -17684,11 +18422,12 @@ void main(){
     box.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if ('x' in b.dataset) { box.classList.remove('on'); return; }
+      if (b.dataset.kid) { open(b.dataset.kid); return; }
       if (b.dataset.go) { start = G.skill.weekStart(start, +b.dataset.go); sel = null; } else sel = b.dataset.a;
       draw();
     });
     const head = $('#parent .head');
-    if (head) { const b = document.createElement('button'); b.id = 'rptOpen'; b.textContent = '📊 Báo cáo tuần'; b.onclick = open; head.appendChild(b); }
+    if (head) { const b = document.createElement('button'); b.id = 'rptOpen'; b.textContent = '📊 Báo cáo tuần'; b.onclick = () => open(); head.appendChild(b); }
     document.addEventListener('bum:screen', dot); dot();
     // máy mở suốt qua thứ Hai: xem lại chấm đỏ khi bật màn hình hoặc bấm ⚙️
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { dot(); if (box.classList.contains('on')) { W = null; draw(); } } });
@@ -17904,6 +18643,7 @@ void main(){
       if (!AREAS[def.area]) throw new Error('Mảng lạ: ' + def.area);
       Q.list = Q.list.filter(q => q.id !== def.id); Q.list.push(def);
     },
+    mine: () => Q.list.filter(q => G.forKid(q)),            // nhiệm vụ của bé đang chơi
     get: id => Q.list.find(q => q.id === id),
     // nhiệm vụ ở một mức -> bài chạy được (cùng dạng với bài trong G.LESSONS)
     lesson(id, lv) {
@@ -17916,7 +18656,7 @@ void main(){
       });
       return (lessons[k] = Object.assign(L, { quest: id, level: lv, src: lv === 3 ? 'adv' : 'quest', side: true }));
     },
-    phrases: only => [...new Set([REASK, GLOW, DONE, LOOK, TICK, 'Con làm lại nhé.', ...Q.list.filter(q => !only || q.id === only).flatMap(q => [q.title, ...[1, 2, 3].flatMap(l => Q.lesson(q.id, l).phrases())])].map(G.norm))],
+    phrases: only => [...new Set([REASK, GLOW, DONE, LOOK, TICK, 'Con làm lại nhé.', ...Q.mine().filter(q => !only || q.id === only).flatMap(q => [q.title, ...[1, 2, 3].flatMap(l => Q.lesson(q.id, l).phrases())])].map(G.norm))],
   };
   G.addPhrases(() => Q.phrases());
 })();
@@ -26602,8 +27342,9 @@ button.VUO-ic{box-shadow:0 7px 0 #ff7a1a;border-color:#ff7a1a}
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 
   // ---------- trạng thái: bum_quest = { day, picks: [{ id, lv, why, stars }], best: { 'nua1': 3 }, last: { nua: 'YYYY-MM-DD' } }
-  let st = obj(LS.get('quest', {})), fake = {};    // fake: sức học giả, chỉ dùng ở bản chơi thử
-  st = { day: st.day || '', picks: Array.isArray(st.picks) ? st.picks : [], best: obj(st.best), last: obj(st.last), sig: st.sig };
+  let st, fake = {};                               // fake: sức học giả, chỉ dùng ở bản chơi thử
+  const load = () => { const o = obj(LS.get('quest', {})); st = { day: o.day || '', picks: Array.isArray(o.picks) ? o.picks : [], best: obj(o.best), last: obj(o.last), sig: o.sig }; };
+  load(); document.addEventListener('bum:kid', () => { load(); run = null; close(); });
   const save = () => LS.set('quest', st);
 
   function levels() {
@@ -26622,7 +27363,7 @@ button.VUO-ic{box-shadow:0 7px 0 #ff7a1a;border-color:#ff7a1a}
   function choose(a, day, used) {
     const recent = id => (st.last[id] && st.last[id] > L.addDays(day, -REST) ? 1 : 0);
     const rank = def => [recent(def.id), a.status === 'strong' ? 0 : -need(def, a), seedOf(day + def.id)];
-    const list = Q.list.filter(q => q.area === a.id && !used.has(q.id)).map(q => [q, rank(q)])
+    const list = Q.mine().filter(q => q.area === a.id && !used.has(q.id)).map(q => [q, rank(q)])
       .sort(([, x], [, y]) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]);
     if (!list.length) return null;
     const id = list[0][0].id, passed = (st.best[id + 1] || 0) >= 2;
@@ -26642,7 +27383,7 @@ button.VUO-ic{box-shadow:0 7px 0 #ff7a1a;border-color:#ff7a1a}
     return out;
   }
   function today() {
-    const d = L.today(), good = st.picks.length && st.picks.every(p => p && Q.get(p.id) && Q.LEVELS[p.lv] && WHY[p.why]);
+    const d = L.today(), good = st.picks.length && st.picks.every(p => p && Q.get(p.id) && G.forKid(Q.get(p.id)) && Q.LEVELS[p.lv] && WHY[p.why]);
     // bản chơi thử: nạp dữ liệu mẫu hoặc xoá thì chọn lại ngay, không đợi hôm sau
     const sig = window.BUM_TRIAL ? levels().map(a => a.id + a.status).join() : '';
     if (st.day !== d || !good || (st.sig || '') !== sig) { st.day = d; st.sig = sig; st.picks = pick(d); save(); }
@@ -26721,7 +27462,7 @@ button.VUO-ic{box-shadow:0 7px 0 #ff7a1a;border-color:#ff7a1a}
       const s = L.SUBJECTS[id], h = G.el('h3', '', `<span>${s.icon} ${s.name}</span>`), opts = [['', 'Thật'], ['weak', 'Yếu'], ['mid', 'Vừa'], ['strong', 'Mạnh']].map(([v, name]) => [v, btn('', name, `${s.name}: ${name}`, () => { if (v) fake[id] = v; else delete fake[id]; paint(); })]);
       const paint = () => opts.forEach(([v, b]) => b.classList.toggle('sel', (fake[id] || '') === v));
       h.append(...opts.map(o => o[1])); paint(); all.appendChild(h);
-      for (const q of Q.list.filter(x => x.area === id)) {
+      for (const q of Q.mine().filter(x => x.area === id)) {
         const p = G.el('p', '', `<span>${q.icon}</span><b>${q.title}</b>`);
         for (const lv of [1, 2, 3]) p.appendChild(btn('', Q.LEVELS[lv], `${q.title}: ${Q.LEVELS[lv]}`, () => play(q.id, lv)));
         all.appendChild(p);
@@ -26729,7 +27470,7 @@ button.VUO-ic{box-shadow:0 7px 0 #ff7a1a;border-color:#ff7a1a}
     }
   }
 
-  G.mapSide({ id: 'quest', order: 2, icon: '📜', label: 'Nhiệm vụ', show: () => Q.list.length > 0, count: left, call: () => left() > 0, tap: open });
+  G.mapSide({ id: 'quest', order: 2, icon: '📜', label: 'Nhiệm vụ', show: () => Q.mine().length > 0, count: left, call: () => left() > 0, tap: open });
   G.addPhrases(() => Object.values(T));
   G.quests = { open, close, today, left, play, pick, T, _fake: f => { fake = f; st.day = ''; }, get state() { return st; } };
 })();
@@ -26741,12 +27482,12 @@ button.VUO-ic{box-shadow:0 7px 0 #ff7a1a;border-color:#ff7a1a}
   const G = window.G, Q = G.Q, L = G.learn, $ = s => document.querySelector(s);
   const MIX = 'mix';                                // bài ôn trộn nhiều môn, hoặc bài chưa khai báo kho câu hỏi
   const FIX = { launch: [MIX], story: ['kn', 'tv'] };   // chỗ kho câu hỏi không nói đủ: launch trộn câu của 5 đảo; story vừa nhớ truyện vừa kể
-  const COL = { tv: '#ffd3df', phonics: '#ffe2b0', en: '#cdeaff', so: '#d9f3c4', toan: '#fff0a6', kh: '#c9f2e6', kn: '#e4d8ff', mix: '#e6e1ee' };
+  const COL = { tv: '#ffd3df', phonics: '#ffe2b0', en: '#cdeaff', so: '#d9f3c4', toan: '#fff0a6', kh: '#c9f2e6', kn: '#e4d8ff', rb: '#cfd8e6', ve: '#ffd9c2', mix: '#e6e1ee' };
   const SAY = {
-    tv: 'Môn tiếng Việt.', phonics: 'Môn ghép âm tiếng Anh.', en: 'Môn tiếng Anh.', so: 'Môn số học.', toan: 'Môn toán.', kh: 'Môn khoa học.', kn: 'Môn kỹ năng.', mix: 'Ôn tập nhiều môn.',
+    tv: 'Môn tiếng Việt.', phonics: 'Môn ghép âm tiếng Anh.', en: 'Môn tiếng Anh.', so: 'Môn số học.', toan: 'Môn toán.', kh: 'Môn khoa học.', kn: 'Môn kỹ năng.', rb: 'Môn robot.', ve: 'Môn vẽ.', mix: 'Ôn tập nhiều môn.',
   };
   const T = { home: 'Con muốn chơi môn nào?', pick: 'Con chọn một trò nhé.' };
-  const SUBS = G.skill.AREAS.map(a => ({ id: a.id, name: a.name, icon: a.icon })).concat({ id: MIX, name: 'Ôn tập', icon: '🚀' });
+  const subs = () => G.skill.areas().map(a => ({ id: a.id, name: a.name, icon: a.icon })).concat({ id: MIX, name: 'Ôn tập', icon: '🚀' });
 
   function subsOf(l) {
     if (FIX[l.id]) return FIX[l.id];
@@ -26755,8 +27496,8 @@ button.VUO-ic{box-shadow:0 7px 0 #ff7a1a;border-color:#ff7a1a}
     return s.length ? s : [MIX];
   }
   function games(sub) {
-    const les = G.LESSONS.map(l => ({ l, s: subsOf(l) })).filter(x => x.s.includes(sub)).sort((a, b) => a.s.indexOf(sub) - b.s.indexOf(sub) || (a.l.chapter || 1) - (b.l.chapter || 1)).map(x => x.l);
-    return { les, quests: Q.list.filter(q => q.area === sub) };
+    const les = G.LESSONS.filter(l => G.forKid(l)).map(l => ({ l, s: subsOf(l) })).filter(x => x.s.includes(sub)).sort((a, b) => a.s.indexOf(sub) - b.s.indexOf(sub) || (a.l.chapter || 1) - (b.l.chapter || 1)).map(x => x.l);
+    return { les, quests: Q.mine().filter(q => q.area === sub) };
   }
   const best = (id, lv) => (G.quests.state.best || {})[id + lv] || 0;
   const levelOf = id => (best(id, 1) < 2 ? 1 : best(id, 2) < 2 ? 2 : 3);     // đạt 2 sao thì lần sau lên mức kế
@@ -26770,6 +27511,7 @@ button.VUO-ic{box-shadow:0 7px 0 #ff7a1a;border-color:#ff7a1a}
 #lib .lb-s{border-radius:34px;border:6px solid #2b2140;box-shadow:0 8px 0 #2b2140;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:37px;font-weight:900;line-height:1.2}
 #lib .lb-s .i{font-size:104px;line-height:1.2}
 #lib .lb-s small{font-size:23px;font-weight:700;color:#5d5273}
+#lib .many .lb-s{font-size:31px}#lib .many .lb-s .i{font-size:88px}
 #lib .lb-list{flex:1;min-height:0;overflow:auto;touch-action:pan-y;padding:0 4px 10px}
 #lib h3{margin:6px 0 8px;font-size:26px}
 #lib .lb-g{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:12px}
@@ -26797,10 +27539,12 @@ button.VUO-ic{box-shadow:0 7px 0 #ff7a1a;border-color:#ff7a1a}
   }
   function home() {
     const g = G.el('div', 'lb-home');
-    for (const s of SUBS) {
+    for (const s of subs()) {
       const { les, quests } = games(s.id), n = les.length + quests.length; if (!n) continue;
       const b = btn('lb-s', `<span class="i">${s.icon}</span>${s.name}<small>${n} trò chơi</small>`, s.name, () => subject(s)); b.dataset.sub = s.id; b.style.background = COL[s.id] || COL.mix; g.append(b);
     }
+    g.style.gridTemplateColumns = `repeat(${Math.max(2, Math.ceil(g.children.length / 2))},1fr)`;
+    if (g.children.length > 8) g.classList.add('many');
     frame('📚 Chọn môn học').append(g); G.say(T.home);
   }
   function subject(s) {
@@ -26818,8 +27562,47 @@ button.VUO-ic{box-shadow:0 7px 0 #ff7a1a;border-color:#ff7a1a}
   function open() { window.__shell.show('lib'); home(); }
 
   document.head.append(G.el('style', '', CSS));
-  G.addPhrases(() => [...Object.values(SAY), ...Object.values(T), ...G.LESSONS.map(l => l.title)]);
-  G.library = { open, games, subsOf, SUBS };
+  G.addPhrases(() => [...Object.values(SAY), ...Object.values(T), ...G.LESSONS.filter(l => G.forKid(l)).map(l => l.title)]);
+  G.library = { open, games, subsOf, subs };
+})();
+
+// ===== Màn chọn trò của Bean: G.beanHome(el, { just }) vẽ vào khung trống phủ kín màn =====
+// Chừa 110px trên cùng cho hàng nút chung và góc trái dưới 130x130 cho nút ôn bài.
+(function () {
+  const ORDER = ['be_animals', 'be_colors', 'be_food', 'be_count', 'be_body', 'be_moo', 'be_shapes', 'be_feel', 'be_hide', 'be_size', 'be_need', 'be_home'];
+  const CSS = `
+.BH{position:absolute;inset:0;overflow:hidden;font-family:"Baloo 2","Nunito",Arial,sans-serif;color:#2b2140}
+.BH>svg{position:absolute;inset:0;width:100%;height:100%}
+.BH-g{position:absolute;left:176px;right:26px;top:112px;bottom:14px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:16px 20px}
+.BH-t{position:relative;border-radius:40px;border:6px solid #2b2140;box-shadow:0 9px 0 rgba(43,33,64,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;min-width:0;min-height:0;transition:transform .1s}
+.BH-t:active{transform:translateY(6px)}
+.BH-t svg.a{height:min(16.5vh,136px);width:min(16.5vh,136px);overflow:visible}
+.BH-t span{font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap}
+.BH-t b{position:absolute;right:-8px;top:-14px;font-size:44px;line-height:1}
+.BH-t.next{animation:BH-n 1.300s ease-in-out infinite}
+.BH-t.just b{animation:BH-s .9s}
+.BH-h{position:absolute;left:8px;top:190px;width:156px;pointer-events:none}
+.BH-h svg{width:100%;overflow:visible}
+@keyframes BH-n{50%{transform:scale(1.045);box-shadow:0 9px 0 rgba(43,33,64,.85),0 0 0 14px rgba(255,210,63,.95)}}
+@keyframes BH-s{0%{transform:scale(6);opacity:0}}`;
+  G.beanHome = (box, o = {}) => {
+    const keys = (G.state && G.state.keys) || [], by = Object.fromEntries(G.BK.games.map(g => [g.id, g]));
+    const list = [...ORDER, ...G.BK.games.map(g => g.id).filter(i => !ORDER.includes(i))].map(i => by[i]).filter(Boolean);
+    // trò gợi ý: trò đầu tiên chưa chơi; chơi hết rồi thì đổi theo ngày
+    const next = list.find(g => !keys.includes(g.id)) || list[new Date().getDate() % list.length];
+    box.innerHTML = '';
+    const r = G.el('div', 'BH', G.BK.meadow()); r.prepend(G.el('style', null, CSS));
+    r.appendChild(G.el('div', 'BH-h', G.BK.body('happy')));
+    const g = G.el('div', 'BH-g'); r.appendChild(g);
+    let gone = false;
+    for (const x of list) {
+      const b = G.el('button', 'BH-t' + (x === next ? ' next' : '') + (x.id === o.just ? ' just' : ''), `${G.BK.svg(x.art).replace('<svg ', '<svg class="a" ')}<span>${x.title}</span>${keys.includes(x.id) ? '<b>⭐</b>' : ''}`);
+      b.style.background = x.color; b.dataset.id = x.id;
+      b.onclick = () => { if (gone) return; gone = true; G.sfx('tap'); window.__shell.runLesson(x.lesson); };
+      g.appendChild(b);
+    }
+    box.appendChild(r);
+  };
 })();
 </script>
 <script>
@@ -26869,6 +27652,7 @@ function hero(mood = 'happy') { return svg('hero', S.look, { mood }) || '<div st
 
 // ---------- lines (đọc)
 const L = {
+  beanHello: () => `Chào ${S.heroName}! Hôm nay mình cùng chơi nhé!`,
   hello: () => `Chào ${S.heroName}! ${S.heroName} và ${S.sibName} cùng đi giải cứu bạn ${S.friendName} nào!`,
   story1: () => `Một ngày đẹp trời, ${S.heroName}, ${S.sibName}, bạn ${S.friendName} và khủng long Đốm đang chơi ở đồng cỏ.`,
   story2: () => `Bỗng Quái Mây Nghịch Ngợm bay tới và mang bạn ${S.friendName} lên lâu đài trên mây!`,
@@ -26888,9 +27672,10 @@ const L = {
 };
 G.shellPhrases = () => {
   const out = [];
+  if (G.KID === 'bean') return [L.beanHello(), ...G.LESSONS.filter(l => G.forKid(l)).map(l => l.title)];
   for (const k of ['hello', 'story1', 'story2', 'story3', 'story4', 'creator', 'map', 'locked', 'gotKey', 'allKeys', 'rescue1', 'rescue2', 'rescue3', 'rescue4', 'mapDone']) out.push(L[k]());
   for (const st of STATIONS) out.push(st.name);
-  for (const l of (G.LESSONS || [])) if (l.title) out.push(l.title);
+  for (const l of (G.LESSONS || [])) if (l.title && G.forKid(l)) out.push(l.title);
   out.push(...Object.values(L.outfit), 'Đẹp quá!', 'Chụp ảnh mặt con nào!', 'Vùng này đang được xây, con chọn vùng khác nhé.');
   return out;
 };
@@ -26927,26 +27712,31 @@ function confetti(host, n = 90) {
 
 // ---------- splash
 function drawSplash() {
-  $('#tName').textContent = S.heroName; $('#tSib').textContent = S.sibName; $('#tFr').textContent = S.friendName;
+  $('#tName').textContent = G.kidName('bum'); $('#tSib').textContent = G.kidName('bean'); $('#tFr').textContent = S.friendName;
   bg($('#bgSplash'), 'home');
-  if (!K3.spdino) $('#cDino').innerHTML = svg('dino', { mood: 'happy' }) || '<div style="font-size:120px">🦖</div>';
-  if (!K3.sphero) $('#cHero').innerHTML = hero('cheer');
-  if (!K3.spsibling) $('#cSib').innerHTML = svg('sibling', { mood: 'happy' }) || '<div style="font-size:100px">👶</div>';
-  for (const id of ['#cDino', '#cHero', '#cSib']) { const s = $(id + ' svg'); if (s) { s.style.height = id === '#cSib' ? '190px' : '250px'; s.style.width = 'auto'; } }
-  if (K3.on) {
-    for (const [id, kind, w, h, anim] of [['#cHero', 'hero', 230, 290, 'wave'], ['#cSib', 'sibling', 170, 220, 'idle'], ['#cDino', 'dino', 210, 250, 'idle']]) {
-      const el = $(id); if (K3['sp' + kind]) { if (kind === 'hero') K3.sphero.setLook(S.look); continue; }
-      el.style.position = 'relative'; el.style.width = w + 'px'; el.style.height = h + 'px';
-      k3(el, 'sp' + kind, kind, kind === 'hero' ? S.look : undefined, 'happy', anim);
-    }
-  }
+  // mỗi bé một ô: hình, tên và sao trong ngăn của bé đó
+  document.querySelectorAll('#splash .kid').forEach(b => {
+    const k = b.dataset.kid, kind = k === 'bum' ? 'hero' : 'sibling', el = b.querySelector('.pic');
+    const { look, stars } = G.asKid(k, () => { const s = G.LS.get('state', {}); return { look: s.look, stars: s.stars || 0 }; });
+    b.querySelector('.nm').textContent = G.kidName(k); b.querySelector('.st').textContent = '⭐ ' + stars;
+    b.setAttribute('aria-label', G.kidName(k) + ' chơi');
+    if (K3['sp' + k]) { K3['sp' + k].setLook(look); return; }
+    if (K3.on) { try { el.innerHTML = ''; K3['sp' + k] = KID3D.mount(el, { kind, look, mood: 'happy', anim: k === 'bum' ? 'wave' : 'idle', zoom: 1.12, raw: true }); return; } catch (e) { console.warn(e); } }
+    el.innerHTML = svg(kind + 'Raw', ...(k === 'bum' ? [look || ART.DEFAULT_LOOK] : []), { mood: 'happy' }) || '<div style="font-size:200px">🧒</div>';
+  });
 }
-let audioReady = false;
-$('#play').onclick = async () => {
-  G.sfx('tap');
-  if (!audioReady) { audioReady = true; $('#play').textContent = '⏳'; await G.loadAudio(); $('#play').textContent = '▶'; }
-  if (!G.LS.get('seenStory', false)) startStory(); else { goMap(); G.say(L.hello()); }
-};
+let entering = false;
+document.querySelectorAll('#splash .kid').forEach(b => { b.onclick = async () => {
+  if (entering) return; entering = true;
+  G.sfx('tap'); G.setKid(b.dataset.kid);
+  $('#splash').classList.add('wait'); b.classList.add('go');
+  await G.loadAudio();
+  $('#splash').classList.remove('wait'); b.classList.remove('go'); entering = false;
+  if (G.KID === 'bean') { goMap(); G.say(L.beanHello()); }
+  else if (!G.LS.get('seenStory', false)) startStory(); else { goMap(); G.say(L.hello()); }
+}; });
+function chooseKid() { G.stop(); stopHint(); mapTok++; drawSplash(); show('splash'); }
+$('#kidBtn').onclick = () => { if ($('#map').classList.contains('lift') || (window.W3D && W3D.ok && G.KID === 'bum' && W3D.busy)) return; G.sfx('tap'); chooseKid(); };
 
 // ---------- story
 let sStep = 0, sToken = 0;
@@ -27085,7 +27875,7 @@ function drawSide() {
   const box = $('#mapSide'); box.innerHTML = '';
   for (const b of G.SIDE) {
     try {
-      if (b.show && !b.show()) continue;
+      if (!G.forKid(b, 'both') || (b.show && !b.show())) continue;
       const n = b.count ? b.count() : 0, e = document.createElement('button');
       e.className = 'mside' + (b.call && b.call() ? ' call' : ''); e.dataset.id = b.id; e.setAttribute('aria-label', b.label);
       e.innerHTML = `${typeof b.icon === 'function' ? b.icon() : b.icon}${n ? `<span class="n">${n}</span>` : ''}<span class="t">${b.label}</span>`;
@@ -27097,7 +27887,9 @@ function drawSide() {
 function goMap(opt = {}) {
   G.curLesson = null; if (G.learn) G.learn.clear();
   const tok = ++mapTok;
+  $('#map').classList.toggle('bean', G.KID === 'bean'); $('#kidBtn span').textContent = S.heroName;
   show('map'); drawSide();
+  if (G.KID === 'bean') return goBean();
   const u3 = use3D();
   $('#map').classList.toggle('w3d', u3);
   drawChNav();
@@ -27137,6 +27929,17 @@ function goMap(opt = {}) {
     }
     armHint();
   })();
+}
+// Màn của Bean: G.beanHome(el, { just }) ở bean_home.js; chưa có file đó thì xếp ô vuông
+function goBean() {
+  const el = $('#beanHome'), just = pendingKey; pendingKey = null;
+  $('#starN').textContent = S.stars; $('#map').classList.remove('w3d', 'lift');
+  if (G.beanHome) { try { G.beanHome(el, { just }); return; } catch (e) { console.warn('beanHome', e); } }
+  const box = G.el('div', 'bh0');
+  G.LESSONS.filter(l => G.forKid(l)).sort((a, b) => (a.order || 99) - (b.order || 99)).forEach(l => {
+    const b = G.el('button', '', `<span>${l.icon || '⭐'}</span>${l.title}`); b.onclick = () => { G.sfx('tap'); runLesson(l); }; box.append(b);
+  });
+  el.replaceChildren(box);
 }
 function goMap3D(opt, tok, m) {
   const { ni, all, rescued, target, from, flyIdx } = m;
@@ -27492,7 +28295,8 @@ function runLesson(les) {
   const my = ++runTok;
   curLesson = les; G.curLesson = les.id; show('lesson');
   const stage = $('#stage'); stage.innerHTML = ''; stage.className = '';
-  const bt = (f, ...a) => { try { if (G.battle && G.battle[f]) return G.battle[f](...a); } catch (e) { console.warn('battle', e); } };
+  const calm = les.kid === 'bean' && !les.battle;                 // bài của bé 3 tuổi: không trận đánh, không mất tim, không trừ sao
+  const bt = (f, ...a) => { try { if (!calm && G.battle && G.battle[f]) return G.battle[f](...a); } catch (e) { console.warn('battle', e); } };
   G.hush = false;
   if (G.learn) { G.learn.clear(); G.learn.src = les.src || 'lesson'; }
   const lose = () => { G.hush = true; G.stop(); stage.innerHTML = ''; runLesson(les); };
@@ -27515,16 +28319,17 @@ async function reward(les, stars) {
   const title = G.PRAISE[Math.floor(Math.random() * G.PRAISE.length)];
   $('#rTitle').textContent = title;
   const t = $('#rTitle'); t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
-  const go = $('#rGo'); go.classList.remove('show');
+  const go = $('#rGo'); go.classList.remove('show'); go.textContent = G.KID === 'bean' ? 'Chơi tiếp ➜' : 'Về bản đồ ➜';
   const key = $('#rKey'), slot = $('#rSlot');
   key.className = 'keybig'; slot.className = 'kslot';
-  key.style.display = slot.style.display = first ? '' : 'none';
+  const showKey = first && G.KID === 'bum';                        // Bean chưa có cổng khoá nên chỉ nhận sao
+  key.style.display = slot.style.display = showKey ? '' : 'none';
   $('#rStars').innerHTML = [0, 1, 2].map(() => '<span>⭐</span>').join('');
-  $('#rStars').style.top = first ? '' : '46%';
+  $('#rStars').style.top = showKey ? '' : '46%';
   G.sfx('win'); confetti($('#confetti'));
-  const voice = G.say([title, ...(first ? [L.gotKey()] : [])]);
+  const voice = G.say([title, ...(showKey ? [L.gotKey()] : [])]);
   const anim = (async () => {
-    if (first) {
+    if (showKey) {
       await wait(250); if (tok !== rTok) return;
       void key.offsetWidth; key.classList.add('in');
       await wait(1400); if (tok !== rTok) return;
@@ -27545,7 +28350,7 @@ async function reward(les, stars) {
 $('#rGo').onclick = () => { if (!$('#rGo').classList.contains('show')) return; G.sfx('tap'); rTok++; goMap(); };
 
 // ---------- parent gate + settings
-let holdT = null, holdStart = 0;
+let holdT = null, holdStart = 0, pBack = null;       // pBack: bé đang chơi lúc mở cài đặt, đóng thì trả lại
 function openGate() { $('#gate').style.display = 'flex'; }
 const hb = $('#holdBtn');
 hb.addEventListener('pointerdown', () => { cancelAnimationFrame(holdT); holdStart = Date.now(); const tick = () => { const p = Math.min(1, (Date.now() - holdStart) / 2000); hb.querySelector('i').style.height = p * 100 + '%'; if (p >= 1) { $('#gate').style.display = 'none'; hb.querySelector('i').style.height = 0; openParent(); } else holdT = requestAnimationFrame(tick); }; tick(); });
@@ -27554,27 +28359,40 @@ hb.addEventListener('pointerup', cancelHold); hb.addEventListener('pointerleave'
 $('#gate').addEventListener('click', e => { if (e.target.id === 'gate') $('#gate').style.display = 'none'; });
 $('#gearS').onclick = $('#gearM').onclick = () => { G.sfx('tap'); openGate(); };
 function openParent() {
-  stopHint();
-  $('#pHero').value = S.heroName; $('#pSib').value = S.sibName; $('#pFr').value = S.friendName;
+  stopHint(); if (!pBack) pBack = G.KID;
+  $('#pHero').value = G.kidName('bum'); $('#pSib').value = G.kidName('bean');
+  document.querySelectorAll('#pKid button').forEach(b => { b.classList.toggle('sel', b.dataset.v === G.KID); b.textContent = G.kidName(b.dataset.v); });
+  $('#pBum').style.display = $('#pPhotoDel').style.display = G.KID === 'bum' ? '' : 'none';
+  $('#pReset').textContent = `${S.heroName} chơi lại từ đầu`; $('#pFr').value = S.friendName;
   document.querySelectorAll('#pPair button').forEach(b => b.classList.toggle('sel', b.dataset.v === S.pair));
   document.querySelectorAll('#pWait button').forEach(b => b.classList.toggle('sel', (b.dataset.v === '1') === G.WAIT_ON));
   $('#parent').classList.add('on');
 }
+const pNames = () => G.setNames($('#pHero').value.trim() || 'Bum', $('#pSib').value.trim() || 'Bean', $('#pFr').value.trim() || 'Miu');
+$('#pKid').onclick = e => { const b = e.target.closest('button'); if (!b) return; pNames(); G.setKid(b.dataset.v); openParent(); };
 $('#pPair').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.pair = b.dataset.v; G.save(); openParent(); };
 $('#pWait').onclick = e => { const b = e.target.closest('button'); if (!b) return; G.WAIT_ON = b.dataset.v === '1'; G.LS.set('wait', G.WAIT_ON); openParent(); };
 $('#pPhotoDel').onclick = () => { S.look.faceImg = null; G.save(); drawSplash(); };
-$('#pReset').onclick = () => { S.keys = []; S.stars = 0; trial3.clear(); flown3 = false; lastSpot3 = null; G.save(); G.LS.set('seenStory', false); G.LS.set('rescued', false); lastSpot = null; $('#parent').classList.remove('on'); drawSplash(); show('splash'); };
+$('#pReset').onclick = () => { pBack = null; S.keys = []; S.stars = 0; trial3.clear(); flown3 = false; lastSpot3 = null; G.save(); G.LS.set('seenStory', false); G.LS.set('rescued', false); lastSpot = null; $('#parent').classList.remove('on'); drawSplash(); show('splash'); };
 $('#pClose').onclick = () => {
-  S.heroName = $('#pHero').value.trim() || 'Bum'; S.sibName = $('#pSib').value.trim() || 'Bean'; S.friendName = $('#pFr').value.trim() || 'Miu'; G.save();
+  pNames(); if (pBack) G.setKid(pBack); pBack = null;
   $('#parent').classList.remove('on'); drawSplash();
   if ($('#map').classList.contains('on')) goMap({ instant: true });
 };
-G.WAIT_ON = G.LS.get('wait', true);
+// những gì màn hình giữ trong bộ nhớ thì nạp lại khi đổi bé
+function readKid() {
+  G.WAIT_ON = G.LS.get('wait', true);
+  mapCh = [2, 3].includes(G.LS.get('mapCh', 1)) ? G.LS.get('mapCh', 1) : 1;
+  lastSpot = lastSpot2 = lastSpot3 = pendingKey = null; badgeNew = flown3 = false; trial3.clear();
+}
+document.addEventListener('bum:kid', readKid);
+readKid();
 
-if (window.ART && ART.DEFAULT_LOOK && !G.LS.get('state', null)) { S.look = Object.assign({}, ART.DEFAULT_LOOK); }
+if (window.ART && ART.DEFAULT_LOOK) G.DEFAULT_LOOK = ART.DEFAULT_LOOK;
+if (window.ART && ART.DEFAULT_LOOK && G.KID === 'bum' && !G.LS.get('state', null)) { S.look = Object.assign({}, ART.DEFAULT_LOOK); }
 drawSplash();
 $('#libBtn').onclick = () => { G.sfx('tap'); G.library.open(); };                 // thư viện theo môn: library.js
-window.__shell = { drawSide, playFinale, openLib: () => G.library.open(), openParent, openGate, goMap, openCreator, startStory, runLesson, reward, show, RESCUE, STORY, armHint, firework, fireworks };
+window.__shell = { chooseKid, drawSide, playFinale, openLib: () => G.library.open(), openParent, openGate, goMap, openCreator, startStory, runLesson, reward, show, RESCUE, STORY, armHint, firework, fireworks };
 addEventListener('unhandledrejection', e => { if (e.reason === 'quit') e.preventDefault(); });   // bấm 🏠 giữa lúc bài đang giảng: bài dừng bằng throw 'quit', không phải lỗi
 window.__ready = true;
 }
