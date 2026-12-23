@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 /* Bean: màn riêng nằm trong #map, dùng chung hàng nút trên cùng */
 #beanHome{position:absolute;inset:0;display:none;z-index:1}
 #map.bean #beanHome{display:block}
-#map.bean #spots,#map.bean #me,#map.bean #hand,#map.bean .chNav,#map.bean #doneBadge,#map.bean .w3host,#map.bean .w3reg,#map.bean #bgMap,#map.bean #keyRow{display:none!important}
+#map.bean>*:not(#beanHome):not(#mapSide):not(.top),#map.bean #keyRow{display:none!important}
 #map.bean #toCreator{visibility:hidden}
 #kidBtn{font-size:22px;font-weight:900;line-height:1.05;flex-direction:column}
 #kidBtn i{font-style:normal;font-size:34px;line-height:1}
@@ -1510,7 +1510,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   };
   // audio_chung.json: câu chung mà cả Bean cũng cần (khen, tủ đồ, bản đồ…), để Bean vào chơi không phải đợi giọng bài của Bum
   G.AUDIO_FILES = {
-    bum: [['audio1.json', 'audio2.json', 'audio3.json', 'audio8.json'], ['audio4.json', 'audio5.json']],
+    bum: [['audio1.json', 'audio2.json', 'audio3.json', 'audio8.json'], ['audio7.json', 'audio4.json', 'audio5.json']],
     bean: [['audio_chung.json', 'audio_bean.json'], []],
   };
   const loads = {};
@@ -18355,7 +18355,7 @@ void main(){
   let W = null, start = '', sel = null, box;
   const dm = day => { const [, m, d] = day.split('-').map(Number); return d + '/' + m; };
   const today = () => G.learn.today(), wkOf = k => G.skill.weekStart(today(), k);
-  const title = id => { const l = (G.LESSONS || []).find(x => x.id === id); return l ? l.title : id; };
+  const title = id => { const l = (G.LESSONS || []).find(x => x.id === id) || (G.Q && G.Q.get(id.replace(/^q_/, ''))); return l ? l.title : id; };
   const list = a => a.map(x => x.name).join(', ').replace(/, ([^,]*)$/, ' và $1');
 
   function headline(w) {
@@ -18509,6 +18509,7 @@ void main(){
     };
     const wireEar = (b, st, all, replay) => { b.ear.onclick = b.safe(async () => { if (st.busy || c.tooFast(all())) return; st.busy = true; c.lock(all(), true); await replay(); st.busy = false; c.open(all()); }); };
 
+    // q.quick: chạm liên tiếp nhiều vật (nối số) thì không chờ 0,6 giây giữa hai vật.
     // Chạm vào vật trong cảnh. q.targets: [{ el, ok, ... }]; phải tìm hết các vật ok. q.reshuffle(): đổi chỗ sau lần sai đầu (nên có).
     x.tap = async q => {
       need(q); track(q);
@@ -18526,7 +18527,7 @@ void main(){
           if (q.found) await q.found(t);
           if (!next()) { b.finish(); return; }
           guided = false; here = 0;
-          st.busy = false; c.open(all()); return;
+          st.busy = false; if (q.quick) c.lock(all(), false); else c.open(all()); return;
         }
         if (guided) { G.sfx('wrong'); c.retrigger(t.el, 'bad'); return; }
         st.busy = true; wrong++; here++; c.lock(all(), true); c.retrigger(t.el, 'bad');
@@ -18659,6 +18660,266 @@ void main(){
     phrases: only => [...new Set([REASK, GLOW, DONE, LOOK, TICK, 'Con làm lại nhé.', ...Q.mine().filter(q => !only || q.id === only).flatMap(q => [q.title, ...[1, 2, 3].flatMap(l => Q.lesson(q.id, l).phrases())])].map(G.norm))],
   };
   G.addPhrases(() => Q.phrases());
+})();
+
+// ===== Đồ dùng chung cho trò Robot và Vẽ (G.XK) — nạp sau quest_0kit.js, trước các file quest_<id>.js =====
+// Màu, hình robot lắp ghép, hai phông nền, và cách chơi "tô theo nét" (XK.trace).
+// Lời dặn trong các trò này luôn ngắn, mỗi lần một việc; việc nhiều bước thì hiện từng bước.
+(function () {
+  const K = '#2b2140', S = G.learn.SUBJECTS;
+  S.rb = S.rb || { name: 'Robot', icon: '🤖' }; S.ve = S.ve || { name: 'Vẽ', icon: '🎨' };
+  Object.assign(G.learn.SKILLS, {
+    'rb.nghe': 'Nghe lệnh, lắp robot', 'rb.lenh': 'Ra lệnh từng bước', 'rb.lap': 'Lệnh lặp lại', 'rb.loi': 'Tìm lệnh sai', 'rb.neu': 'Lệnh nếu, thì', 'rb.mach': 'Mạch điện',
+    've.net': 'Tô nét, viết chữ', 've.hinh': 'Vẽ từ hình cơ bản', 've.doixung': 'Vẽ nửa đối xứng', 've.noi': 'Nối số thành hình', 've.mau': 'Pha màu',
+  });
+  const COL = {
+    do: { h: '#ff5c6c', t: 'màu đỏ', en: 'red' }, vang: { h: '#ffd23f', t: 'màu vàng', en: 'yellow' }, duong: { h: '#3f8fff', t: 'màu xanh dương', en: 'blue' },
+    la: { h: '#4fc46a', t: 'màu xanh lá', en: 'green' }, cam: { h: '#ff9a3d', t: 'màu cam', en: 'orange' }, tim: { h: '#9a63e0', t: 'màu tím', en: 'purple' },
+    hong: { h: '#ff9fc8', t: 'màu hồng', en: 'pink' }, nau: { h: '#9a6238', t: 'màu nâu', en: 'brown' }, trang: { h: '#ffffff', t: 'màu trắng', en: 'white' },
+    den: { h: '#33303f', t: 'màu đen', en: 'black' }, xam: { h: '#a3a3b0', t: 'màu xám', en: 'grey' }, nhat: { h: '#a9d6ff', t: 'màu xanh nhạt', en: 'light blue' },
+  };
+
+  // robot lắp ghép, khung 200x260. r: { head: tron|vuong|tam, hc, eyes 0..3, body: khoá màu | null, base: banh|chan|xich | null, ant 0..2, arm: kep|tay | null }
+  const st = `stroke="${K}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"`;
+  const ghost = `fill="#fff" fill-opacity=".45" stroke="#8d80ab" stroke-width="5" stroke-dasharray="10 9"`;
+  function robot(r) {
+    let o = '';
+    const c = k => COL[k].h;
+    if (r.base === 'chan') o += `<path d="M78 196V232M122 196V232" stroke-width="14" ${st}/><path d="M58 248h32v-16H70zM110 232v16h32l-12-16z" fill="#ffd23f" ${st}/>`;
+    else if (r.base === 'banh') o += `<circle cx="72" cy="224" r="23" fill="#4a4560" ${st}/><circle cx="128" cy="224" r="23" fill="#4a4560" ${st}/><circle cx="72" cy="224" r="8" fill="#ffd23f"/><circle cx="128" cy="224" r="8" fill="#ffd23f"/>`;
+    else if (r.base === 'xich') o += `<rect x="42" y="204" width="116" height="44" rx="22" fill="#4a4560" ${st}/>${[66, 100, 134].map(x => `<circle cx="${x}" cy="226" r="10" fill="#c9c4dd"/>`).join('')}`;
+    else o += `<rect x="52" y="208" width="96" height="38" rx="16" ${ghost}/>`;
+    if (r.arm === 'kep') o += `<path d="M50 142L22 158M150 142L178 158" stroke-width="11" ${st}/><path d="M8 146l14 12-10 16M192 146l-14 12 10 16" fill="none" stroke-width="9" ${st}/>`;
+    else if (r.arm === 'tay') o += `<path d="M50 142L20 118M150 142L180 118" stroke-width="11" ${st}/><circle cx="18" cy="112" r="12" fill="#ffd23f" ${st}/><circle cx="182" cy="112" r="12" fill="#ffd23f" ${st}/>`;
+    o += r.body ? `<rect x="50" y="122" width="100" height="84" rx="16" fill="${c(r.body)}" ${st}/><rect x="70" y="142" width="60" height="34" rx="9" fill="#fff" fill-opacity=".75"/><path d="M78 160h10l6-9 8 17 6-8h14" fill="none" stroke="${K}" stroke-width="4"/>` : `<rect x="50" y="122" width="100" height="84" rx="16" ${ghost}/>`;
+    const ax = r.ant === 2 ? [76, 124] : r.ant === 1 ? [100] : [];
+    o += ax.map(x => `<path d="M${x} 40V14" ${st}/><circle cx="${x}" cy="12" r="9" fill="#ff5c6c" stroke-width="5" ${st}/>`).join('');
+    const f = r.head ? `fill="${c(r.hc || 'nhat')}" ${st}` : ghost;
+    o += r.head === 'tron' ? `<circle cx="100" cy="76" r="45" ${f}/>` : r.head === 'tam' ? `<path d="M100 22L156 118H44Z" ${f}/>` : `<rect x="50" y="34" width="100" height="84" rx="12" ${f}/>`;
+    const n = r.eyes || 0, y = r.head === 'tam' ? 84 : 70, d = r.head === 'tam' ? 24 : 29;
+    for (let i = 0; i < n; i++) { const x = 100 + (i - (n - 1) / 2) * d; o += `<circle cx="${x}" cy="${y}" r="12" fill="#fff" stroke="${K}" stroke-width="4"/><circle cx="${x + 1}" cy="${y + 1}" r="5.5" fill="${K}"/>`; }
+    if (n) o += `<path d="M86 ${y + 21}q14 10 28 0" fill="none" stroke-width="5" ${st}/>`;
+    return `<svg viewBox="0 0 200 260">${o}</svg>`;
+  }
+  const BOT = { head: 'vuong', hc: 'nhat', eyes: 2, body: 'duong', base: 'banh', ant: 1, arm: 'kep' };
+  const mine = () => Object.assign({}, BOT, G.LS.get('robot', {}));        // robot bé tự lắp ở Xưởng, dùng lại trong các trò
+
+  const gear = (x, y, r, col) => `<g transform="translate(${x} ${y})" fill="${col}" stroke="${K}" stroke-width="4">${Array.from({ length: 8 }, (_, i) => `<rect x="${-r * .2}" y="${-r * 1.28}" width="${r * .4}" height="${r * .5}" transform="rotate(${i * 45})"/>`).join('')}<circle r="${r}"/><circle r="${r * .4}" fill="#e8f1ff"/></g>`;
+  const BG = {
+    robot: `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><rect width="1280" height="800" fill="#bfe0f5"/><path d="M0 0H1280V70H0Z" fill="#7fa9cf"/><path d="M0 70H1280" stroke="${K}" stroke-width="5"/>${[160, 480, 800, 1120].map(x => `<path d="M${x} 70v26" stroke="${K}" stroke-width="5"/><path d="M${x - 34} 116a34 26 0 0 1 68 0z" fill="#ffe27a" stroke="${K}" stroke-width="4"/>`).join('')}<g opacity=".55">${gear(110, 320, 54, '#9cc3e4')}${gear(196, 258, 34, '#ffd98a')}${gear(1180, 420, 62, '#ffc2a1')}${gear(1106, 340, 32, '#9cc3e4')}</g><path d="M0 640H1280V800H0Z" fill="#8fa3c4"/><path d="M0 640H1280" stroke="${K}" stroke-width="5"/>${Array.from({ length: 16 }, (_, i) => `<path d="M${i * 84 - 20} 676h42l-26 34h-42z" fill="${i % 2 ? '#ffd23f' : '#4a4560'}" opacity=".55"/>`).join('')}</svg>`,
+    ve: `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><rect width="1280" height="800" fill="#ffeccd"/>${[['#ffb3c7', 90, 300, 74], ['#b7e3ff', 1180, 430, 86], ['#c8f0b4', 190, 170, 46], ['#ffe07a', 1090, 660, 60], ['#dcc7ff', 1130, 240, 40]].map(([f, x, y, r]) => `<g fill="${f}"><circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x + r}" cy="${y + r * .5}" r="${r * .38}"/><circle cx="${x - r * .9}" cy="${y + r * .7}" r="${r * .26}"/><circle cx="${x - r * .4}" cy="${y - r}" r="${r * .22}"/></g>`).join('')}<path d="M0 690H1280V800H0Z" fill="#d9a066"/><path d="M0 690H1280" stroke="${K}" stroke-width="5"/>${['#ff5c6c', '#ffd23f', '#3f8fff', '#4fc46a'].map((f, i) => `<g transform="translate(${1000 + i * 62} 770) rotate(${-14 + i * 9})"><path d="M-11 0V-86L0-112 11-86V0Z" fill="${f}" stroke="${K}" stroke-width="4"/><path d="M-6-98L0-112 6-98Z" fill="${K}"/></g>`).join('')}</svg>`,
+  };
+
+  const CSS = `
+.XK-paper{background:#fff;border:6px solid ${K};border-radius:30px;box-shadow:0 9px 0 ${K};position:relative;flex:none;overflow:hidden}
+.XK-paper svg{display:block;width:100%;height:100%}
+.XK-tr{touch-action:none;cursor:crosshair}
+.XK-auto .K3-cards{position:absolute;right:-24px;bottom:130px;padding:0}.XK-auto .K3-card.Q-ok{width:120px}.XK-auto .Q-ok{visibility:hidden}.XK-auto .Q-ok.glow{visibility:visible}
+.XK-go{animation:XK-go .8s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:center}
+@keyframes XK-go{to{transform:scale(1.35)}}
+.XK-sw{width:104px;height:104px;border-radius:50%;border:6px solid ${K}}
+`;
+  const T = { start: 'Nét này bắt đầu từ chấm xanh.', follow: 'Con đi theo mũi tên nhé.', back: 'Con đặt tay vào chấm xanh nhé.' };
+
+  // Tô theo nét. q: { key, label, skill, w, h (khung svg), px (chiều cao trên màn), strokes: [d…], under(k): svg vẽ dưới khi đã xong k nét, over,
+  //   mode: 'full' (đường mờ, mũi tên) | 'ends' (bé chọn đầu nào để bắt đầu) | 'dots' (chỉ có chấm), color, width, ask, after }
+  // Nhấc tay giữa chừng thì tô tiếp từ chỗ cũ. Chỉ bị tính sai khi bắt đầu nhầm đầu (mode 'ends'), lệch tay không bị phạt.
+  function trace(c, q) {
+    const W = q.w || 100, H = q.h || 100, mode = q.mode || 'full', wd = q.width || 8, TOL = 10.5;
+    let svg, P = [], cur = 0, at = 0, err = null, on = false, last = null, lost = 0, hintAt = 0, tp = 0, api, bye = false;
+    c.root.classList.add('XK-auto'); G.Q._saidDone = true;                      // tô xong thì tự nhận, không cần bấm ✔
+    const okB = () => api.row.querySelector('.Q-ok');
+    const live = () => { const m = G.Q._make; return m && m.open && !m.guided && !err && cur < P.length; };
+    function paint() {
+      P.forEach((p, i) => {
+        const full = i < cur, len = full ? p.len : i === cur ? p.pts[at].l : 0;
+        p.ink.setAttribute('stroke-dasharray', `${len} 9999`); p.ink.style.opacity = full || (i === cur && at) ? 1 : 0;
+        p.track.style.opacity = full ? 0 : mode === 'dots' ? (i === cur ? 1 : .35) : i === cur ? 1 : .45;
+      });
+      const u = svg.querySelector('.XK-u'); if (q.under) u.innerHTML = q.under(cur);
+      const m = svg.querySelector('.XK-m'); m.innerHTML = ''; if (cur >= P.length) return;
+      const p = P[cur], a = p.pts[at], z = p.pts[p.pts.length - 1], b = p.pts[Math.min(p.pts.length - 1, at + 13)];
+      const sm = p.len < 60 ? .7 : 1, dot = (x, f, go) => `<circle cx="${x.x}" cy="${x.y}" r="${5.6 * sm}" fill="${f}" stroke="${K}" stroke-width="1.4" ${go ? 'class="XK-go"' : ''}/>`;
+      const pick = mode === 'ends' && !at && !p.closed && p.len > 12 && !p.told;
+      if (pick) { m.innerHTML = dot(a, '#ffd23f', 1) + dot(z, '#ffd23f', 1); return; }
+      let g = dot(a, '#3ddc68', 1);
+      if (p.len > 12 && at < p.pts.length - 14) { const an = Math.atan2(b.y - p.pts[Math.max(0, at + 9)].y, b.x - p.pts[Math.max(0, at + 9)].x) * 180 / Math.PI; g += `<path d="M-4-5.5L5 0-4 5.5Z" transform="translate(${b.x} ${b.y}) rotate(${an}) scale(${sm})" fill="#ff7a2f" stroke="${K}" stroke-width="1.1" stroke-linejoin="round"/>`; }
+      m.innerHTML = g;
+    }
+    const pos = e => { const m = svg.getScreenCTM().inverse(); return { x: e.clientX * m.a + m.e, y: e.clientY * m.d + m.f }; };
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const commit = () => setTimeout(() => { if (!bye && okB() && okB().isConnected) okB().click(); }, Math.max(260, 660 - (performance.now() - tp)));   // nút ✔ bỏ qua mọi chạm trong 0,6 giây đầu, nên đợi đủ rồi mới nộp
+    function next() { G.sfx('pop'); on = false; cur++; at = 0; lost = 0; paint(); if (cur >= P.length) commit(); }
+    function hint(t) { if (Date.now() - hintAt < 4500) return; hintAt = Date.now(); G.say(t); }
+    function step(p) {
+      const S = P[cur].pts; let j = -1;
+      for (let k = at + 1; k <= Math.min(S.length - 1, at + 13); k++) if (dist(S[k], p) < TOL) j = k;
+      if (j > at) { at = j; lost = 0; return at >= S.length - 3; }
+      return false;
+    }
+    function down(e) {
+      if (!live()) return; e.preventDefault(); tp = performance.now();
+      const p = pos(e), s = P[cur], z = s.pts[s.pts.length - 1];
+      if (dist(p, s.pts[at]) < 15) {
+        s.told = true; if (s.pts.length < 5) return next();
+        on = true; last = p; lost = 0; try { svg.setPointerCapture(e.pointerId); } catch (x) {} paint(); return;
+      }
+      if (mode === 'ends' && !at && !s.closed && !s.told && dist(p, z) < 15) { err = 'start'; commit(); return; }
+      G.sfx('tap'); hint(T.back);
+    }
+    function move(e) {
+      if (!on || !live()) return;
+      for (const ev of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) {
+        const p = pos(ev), d = dist(last, p), n = Math.max(1, Math.ceil(d / 2)), was = at;
+        for (let i = 1; i <= n; i++) if (step({ x: last.x + (p.x - last.x) * i / n, y: last.y + (p.y - last.y) * i / n })) { next(); return; }
+        if (at === was) lost += d; last = p;
+      }
+      paint(); if (lost > 45) { lost = 0; hint(T.follow); }
+    }
+    return c.make({
+      key: q.key, label: q.label, skill: q.skill,
+      build(host, a) {
+        api = a; const px = q.px || 590, box = G.el('div', 'XK-paper'); box.style.cssText = `width:${px * W / H}px;height:${px}px`;
+        const dash = mode === 'dots' ? `stroke="#8d80ab" stroke-width="3" stroke-dasharray="0 7.5"` : `stroke="#d9d3e8" stroke-width="${wd + 5}"`;
+        box.innerHTML = `<svg class="XK-tr" viewBox="0 0 ${W} ${H}">${q.back || ''}<g class="XK-u"></g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${q.strokes.map(d => `<path class="XK-k" d="${d}" ${dash}/>`).join('')}${q.strokes.map(d => `<path class="XK-i" d="${d}" stroke="${q.color || '#3f8fff'}" stroke-width="${wd}"/>`).join('')}</g><g class="XK-m"></g></svg>`;
+        host.appendChild(box); svg = box.firstChild;
+        const T1 = svg.querySelectorAll('.XK-k'), T2 = svg.querySelectorAll('.XK-i');
+        P = q.strokes.map((d, i) => { const e = T1[i], len = e.getTotalLength(), n = Math.max(1, Math.round(len)), pts = Array.from({ length: n + 1 }, (_, k) => { const l = len * k / n, o = e.getPointAtLength(l); return { x: o.x, y: o.y, l }; }); return { track: e, ink: T2[i], len, pts, closed: dist(pts[0], pts[n]) < 12 }; });
+        svg.addEventListener('pointerdown', down); svg.addEventListener('pointermove', move);
+        for (const n of ['pointerup', 'pointercancel']) svg.addEventListener(n, () => { on = false; });
+        paint();
+      },
+      ready: () => !!err || cur >= P.length,
+      check: () => err || (cur >= P.length ? true : 'start'),
+      reset() { err = null; at = 0; if (P[cur]) P[cur].told = true; paint(); },
+      async solve(fast) {
+        if (!fast) while (cur < P.length) { const n = P[cur].pts.length; for (let k = 0; k < 12; k++) { at = Math.min(n - 1, Math.round(n * k / 12)); paint(); await c.nap(45); } cur++; at = 0; paint(); G.sfx('pop'); await c.nap(120); }
+        cur = P.length; at = 0; err = null; paint();
+      },
+      wrong() { err = 'start'; },
+      ask: q.ask,
+      explain: async () => { if (P[cur]) P[cur].told = true; paint(); await c.say(T.start); },
+      after: async () => { bye = true; c.root.classList.remove('XK-auto'); if (q.after) await q.after(svg); },
+    });
+  }
+  G.XK = { K, COL, robot, BOT, mine, BG, CSS, trace, T, sw: k => `<span class="XK-sw" style="background:${COL[k].h}"></span>`, lines: () => Object.values(T) };
+})();
+
+// ===== Xưởng của Bum (G.xuong) — nút 🛠️ trên bản đồ: các trò Robot và Vẽ, bảng vẽ tự do, phòng tranh, robot tự lắp =====
+// Vẽ tự do không có đúng sai nên không ghi sổ học. Tranh lưu ở 'art' (JPEG nhỏ), robot ở 'robot'; đều qua G.LS nên riêng từng bé.
+(function () {
+  const X = G.XK, K = X.K, MAX = 20, GAMES = { rb: ['raprobot', 'robotve', 'mach', 'neuthi', 'robot'], ve: ['tochu', 'vetheo', 'noiso', 'phamau'] };
+  const T = {
+    open: 'Chào con đến xưởng! Con muốn làm gì?', lv: 'Con chọn mức chơi nhé.', draw: 'Con vẽ gì cũng được nhé!', bot: 'Con tự lắp robot của mình nhé.', art: 'Đây là phòng tranh của con.', none: 'Phòng tranh còn trống. Con vẽ một bức nhé!', saved: 'Đẹp quá! Mình treo tranh lên tường rồi.', sure: 'Con chạm lần nữa để bỏ tranh này.', fresh: 'Con chạm lần nữa để lấy giấy mới.', botok: 'Robot của con sẽ vào chơi cùng con đấy!', full: 'Phòng tranh đầy rồi. Con bỏ bớt một bức nhé.',
+  };
+  const IDEAS = ['Con thử vẽ robot đang ăn kem nhé.', 'Con thử vẽ robot bay lên mặt trăng nhé.', 'Con thử vẽ ngôi nhà của robot nhé.', 'Con thử vẽ khủng long có bánh xe nhé.', 'Con thử vẽ gia đình mình nhé.', 'Con thử vẽ một con cá khổng lồ nhé.', 'Con thử vẽ chiếc xe có cánh nhé.', 'Con thử vẽ khu vườn đầy hoa nhé.'];
+  // góc phải dưới; Chương 2 có tên lửa ở đó (#chNav3 hiện) thì sang cạnh nút Quái cũ
+  const MAPCSS = '#mapSide .mside[data-id=xuong]{position:fixed;right:26px;bottom:34px}#map:has(#chNav3:not([style*=none])) .mside[data-id=xuong]{right:auto;left:160px;bottom:22px}';
+  const CSS = `
+#xuong{position:fixed;inset:0;z-index:60;background:#cfe6f7;color:${K};display:flex;flex-direction:column;padding:16px 26px 20px;gap:12px;touch-action:none}
+#xuong .x-h{display:flex;align-items:center;gap:18px;font-size:40px;font-weight:900;flex:none}#xuong .x-h b{flex:1}
+#xuong .x-h button,#xuong .x-tl{width:84px;height:84px;border-radius:26px;background:#fffaf0;border:5px solid ${K};box-shadow:0 6px 0 rgba(43,33,64,.35);font-size:42px;padding:0;line-height:1;flex:none;display:flex;align-items:center;justify-content:center}
+#xuong button:active{transform:translateY(4px)}
+#xuong .x-r{flex:1;min-height:0;border-radius:32px;padding:10px 20px 18px;display:flex;flex-direction:column;gap:8px}
+#xuong .x-r h3{margin:0;font-size:28px}#xuong .x-r>div{flex:1;display:flex;gap:16px}
+#xuong .x-c{flex:1;min-width:0;border-radius:26px;background:#fffaf0;border:5px solid ${K};box-shadow:0 7px 0 rgba(43,33,64,.35);font-size:23px;font-weight:900;line-height:1.12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px}
+#xuong .x-c .i{font-size:74px;line-height:1.1}#xuong .x-c .i svg{height:92px;display:block}#xuong .x-c small{font-size:20px;min-height:24px}
+#xuong .x-big .x-c{font-size:44px;gap:20px;border-radius:44px;border-width:7px}#xuong .x-big .i{font-size:150px}#xuong .x-big small{font-size:46px;min-height:56px}#xuong .x-big .hot{background:#ffe680;animation:spotb .9s ease-in-out infinite}
+#xuong .x-w{flex:1;min-height:0;display:flex;gap:16px}
+#xuong canvas{background:#fff;border:6px solid ${K};border-radius:26px;box-shadow:0 8px 0 rgba(43,33,64,.35);touch-action:none;flex:none}
+#xuong .x-t{display:grid;grid-template-columns:repeat(2,84px);gap:11px;align-content:center;justify-content:center;flex:1}
+#xuong .x-k{width:84px;height:84px;border-radius:50%;border:5px solid ${K};padding:0}
+#xuong .sel{box-shadow:0 0 0 7px #ffb800!important}
+#xuong .x-g{flex:1;min-height:0;overflow:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-content:start;padding:8px}
+#xuong .x-g button{padding:0;border:9px solid #a9643a;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 7px 0 rgba(43,33,64,.35)}#xuong .x-g img{width:100%;display:block}
+#xuong .x-one{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:26px}#xuong .x-one img{height:100%;max-width:1000px;border:14px solid #a9643a;border-radius:18px;background:#fff;box-sizing:border-box}
+#xuong .x-bot{width:430px;background:#fff;border:6px solid ${K};border-radius:34px;padding:20px;display:flex;align-items:center;justify-content:center}#xuong .x-bot svg{height:560px}
+#xuong .x-p{flex:1;display:flex;flex-direction:column;justify-content:space-between}#xuong .x-p>div{display:flex;gap:12px;align-items:center;font-size:24px;font-weight:900}#xuong .x-p span{width:120px}
+#xuong .x-p button{width:88px;height:82px;border-radius:20px;border:5px solid ${K};background:#fffaf0;padding:4px;font-size:32px;font-weight:900}#xuong .x-p button svg{width:100%;height:100%;display:block}
+`;
+  let box = null, since = 0, tok = 0;
+  const btn = (cls, html, label, fn) => { const b = G.el('button', cls, html); b.setAttribute('aria-label', label); b.onclick = () => { if (Date.now() - since < 450) return; G.sfx('tap'); fn(b); }; return b; };
+  const kill = () => { tok++; if (box) { box.remove(); box = null; } }, leave = () => { G.stop(); kill(); window.__shell.goMap({ instant: true }); };
+  function frame(title, back, ...more) {
+    kill(); since = Date.now(); if (!document.getElementById('x-css')) { const s = G.el('style', '', CSS); s.id = 'x-css'; document.head.appendChild(s); }
+    box = G.el('div'); box.id = 'xuong'; const h = G.el('div', 'x-h'); if (back) h.append(btn('', '⬅️', 'Quay lại', () => { G.stop(); back(); })); h.append(G.el('b', '', title), ...more, btn('', '✖', 'Đóng', leave)); box.append(h); document.body.appendChild(box); return box;
+  }
+  const best = (id, lv) => (G.quests.state.best || {})[id + lv] || 0;
+
+  function open() {
+    const f = frame('🛠️ Xưởng của ' + G.state.heroName); 
+    for (const [s, name, col] of [['rb', '🤖 Robot', '#a9cdee'], ['ve', '🎨 Vẽ', '#ffd9a8']]) {
+      const r = G.el('div', 'x-r', `<h3>${name}</h3><div></div>`); r.style.background = col;
+      GAMES[s].map(id => G.Q.get(id)).filter(Boolean).forEach(q => r.lastChild.append(btn('x-c', `<span class="i">${q.icon}</span>${q.title}<small>${'⭐'.repeat(Math.max(best(q.id, 1), best(q.id, 2), best(q.id, 3)))}</small>`, q.title, () => level(q))));
+      f.append(r);
+    }
+    const r = G.el('div', 'x-r', '<h3>✨ Tự làm</h3><div></div>'); r.style.background = '#d8f0c4';
+    r.lastChild.append(btn('x-c', '<span class="i">🖌️</span>Bảng vẽ của con', 'Bảng vẽ của con', draw), btn('x-c', `<span class="i">${X.robot(X.mine())}</span>Robot của con`, 'Robot của con', bot), btn('x-c', '<span class="i">🖼️</span>Phòng tranh', 'Phòng tranh', gallery));
+    f.append(r); G.say(T.open);
+  }
+  function level(q) {
+    const f = frame(`${q.icon} ${q.title}`, open), w = G.el('div', 'x-w x-big'), hot = best(q.id, 1) < 2 ? 1 : best(q.id, 2) < 2 ? 2 : 3; w.style.padding = '60px 60px 90px'; w.style.gap = '40px';
+    [1, 2, 3].forEach(l => { const b = btn('x-c' + (l === hot ? ' hot' : ''), `<span class="i">${['', '🌱', '🌟', '🚀'][l]}</span>${G.Q.LEVELS[l]}<small>${'⭐'.repeat(best(q.id, l))}</small>`, G.Q.LEVELS[l], () => { G.stop(); kill(); G.quests.play(q.id, l); }); w.append(b); });
+    f.append(w); G.say([q.title, T.lv]);
+  }
+
+  // ---------- bảng vẽ tự do
+  const COLS = ['#33303f', '#ff3b4e', '#ff9a3d', '#ffd23f', '#3fbf5c', '#3f8fff', '#9a63e0', '#ff8fc0', '#9a6238', '#7fd3ff'];
+  function draw() {
+    let col = COLS[5], size = 14, tool = 'but', mir = false, undo = [], hue = 0, used = false; const S = 1.5, W = 830, H = 600;
+    const cv = G.el('canvas'); cv.width = W * S; cv.height = H * S; cv.style.width = W + 'px'; cv.style.height = H + 'px'; const g = cv.getContext('2d', { willReadFrequently: true }); g.scale(S, S); g.lineCap = g.lineJoin = 'round';
+    const white = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); }; white();
+    const arm = (b, say, fn) => { if (b._sure) { b._sure = 0; b.classList.remove('sel'); fn(); } else { b._sure = 1; b.classList.add('sel'); G.say(say); setTimeout(() => { b._sure = 0; b.classList.remove('sel'); }, 5000); } };
+    const f = frame('🖌️ Bảng vẽ', open, btn('', '💡', 'Gợi ý', () => G.say(IDEAS[Math.floor(Math.random() * IDEAS.length)])), btn('', '📄', 'Giấy mới', b => arm(b, T.fresh, () => { snap(); white(); })), btn('', '💾', 'Treo tranh', save));
+    const w = G.el('div', 'x-w'), L = G.el('div', 'x-t'), R = G.el('div', 'x-t'), ks = [], ts = []; w.append(L, cv, R); f.append(w);
+    const paint = () => { ks.forEach(b => b.classList.toggle('sel', tool !== 'tay' && tool !== 'cau' && b._c === col)); ts.forEach(([b, on]) => b.classList.toggle('sel', on())); };
+    COLS.forEach(c => { const b = btn('x-k', '', 'Màu', () => { col = c; if (tool !== 'but' && tool !== 'dau') tool = 'but'; paint(); }); b._c = c; b.style.background = c; ks.push(b); L.append(b); });
+    const add = (h, label, on, fn) => { const b = btn('x-tl', h, label, () => { fn(); paint(); }); ts.push([b, on]); R.append(b); };
+    [6, 14, 30].forEach(z => add(`<span style="width:${z + 8}px;height:${z + 8}px;border-radius:50%;background:${K}"></span>`, 'Cỡ bút', () => size === z, () => { size = z; }));
+    add('🌈', 'Bút cầu vồng', () => tool === 'cau', () => { tool = tool === 'cau' ? 'but' : 'cau'; }); add('🧽', 'Tẩy', () => tool === 'tay', () => { tool = tool === 'tay' ? 'but' : 'tay'; });
+    add('🦋', 'Vẽ đối xứng', () => mir, () => { mir = !mir; }); add(X.robot(X.mine()).replace('<svg ', '<svg style="height:66px" '), 'Đóng dấu robot', () => tool === 'dau', () => { tool = tool === 'dau' ? 'but' : 'dau'; });
+    add('↩️', 'Bỏ nét cuối', () => false, () => { const u = undo.pop(); if (u) g.putImageData(u, 0, 0); });
+    const st = new Image(); st.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(Object.assign(G.el('div', '', X.robot(X.mine()).replace('<svg ', '<svg width="200" height="260" ')).firstChild)));
+    function snap() { undo.push(g.getImageData(0, 0, cv.width, cv.height)); if (undo.length > 8) undo.shift(); used = true; }
+    const P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - 6) * W / (r.width - 12), (e.clientY - r.top - 6) * H / (r.height - 12)]; };
+    const line = (a, b) => { g.strokeStyle = tool === 'tay' ? '#fff' : tool === 'cau' ? `hsl(${hue = (hue + 4) % 360} 90% 58%)` : col; g.lineWidth = tool === 'tay' ? size + 22 : size; const seg = m => { g.beginPath(); g.moveTo(m ? W - a[0] : a[0], a[1]); g.lineTo(m ? W - b[0] : b[0], b[1] + .01); g.stroke(); }; seg(0); if (mir) seg(1); };
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); if (!P.size) snap(); const p = at(e); if (tool === 'dau') { const h = 60 + size * 5, k = h * 200 / 260; if (st.complete) for (const x of mir ? [p[0], W - p[0]] : [p[0]]) g.drawImage(st, x - k / 2, p[1] - h / 2, k, h); G.sfx('pop'); return; } try { cv.setPointerCapture(e.pointerId); } catch (x) {} P.set(e.pointerId, p); line(p, p); });
+    cv.addEventListener('pointermove', e => { let a = P.get(e.pointerId); if (!a) return; for (const v of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) { const b = at(v); line(a, b); a = b; } P.set(e.pointerId, a); });
+    for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => P.delete(e.pointerId));
+    async function save() {
+      if (!used) { G.say(T.draw); return; }
+      const all = G.LS.get('art', []); if (all.length >= MAX) { G.say(T.full); return; }
+      const s = document.createElement('canvas'); s.width = 498; s.height = 360; s.getContext('2d').drawImage(cv, 0, 0, 498, 360);
+      G.LS.set('art', [{ d: s.toDataURL('image/jpeg', .72), t: G.learn.today() }, ...all]); used = false; G.sfx('win'); G.burst(); const my = tok; await G.say(T.saved); if (my === tok) gallery(true);
+    }
+    paint(); G.say(T.draw);
+  }
+  function gallery(quiet) {
+    const all = G.LS.get('art', []), f = frame('🖼️ Phòng tranh', open), g = G.el('div', 'x-g'); f.append(g);
+    all.forEach((a, i) => { const m = G.el('img'); m.src = a.d; m.alt = 'Tranh ' + (i + 1); const b = btn('', '', 'Xem tranh', () => one(i)); b.append(m); g.append(b); });
+    if (!all.length) g.append(btn('x-c', '<span class="i">🖌️</span>Vẽ tranh', 'Vẽ tranh', draw)); if (quiet !== true) G.say(all.length ? T.art : T.none);
+  }
+  function one(i) {
+    const all = G.LS.get('art', []), f = frame('🖼️ Tranh của ' + G.state.heroName, () => gallery(true)), w = G.el('div', 'x-one'), m = G.el('img'); m.src = all[i].d; let sure = false;
+    w.append(m, btn('x-tl', '🗑️', 'Bỏ tranh', b => { if (!sure) { sure = true; b.classList.add('sel'); G.say(T.sure); return; } all.splice(i, 1); G.LS.set('art', all); gallery(true); })); f.append(w);
+  }
+
+  // ---------- robot của con: đổi từng món, lưu ngay
+  function bot() {
+    const r = X.mine(), f = frame('🤖 Robot của con', open), w = G.el('div', 'x-w'), v = G.el('div', 'x-bot'), p = G.el('div', 'x-p'), all = []; w.append(v, p); f.append(w);
+    const show = () => { v.innerHTML = X.robot(r); all.forEach(([b, k, x]) => b.classList.toggle('sel', r[k] === x)); };
+    const row = (name, k, xs, html) => { const d = G.el('div', '', `<span>${name}</span>`); xs.forEach(x => { const b = btn('', html(x), name, () => { r[k] = x; G.LS.set('robot', r); show(); }); all.push([b, k, x]); d.append(b); }); p.append(d); };
+    const crop = (o, vb) => X.robot(Object.assign({ hc: 'nhat', body: 'xam' }, o)).replace('0 0 200 260', vb), sw = k => `<i style="display:block;width:100%;height:100%;border-radius:12px;background:${X.COL[k].h}"></i>`, C = ['do', 'cam', 'vang', 'la', 'duong', 'tim'];
+    row('Đầu', 'head', ['tron', 'vuong', 'tam'], x => crop({ head: x }, '40 18 120 104')); row('Màu đầu', 'hc', C, sw); row('Mắt', 'eyes', [1, 2, 3], x => crop({ head: 'vuong', eyes: x }, '40 22 120 100')); row('Màu thân', 'body', C, sw);
+    row('Tay', 'arm', ['kep', 'tay'], x => crop({ arm: x }, '0 96 200 90')); row('Chân', 'base', ['banh', 'chan', 'xich'], x => crop({ base: x }, '36 186 128 68')); row('Ăng-ten', 'ant', [0, 1, 2], x => x);
+    show(); G.say([T.bot, T.botok]);
+  }
+
+  document.head.appendChild(G.el('style', '', MAPCSS));
+  document.addEventListener('bum:kid', kill);
+  G.mapSide({ id: 'xuong', kid: 'bum', order: 3, icon: '🛠️', label: 'Xưởng', show: () => true, count: () => 0, call: () => false, tap: open });
+  G.addPhrases(() => [...Object.values(T), ...IDEAS], 'bum');
+  G.xuong = { open, draw, bot, gallery };
 })();
 
 // ===== Nhiệm vụ "Quái Ăn Âm" (amdau) — quái đầu bếp chỉ ăn món có đúng âm: âm đầu, âm cuối, âm giữa =====
@@ -23988,6 +24249,202 @@ button.DA-sp{border-color:#fff;background:rgba(255,255,255,.35)}
   });
 })();
 
+// ===== Nhiệm vụ "Thắp Sáng Robot" (mach) — đồ vật cần điện, mạch kín thì đèn sáng, xoay dây nối mạch, tìm chỗ hở, vật cho điện đi qua =====
+(function () {
+  const X = G.XK, K = X.K, { card, pic } = G.K3, any = (a, n) => G.shuffle(a).slice(0, n), one = a => any(a, 1)[0];
+  const S = {
+    pin: `<rect x="30" y="16" width="40" height="72" rx="8" fill="#4fc46a" stroke="${K}" stroke-width="5"/><rect x="41" y="7" width="18" height="11" rx="3" fill="#c9c4dd" stroke="${K}" stroke-width="4"/><path d="M50 28v14M43 35h14M43 72h14" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`,
+    den: on => `${on ? '<circle cx="50" cy="42" r="47" fill="#ffe14d" opacity=".55"/>' : ''}<path d="M50 12a28 28 0 0 1 16 51v9H34v-9a28 28 0 0 1 16-51z" fill="${on ? '#ffe14d' : '#eef0f8'}" stroke="${K}" stroke-width="5"/><path d="M42 56l-4-16 12 8 12-8-4 16" fill="none" stroke="${on ? '#ff7a2f' : '#a3a3b0'}" stroke-width="4" stroke-linejoin="round"/><rect x="36" y="72" width="28" height="18" rx="5" fill="#8d80ab" stroke="${K}" stroke-width="4"/>`,
+    robot: on => X.robot({ ...X.mine(), eyes: on ? 2 : 0, hc: on ? 'nhat' : 'xam' }),
+  };
+  // đồ vật: e = cần điện, m = cho điện đi qua
+  const TH = {
+    tivi: { i: '📺', t: 'Tivi', e: 1 }, may: { i: '💻', t: 'Máy tính', e: 1 }, den: { i: S.den(1), t: 'Bóng đèn', e: 1 }, quat: { i: `<circle cx="50" cy="40" r="32" fill="#e8f1ff" stroke="${K}" stroke-width="5"/>${[0, 120, 240].map(a => `<ellipse cx="50" cy="24" rx="9" ry="16" fill="#3f8fff" stroke="${K}" stroke-width="3" transform="rotate(${a} 50 40)"/>`).join('')}<circle cx="50" cy="40" r="6" fill="#ffd23f" stroke="${K}" stroke-width="3"/><path d="M50 72v16M30 90h40" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`, t: 'Quạt máy', e: 1 }, tulanh: { i: `<rect x="26" y="6" width="48" height="86" rx="8" fill="#bfe9ff" stroke="${K}" stroke-width="5"/><path d="M26 38H74M36 20v10M36 48v16" stroke="${K}" stroke-width="5" stroke-linecap="round"/>`, t: 'Tủ lạnh', e: 1 },
+    sach: { i: '📖', t: 'Quyển sách' }, bong: { i: '⚽', t: 'Quả bóng' }, ghe: { i: '🪑', t: 'Cái ghế' }, giay: { i: '👟', t: 'Đôi giày' },
+    chia: { i: '🔑', t: 'Chìa khoá kim loại', m: 1 }, thia: { i: '🥄', t: 'Thìa kim loại', m: 1 }, xu: { i: `<circle cx="50" cy="50" r="38" fill="#ffd23f" stroke="${K}" stroke-width="5"/><circle cx="50" cy="50" r="28" fill="none" stroke="#c99a1e" stroke-width="4"/><path d="M50 32l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="#c99a1e"/>`, t: 'Đồng xu', m: 1 },
+    go: { i: '🪵', t: 'Khúc gỗ' }, vit: { i: `<path d="M14 58q0 32 36 32t38-34q-14 6-26 0 8-8 6-20a20 20 0 0 0-40 2q0 10 6 16-14-2-20 4z" fill="#ffd23f" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M28 36l-18 6 18 8z" fill="#ff8a2f" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><circle cx="42" cy="34" r="4.5" fill="${K}"/>`, t: 'Vịt nhựa' }, tay: { i: `<g transform="rotate(-24 50 50)"><rect x="12" y="32" width="76" height="36" rx="8" fill="#ff9fc8" stroke="${K}" stroke-width="5"/><path d="M42 32v36" stroke="${K}" stroke-width="5"/><rect x="42" y="32" width="46" height="36" rx="8" fill="#3f8fff" stroke="${K}" stroke-width="5"/></g>`, t: 'Cục tẩy' },
+  };
+  const P = {
+    need: 'Đồ nào cần điện mới chạy được?', yesE: 'Cần điện', noE: 'Không cần', safe: 'Pin nhỏ thì an toàn. Ổ điện thì con không chạm vào nhé.', lit: 'Đèn nào sáng?', ring: 'Dây nối kín một vòng thì đèn mới sáng.', gap: 'Dây bị hở, điện không đi qua được.', nopin: 'Không có pin thì không có điện.',
+    turn: 'Con chạm vào dây để xoay nhé.', close: 'Nối dây thành một vòng kín.', stuck: 'Điện đi tới đây thì bị tắc.', spin: 'Con xoay mảnh dây này nhé.', find: 'Dây bị hở ở đâu? Con chạm vào nhé.', ok: 'Dây chỗ này vẫn liền.',
+    metal: 'Vật nào cho điện đi qua?', yesM: 'Cho qua', noM: 'Không cho', which: 'Lấp chỗ hở bằng gì thì robot sáng mắt?', rule: 'Kim loại cho điện đi qua.', plast: 'Gỗ, nhựa và cao su không cho điện đi qua.', yes: 'Sáng rồi! Điện chạy hết một vòng.', end: 'Cả xưởng sáng trưng! Con là thợ điện robot tài giỏi!',
+  };
+  const eS = t => `${t.t} ${t.e ? 'cần điện mới chạy' : 'không cần điện'}.`, mS = t => `${t.t} ${t.m ? 'cho điện đi qua' : 'không cho điện đi qua'}.`;
+
+  // vòng dây W x H ô: các ô viền theo chiều kim đồng hồ
+  const ringOf = (W, H) => { const r = []; for (let x = 0; x < W; x++) r.push([x, 0]); for (let y = 1; y < H; y++) r.push([W - 1, y]); for (let x = W - 2; x >= 0; x--) r.push([x, H - 1]); for (let y = H - 2; y > 0; y--) r.push([0, y]); return r; };
+  // góc: rot 0 nối phải + dưới; thẳng: rot 0 nối ngang
+  const kind = (W, H, [x, y]) => { const cx = x === 0 || x === W - 1, cy = y === 0 || y === H - 1; return cx && cy ? { k: 'goc', r: x === 0 ? (y === 0 ? 0 : 3) : (y === 0 ? 1 : 2) } : { k: 'thang', r: cy ? 0 : 1 }; };
+  const wire = (k, on, cut) => { const col = on ? '#ffb800' : '#ff5c6c', d = k === 'goc' ? 'M100 50H64Q50 50 50 64V100' : cut ? 'M0 50H28M72 50H100' : 'M0 50H100'; return `<svg viewBox="0 0 100 100"><path d="${d}" fill="none" stroke="${K}" stroke-width="22"/><path d="${d}" fill="none" stroke="${col}" stroke-width="12"/>${cut ? `<path d="M28 50l7-7M28 50l7 7M72 50l-7-7M72 50l-7 7" stroke="${K}" stroke-width="4" stroke-linecap="round"/>` : ''}</svg>`; };
+
+  function rounds(c, lv) {
+    const bin = (id, t, em) => ({ id, html: `<span class="K3-p">${pic(em)}</span>${t}` });
+    const sort = (k, list, bins, ask, line) => () => c.sort({ key: 'xep-' + k, label: k === 'dien' ? 'Phân loại đồ cần điện' : 'Phân loại vật dẫn điện', skill: 'rb.mach', bins, items: list.map(t => ({ t: TH[t], bin: TH[t][k === 'dien' ? 'e' : 'm'] ? 1 : 0, html: card(TH[t].i) })), ask: () => c.say(ask), explain: async it => { await c.say(line(it.t)); if (k !== 'dien') await c.say(it.t.m ? P.rule : P.plast); }, after: () => c.say(k === 'dien' ? P.safe : P.rule) });
+    const need = () => sort('dien', [...any(['tivi', 'may', 'quat', 'den', 'tulanh'], 2), ...any(['sach', 'bong', 'ghe', 'giay'], 2)], [bin(1, P.yesE, `<path d="M56 6L22 56h22l-8 38 42-54H54z" fill="#ffd23f" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`), bin(0, P.noE, `<path d="M56 6L22 56h22l-8 38 42-54H54z" fill="#e4e2ee" stroke="#a3a3b0" stroke-width="5" stroke-linejoin="round"/><path d="M14 14L86 86" stroke="#ff5c6c" stroke-width="10" stroke-linecap="round"/>`)], P.need, eS)();
+    const conduct = () => sort('dan', [...any(['chia', 'thia', 'xu'], 2), ...any(['go', 'vit', 'tay'], 3)], [bin(1, P.yesM, S.den(1)), bin(0, P.noM, S.den(0))], P.metal, mS)();
+    // bốn mạch nhỏ: kín, hở trên, hở dưới, thiếu pin
+    const mini = w => { const g = w === 'gap', h = w === 'gap2'; return `<svg viewBox="0 0 160 120"><g fill="none" stroke-linecap="round">${[[K, 11], ['#ff5c6c', 5]].map(([s, n]) => `<g stroke="${s}" stroke-width="${n}"><path d="M28 60V20H${g ? '62' : '132'}V20${g ? 'M98 20H132V60' : 'V60'}"/><path d="M28 60V102H${h ? '62M98 102H132V60' : '132V60'}"/></g>`).join('')}</g>${w === 'nopin' ? `<rect x="10" y="38" width="36" height="46" rx="8" fill="#fffaf0" stroke="${K}" stroke-width="4" stroke-dasharray="6 5"/>` : `<g transform="translate(3 34) scale(.52)">${S.pin}</g>`}<g transform="translate(104 24) scale(.6)">${S.den(w === 'ok')}</g></svg>`; };
+    const lit = bads => () => c.choice({
+      key: 'den-' + bads.join('-'), label: 'Chọn mạch điện làm đèn sáng', skill: 'rb.mach',
+      options: ['ok', ...bads].map(w => ({ w, ok: w === 'ok', cls: 'pic', html: `<span class="K3-p">${mini(w).replace(/#ffe14d/g, '#eef0f8').replace('#ff7a2f', '#a3a3b0').replace(/<circle cx="50" cy="42" r="47"[^>]*>/, '')}</span>` })),
+      ask: () => c.say(P.lit), explain: async o => { await c.say(o.w === 'nopin' ? P.nopin : P.gap); await c.say(P.ring); }, brief: () => c.say(P.ring), after: async el => { el.querySelector('.K3-p').innerHTML = mini('ok'); G.sfx('star'); await c.say(P.yes); },
+    });
+    // bảng mạch: pin ở giữa cạnh trái, đèn robot ở giữa cạnh phải
+    function board(W, H, z) {
+      const R = ringOf(W, H), el = G.el('div', 'MA-b'); el.style.cssText = `width:${W * z + 28}px;height:${H * z + 28}px`; const mid = Math.floor(H / 2), out = [];
+      const order = []; const iPin = R.findIndex(([x, y]) => x === 0 && y === mid); for (let i = 1; i < R.length; i++) order.push(R[(iPin + i) % R.length]);
+      const put = (h, [x, y], cls) => { const e = G.el(cls.includes('MA-w') ? 'button' : 'div', cls, h); e.style.cssText = `left:${x * z + 14}px;top:${y * z + 14}px;width:${z}px;height:${z}px`; el.appendChild(e); return e; };
+      const up = wire('thang'); put(`<div style="transform:rotate(90deg)">${up}</div><div class="MA-i">${pic(S.pin)}</div>`, [0, mid], 'MA-f');
+      const bot = put(`<div style="transform:rotate(90deg)">${up}</div><div class="MA-i MA-bot">${S.robot(0)}</div>`, [W - 1, mid], 'MA-f');
+      order.forEach(([x, y]) => { if (x === W - 1 && y === mid) return; const k = kind(W, H, [x, y]), e = put(wire(k.k), [x, y], 'MA-w'); const t = { e, k: k.k, want: k.r, r: k.r, cut: false }; out.push(t); });
+      const center = G.el('div', 'MA-c', pic(`<path d="M56 6L22 56h22l-8 38 42-54H54z" fill="#fff" opacity=".5"/>`)); el.appendChild(center);
+      const V = {
+        el, T: out, good: t => !t.cut && (t.k === 'goc' ? (t.r - t.want) % 4 === 0 : (t.r - t.want) % 2 === 0),
+        draw() { out.forEach(t => { t.e.innerHTML = wire(t.k, t.on, t.cut); t.e.style.transform = `rotate(${t.r * 90}deg)`; }); },
+        async flow() { for (const t of out) { if (!V.good(t)) return t; t.on = true; V.draw(); G.sfx('pop'); await c.nap(150); } bot.querySelector('.MA-bot').innerHTML = S.robot(1); el.classList.add('on'); G.sfx('star'); await c.nap(500); return null; },
+        off() { out.forEach(t => { t.on = false; }); V.draw(); },
+      };
+      V.draw(); return V;
+    }
+    const xoay = (W, H, n) => () => {
+      const V = board(W, H, W > 3 ? 132 : 152), mix = any(V.T, Math.min(n, V.T.length)), spin = () => mix.forEach(t => { do t.r = t.want + 1 + Math.floor(Math.random() * 3); while (V.good(t)); }); spin(); V.draw();
+      return c.make({
+        key: `xoay-${W}x${H}-${n}`, label: `Xoay ${n} mảnh dây cho kín mạch`, skill: 'rb.mach',
+        build(host, api) { host.appendChild(V.el); V.T.forEach(t => { if (mix.includes(t)) t.e.classList.add('mv'); api.on(t.e, () => { t.r++; V.draw(); }); }); },
+        check: () => V.T.every(V.good) || 'ho', reset: () => V.off(),
+        async solve(fast) { for (const t of V.T) if (!V.good(t)) { while (!V.good(t)) t.r++; V.draw(); if (!fast) { G.sfx('pop'); await c.nap(320); } } }, wrong() { spin(); V.draw(); },
+        ask: async again => { await c.say(P.close); if (!again || lv === 1) await c.say(P.turn); },
+        explain: async () => { const t = await V.flow(); await c.lit(t.e, P.stuck); await c.say(P.spin); },
+        brief: async () => { await V.flow(); await c.say(P.stuck); }, after: async () => { V.off(); await V.flow(); await c.say(P.yes); },
+      });
+    };
+    const tim = (W, H) => () => {
+      const V = board(W, H, W > 3 ? 132 : 152), bad = one(V.T.filter(t => t.k === 'thang')); bad.cut = true; V.draw(); const T = V.T.map(t => ({ el: t.e, t, ok: t === bad }));
+      return c.tap({ key: `ho-${W}x${H}`, label: 'Tìm chỗ dây bị hở', skill: 'rb.mach', scene: V.el, targets: T, ask: () => c.say(P.find), explain: async x => { await c.lit(x.el, P.ok); await V.flow(); await c.say(P.stuck); V.off(); }, brief: async () => { await V.flow(); await c.say(P.stuck); V.off(); }, after: async () => { bad.cut = false; V.draw(); await V.flow(); await c.say(P.yes); } });
+    };
+    const lap = () => {
+      const V = board(3, 3, 128), bad = one(V.T.filter(t => t.k === 'thang')); bad.cut = true; V.draw(); const g = one(['chia', 'thia', 'xu']);
+      return c.choice({
+        key: 'lap-' + g, label: `Lấp chỗ hở bằng ${TH[g].t.toLowerCase()}`, skill: 'rb.mach', scene: V.el, options: [g, ...any(['go', 'vit', 'tay'], 2)].map(k => ({ k, ok: k === g, cls: 'pic', html: card(TH[k].i) })),
+        ask: () => c.say(P.which), explain: async o => { await c.say(mS(TH[o.k])); await c.say(P.rule); }, brief: () => c.say([mS(TH[g]), P.rule]), after: async () => { bad.cut = false; await V.flow(); await c.say(mS(TH[g])); },
+      });
+    };
+    if (lv === 1) return [need, lit(['gap']), xoay(3, 3, 2), lit(['nopin', 'gap2']), xoay(3, 3, 3)];
+    if (lv === 2) return [xoay(3, 3, 4), tim(3, 3), lap, xoay(3, 3, 6), lit(['gap', 'gap2']), tim(4, 3)];
+    return [conduct, xoay(4, 3, 6), lap, tim(4, 3), xoay(4, 3, 8), lit(['gap', 'nopin'])];
+  }
+  const L = Object.values(TH);
+  G.Q.add({
+    id: 'mach', kid: 'bum', area: 'rb', skill: 'rb.mach', trains: ['kh.vatlieu'],
+    title: 'Thắp Sáng Robot', icon: '💡', who: '👷',
+    story: h => `${h} ơi, đèn trong xưởng tắt hết rồi! Nối dây giúp chú nhé.`,
+    goals: ['Mình tìm hiểu điện và nối dây nhé.', 'Mình tìm chỗ dây bị hở nhé.', 'Thử thách đây! Mạch lớn hơn nhiều nhé.'],
+    end: P.end, bg: X.BG.robot, rounds,
+    css: X.CSS + `
+.MA-b{position:relative;flex:none;background:#35506b;border:6px solid ${K};border-radius:30px;box-shadow:0 9px 0 ${K};background-image:radial-gradient(#4b6a89 3px,transparent 3.5px);background-size:32px 32px}
+.MA-w,.MA-f{position:absolute;padding:0;background:none;border-radius:20px}.MA-w{transition:transform .22s}.MA-w svg,.MA-f>div>svg{width:100%;height:100%;display:block}
+.MA-w.mv{box-shadow:inset 0 0 0 4px rgba(255,255,255,.4);background:rgba(255,255,255,.12)}
+.K3-root .MA-w.g-locked{opacity:1;filter:none}.K3-root .MA-w.Q-lit{transform:none;background:rgba(255,230,128,.55)!important}
+.MA-f>div{position:absolute;inset:0}.MA-i{padding:8px;display:flex;align-items:center;justify-content:center;background:rgba(191,224,245,.95);border-radius:22px;border:4px solid ${K};margin:9px}.MA-i svg{width:100%;height:100%}
+.MA-c{position:absolute;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%)}.MA-b.on .MA-c path{fill:#ffe14d;opacity:1}.MA-b.on{box-shadow:0 9px 0 ${K},0 0 60px 16px #ffe14d}
+.q_mach3 .K3-card.pic{width:236px}.q_mach3 .K3-card.pic .K3-p{width:200px;height:170px}
+`,
+    lines: () => [...Object.values(P), ...L.filter(t => !t.m && !['go', 'vit', 'tay'].some(k => TH[k] === t)).map(eS), ...['chia', 'thia', 'xu', 'go', 'vit', 'tay'].map(k => mS(TH[k]))],
+  });
+})();
+
+// ===== Nhiệm vụ "Robot Nếu Thì" (neuthi) — lệnh có điều kiện: nếu… thì… nếu không… ; hai điều kiện; đoán luật; tìm món robot xếp nhầm =====
+(function () {
+  const X = G.XK, K = X.K, { pic } = G.K3, any = (a, n) => G.shuffle(a).slice(0, n), one = a => any(a, 1)[0], cap = s => s[0].toUpperCase() + s.slice(1);
+  const SHP = { tron: ['hình tròn', '<circle cx="50" cy="50" r="38"'], vuong: ['hình vuông', '<rect x="14" y="14" width="72" height="72" rx="8"'], tam: ['hình tam giác', '<path d="M50 10L90 84H10Z"'] }, CO = ['do', 'vang', 'duong'];
+  const thing = ([s, k]) => `${SHP[s][1]} fill="${X.COL[k].h}" stroke="${K}" stroke-width="6" stroke-linejoin="round"/>`, blank = s => `${SHP[s][1]} fill="#fff" stroke="${K}" stroke-width="6" stroke-linejoin="round"/>`, blob = k => `<path d="M50 8Q88 6 90 44T56 92Q14 94 10 54T50 8Z" fill="${X.COL[k].h}" stroke="${K}" stroke-width="6"/>`;
+  const ALL = Object.keys(SHP).flatMap(s => CO.map(k => [s, k]));
+  // luật: { s?, k?, no? }; hợp = đúng hết các điều kiện
+  const fit = (r, [s, k]) => { const a = (!r.s || r.s === s) && (!r.k || r.k === k); return r.no ? !a : a; }, name = r => r.s && r.k ? `${SHP[r.s][0]} ${X.COL[r.k].t}` : r.s ? SHP[r.s][0] : X.COL[r.k].t;
+  const face = r => r.s && r.k ? thing([r.s, r.k]) : r.s ? blank(r.s) : blob(r.k), rid = r => (r.no ? 'khong-' : '') + [r.s, r.k].filter(Boolean).join('-');
+  const ifS = r => `Nếu ${r.no ? 'không phải' : 'là'} ${name(r)}, cho vào hộp tím.`, thingS = ([s, k]) => `Đây là ${SHP[s][0]} ${X.COL[k].t}.`, whyS = (r, ok) => `Món này ${ok !== !!r.no ? 'đúng là' : 'không phải'} ${name(r)}.`, guessS = r => `Nếu là ${name(r)} thì vào hộp tím.`;
+  // việc của robot khi thấy điều gì đó
+  const SEE = { mua: { i: '🌧️', t: 'trời mưa' }, nang: { i: '☀️', t: 'trời nắng' }, toi: { i: '🌙', t: 'trời tối' }, ban: { i: '🍝', t: 'sàn nhà bẩn' } }, DOI = { mua: { i: '☂️', t: 'mở ô' }, nang: { i: '🧢', t: 'đội mũ' }, toi: { i: '🔦', t: 'bật đèn' }, ban: { i: '🧹', t: 'quét nhà' } };
+  const ACT = { nhay: { i: `<path d="M50 6L82 44H62V70H38V44H18Z" fill="#4aa8ff" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M20 90H80" stroke="${K}" stroke-width="8" stroke-linecap="round"/>`, t: 'nhảy lên' }, xoay: { i: '🔄', t: 'xoay tròn' }, vo: { i: '👏', t: 'vỗ tay' } };
+  const P = {
+    rule: 'Đây là luật của robot.', else_: 'Nếu không, cho vào hộp trắng.', go: 'Con xếp giúp robot nhé.', now: 'Robot làm gì bây giờ?', look: 'Con nhìn lại luật nhé.', gone: 'Con nhớ luật nhé, luật sắp giấu đi rồi.', find: 'Robot xếp theo luật nào?', all: 'Con xem hết các món trong hộp tím.', no: 'Có món không hợp với luật này.',
+    bug: 'Robot xếp nhầm một món. Con tìm nhé.', fine: 'Món này xếp đúng rồi.', both: 'Phải đúng cả hình lẫn màu nhé.', yes: 'Robot làm đúng luật rồi!', end: 'Robot hiểu luật hết rồi! Con dạy robot giỏi như kỹ sư!',
+  };
+  const when = k => `Nếu ${SEE[k].t}, robot ${DOI[k].t}.`, seen = k => `Bây giờ ${SEE[k].t}.`, cw = (k, a) => `Thấy ${X.COL[k].t} thì ${ACT[a].t}.`, sees = k => `Robot thấy ${X.COL[k].t}.`, chose = t => `Con chọn ${t}.`;
+  const BOX = col => `<path d="M10 36H90L82 92H18Z" fill="${col}" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M4 22H96V38H4Z" fill="${col}" stroke="${K}" stroke-width="6" stroke-linejoin="round"/>`, BL = '#9a63e0', YE = '#ffffff';
+  const sv = (a, z) => `<span class="NT-v" style="width:${z}px;height:${z}px">${pic(a)}</span>`, AR = '<b>➜</b>';
+
+  function rounds(c, lv) {
+    const board = r => G.el('div', 'NT-r', `<div>${sv(face(r), 74)}${r.no ? '<em><svg viewBox="0 0 100 100"><path d="M14 86L86 14" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path d="M14 86L86 14" stroke="#ff3347" stroke-width="11" stroke-linecap="round"/></svg></em>' : ''}${AR}${sv(BOX(BL), 74)}</div><div><b>?</b>${AR}${sv(BOX(YE), 74)}</div>`);
+    const xep = r => () => {
+      const yes = any(ALL.filter(t => fit(r, t)), 2), tricky = r.s && r.k ? [one(ALL.filter(t => t[0] === r.s && t[1] !== r.k)), one(ALL.filter(t => t[0] !== r.s && t[1] === r.k))] : any(ALL.filter(t => !fit(r, t)), 2), b = board(r), [l1, l2] = b.children;
+      return c.sort({
+        key: 'xep-' + rid(r), label: cap(ifS(r).slice(0, -1)).replace(', cho vào hộp tím', ' thì vào hộp tím'), skill: 'rb.neu', scene: b,
+        bins: [{ id: 1, html: `<span class="K3-p">${pic(BOX(BL))}</span>` }, { id: 0, html: `<span class="K3-p">${pic(BOX(YE))}</span>` }], items: [...yes, ...(yes.length < 2 ? yes : []), ...tricky].map(t => ({ t, bin: fit(r, t) ? 1 : 0, html: `<span class="K3-p">${pic(thing(t))}</span>` })),
+        ask: async () => { await c.say(P.rule); await c.lit(l1, ifS(r)); await c.lit(l2, P.else_); await c.say(P.go); },
+        explain: async it => { await c.say(thingS(it.t)); await c.lit(it.bin ? l1 : l2, whyS(r, !!it.bin)); if (r.s && r.k && !it.bin) await c.say(P.both); await c.say(it.bin ? ifS(r) : P.else_); }, brief: async it => { await c.lit(it.bin ? l1 : l2, it.bin ? ifS(r) : P.else_); },
+        after: () => c.say(P.yes),
+      });
+    };
+    // bảng luật nhiều dòng, robot gặp một tình huống
+    const lam = (n, code, hide) => () => {
+      const ks = any(code ? CO : Object.keys(SEE), n), acts = G.shuffle(Object.keys(ACT)), A = k => code ? ACT[acts[ks.indexOf(k)]] : DOI[k], now = one(ks), line = k => code ? cw(k, acts[ks.indexOf(k)]) : when(k), see = k => code ? blob(k) : SEE[k].i;
+      const w = G.el('div', 'NT-w'), b = G.el('div', 'NT-r', ks.map(k => `<div>${sv(see(k), 78)}${AR}${sv(A(k).i, 78)}</div>`).join('')), bot = G.el('div', 'XK-paper NT-b', `<i></i>${X.robot(X.mine())}`), bub = bot.querySelector('i'); w.append(b, bot); const rows = [...b.children];
+      const extra = code ? [] : any(Object.keys(DOI).filter(k => !ks.includes(k)), 3 - n);
+      return c.choice({
+        key: `lam-${code ? 'mau-' : ''}${n}-${now}`, label: line(now).slice(0, -1), skill: 'rb.neu', scene: w,
+        options: [...ks, ...extra].map(k => ({ k, ok: k === now, cls: 'pic', html: `<span class="K3-p">${pic(code ? A(k).i : DOI[k].i)}</span>` })),
+        ask: async () => { b.classList.remove('hide'); bub.innerHTML = ''; await c.say(P.rule); for (const [i, k] of ks.entries()) await c.lit(rows[i], line(k)); if (hide) { await c.say(P.gone); b.classList.add('hide'); } bub.innerHTML = sv(see(now), 84); await c.say(code ? sees(now) : seen(now)); await c.say(P.now); },
+        explain: async o => { b.classList.remove('hide'); await c.say(chose((code ? A(o.k) : DOI[o.k]).t)); await c.say(P.look); await c.lit(rows[ks.indexOf(now)], line(now)); }, brief: async () => { b.classList.remove('hide'); await c.lit(rows[ks.indexOf(now)], line(now)); },
+        after: async () => { bot.classList.add('NT-joy'); await c.say(P.yes); },
+      });
+    };
+    const two = (a, b) => { const w = G.el('div', 'NT-two'); for (const [col, xs] of [[BL, a], [YE, b]]) { const d = G.el('div', 'NT-box'); d.style.background = col === YE ? '#e9e6f2' : col; xs.forEach(t => { const e = G.el('button', 'NT-t', pic(thing(t))); e._t = t; d.appendChild(e); }); w.appendChild(d); } return w; };
+    // xem hai hộp, đoán luật
+    const doan = () => {
+      const byS = Math.random() < .5, r = byS ? { s: one(Object.keys(SHP)) } : { k: one(CO) }, yes = any(ALL.filter(t => fit(r, t)), 3), no = any(ALL.filter(t => !fit(r, t)), 3);
+      const bads = [...Object.keys(SHP).map(s => ({ s })), ...CO.map(k => ({ k }))].filter(x => rid(x) !== rid(r)), pick = [one(bads.filter(x => !!x.s === byS)), one(bads.filter(x => !!x.s !== byS))], sc = two(yes, no); sc.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      return c.choice({
+        key: 'doan-' + rid(r), label: `Đoán luật: ${name(r)}`, skill: 'rb.neu', scene: sc, options: [r, ...pick].map(x => ({ x, ok: x === r, cls: 'pic', html: `<span class="K3-p">${pic(face(x))}</span>` })),
+        ask: () => c.say(P.find), explain: async o => { await c.say(guessS(o.x)); await c.lit(sc.children[0], P.all); await c.lit([...sc.children[0].children].filter(e => !fit(o.x, e._t)), P.no); }, brief: () => c.lit([...sc.children[0].children], guessS(r)), after: () => c.lit([...sc.children[0].children], guessS(r)),
+      });
+    };
+    // một món nằm nhầm hộp
+    const nham = r => () => {
+      const good = any(ALL.filter(t => fit(r, t)), r.s && r.k ? 1 : 2), bad = any(ALL.filter(t => !fit(r, t)), 4), x = bad.pop(), sc = two(G.shuffle([...good, x]), bad), b = board(r), w = G.el('div', 'Q-stack'); w.append(b, sc); const [l1, l2] = b.children;
+      return c.tap({
+        key: 'nham-' + rid(r), label: `Tìm món xếp nhầm: ${name(r)}`, skill: 'rb.loi', scene: w, targets: [...sc.querySelectorAll('button')].map(el => ({ el, ok: el._t === x })),
+        ask: async () => { await c.lit(l1, ifS(r)); await c.lit(l2, P.else_); await c.say(P.bug); }, explain: async t => { await c.say(thingS(t.el._t)); await c.say(P.fine); await c.lit(l1, ifS(r)); }, brief: () => c.lit(l1, ifS(r)), after: async () => { await c.say([thingS(x), whyS(r, false)]); },
+      });
+    };
+    const s = () => one(Object.keys(SHP)), k = () => one(CO);
+    if (lv === 1) return [xep({ s: s() }), lam(2), xep({ k: k() }), lam(2), lam(3)];
+    if (lv === 2) return [lam(2, 1), xep({ s: s(), no: 1 }), lam(3, 1), doan, nham({ k: k() }), xep({ k: k(), no: 1 })];
+    return [xep({ s: s(), k: k() }), lam(2, 1, 1), doan, nham({ s: s(), no: 0 }), lam(3, 1, 1), xep({ s: s(), k: k() })];
+  }
+  const one_ = [...Object.keys(SHP).map(x => ({ s: x })), ...CO.map(x => ({ k: x }))], both = ALL.map(([s, k]) => ({ s, k }));
+  G.Q.add({
+    id: 'neuthi', kid: 'bum', area: 'rb', skill: 'rb.neu', trains: ['kn.dungdi'],
+    title: 'Robot Nếu Thì', icon: '🔀', who: '👩‍💻',
+    story: h => `${h} ơi, robot chưa biết khi nào làm gì. Con dạy robot nhé!`,
+    goals: ['Mình dạy robot từng luật một nhé.', 'Luật khó hơn một chút nhé.', 'Thử thách đây! Con nhớ luật rồi làm nhé.'],
+    end: P.end, bg: X.BG.robot, rounds,
+    css: X.CSS + `
+.NT-r{display:flex;gap:18px;flex:none}.NT-r>div{position:relative;display:flex;align-items:center;gap:10px;background:#fffaf0;border:5px solid ${K};border-radius:26px;padding:8px 16px;font-size:36px;transition:transform .2s,background .2s}
+.NT-r em{position:absolute;left:18px;top:8px;width:74px;height:74px;}.NT-r em svg{width:100%;height:100%}
+.NT-r.hide>div{filter:blur(16px);opacity:.5}
+.NT-v{display:block;flex:none}.NT-v svg{width:100%;height:100%;overflow:visible;display:block}
+.NT-w{display:flex;gap:44px;align-items:center}.NT-w .NT-r{flex-direction:column}
+.NT-b{width:260px;height:340px;padding:10px;overflow:visible}.NT-b i{position:absolute;right:-60px;top:-26px;width:124px;height:124px;border-radius:50%;background:#fff;border:5px solid ${K};display:flex;align-items:center;justify-content:center;z-index:3}.NT-b i:empty{display:none}
+.NT-joy{animation:NT-joy .3s 6 alternate ease-in-out}@keyframes NT-joy{to{transform:translateY(-16px) rotate(3deg)}}
+.NT-two{display:flex;gap:26px}.NT-box{display:flex;gap:10px;padding:18px;border-radius:30px;border:6px solid ${K};box-shadow:0 9px 0 ${K};transition:transform .2s}
+.NT-t{width:104px;height:104px;border-radius:22px;background:#fffaf0;border:4px solid ${K};padding:10px}.NT-t svg{width:100%;height:100%;display:block}.NT-t:disabled{opacity:1}.K3-root .NT-t.g-locked{opacity:1;filter:none}
+.q_neuthi3 .Q-stack{gap:14px}
+`,
+    lines: () => [...Object.values(P), ...one_.flatMap(r => [ifS(r), ifS({ ...r, no: 1 }), guessS(r), whyS(r, true), whyS(r, false)]), ...both.flatMap(r => [ifS(r), whyS(r, true), whyS(r, false)]), ...ALL.map(thingS), ...Object.keys(SEE).flatMap(k => [when(k), seen(k), chose(DOI[k].t)]), ...CO.flatMap(k => [sees(k), ...Object.keys(ACT).map(a => cw(k, a))]), ...Object.values(ACT).map(a => chose(a.t))],
+  });
+})();
+
 // ===== Nhiệm vụ "Đoán Rồi Thả" (noichim) — đoán, thả vào chậu, xem nổi hay chìm, rồi rút ra điều vừa thấy =====
 (function () {
   const { card, pic } = G.K3, K = '#2b2140', W = 620;
@@ -24344,6 +24801,82 @@ button.DA-sp{border-color:#fff;background:rgba(255,255,255,.35)}
   });
 })();
 
+// ===== Nhiệm vụ "Bầu Trời Nối Số" (noiso) — nối các chấm theo thứ tự số thành hình: đếm tiếp, đếm lùi, đếm cách hai =====
+(function () {
+  const X = G.XK, K = X.K, N = G.NUM, any = (a, n) => G.shuffle(a).slice(0, n);
+  const star = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 45; return [50 + r * Math.cos(a), 52 + r * Math.sin(a)]; });
+  // đỉnh theo vòng, khung 100x100; hai chấm gần nhất cách nhau từ 14
+  const F = {
+    nha: { t: 'ngôi nhà', f: '#ffb347', p: [[50, 8], [92, 46], [78, 46], [78, 92], [22, 92], [22, 46], [8, 46]], x: '<path d="M42 90V66H58V90" fill="#9a6238"/>' },
+    thuyen: { t: 'chiếc thuyền', f: '#7fd3ff', p: [[44, 8], [86, 52], [60, 54], [60, 68], [94, 68], [78, 92], [24, 92], [8, 68], [44, 68]], x: '' },
+    vuong: { t: 'vương miện', f: '#ffd23f', p: [[50, 14], [68, 52], [92, 28], [86, 88], [62, 88], [38, 88], [14, 88], [8, 28], [32, 52]], x: '<circle cx="50" cy="70" r="6" fill="#ff5c6c"/>' },
+    sao: { t: 'ngôi sao', f: '#ffe14d', p: star, x: '<circle cx="42" cy="48" r="3" fill="#2b2140"/><circle cx="58" cy="48" r="3" fill="#2b2140"/><path d="M43 57q7 7 14 0" fill="none"/>' },
+    tenlua: { t: 'tên lửa', f: '#ff8a7a', p: [[50, 5], [66, 22], [68, 44], [68, 62], [88, 76], [88, 94], [62, 84], [38, 84], [12, 94], [12, 76], [32, 62], [32, 44], [34, 22]], x: '<circle cx="50" cy="40" r="9" fill="#a9e4ff"/>' },
+    ca: { t: 'con cá', f: '#ffb347', p: [[6, 50], [20, 32], [42, 22], [60, 28], [74, 42], [94, 24], [90, 50], [94, 76], [74, 58], [60, 72], [42, 78], [20, 68]], x: '<circle cx="26" cy="46" r="4" fill="#2b2140"/>' },
+    thong: { t: 'cây thông', f: '#4fc46a', p: [[50, 6], [74, 34], [60, 37], [84, 63], [64, 65], [92, 92], [64, 92], [36, 92], [8, 92], [36, 65], [16, 63], [40, 37], [26, 34]], x: '<circle cx="50" cy="36" r="3.5" fill="#ff5c6c"/><circle cx="42" cy="58" r="3.5" fill="#ffd23f"/><circle cx="60" cy="78" r="3.5" fill="#ff5c6c"/>' },
+    long: { t: 'chú khủng long', f: '#8fd46a', p: [[6, 22], [18, 7], [35, 14], [37, 32], [42, 49], [57, 42], [72, 43], [84, 55], [96, 42], [93, 67], [78, 74], [80, 93], [64, 93], [61, 76], [46, 76], [44, 93], [28, 93], [28, 74], [22, 55], [21, 36]], x: '<circle cx="20" cy="17" r="3" fill="#2b2140"/>' },
+    robot: { t: 'con robot', f: '#a9d6ff', p: [[50, 5], [67, 5], [67, 23], [92, 32], [92, 50], [74, 50], [74, 72], [84, 93], [59, 93], [50, 77], [41, 93], [16, 93], [26, 72], [26, 50], [8, 50], [8, 32], [33, 23], [33, 5]], x: '<circle cx="43" cy="15" r="3" fill="#2b2140"/><circle cx="57" cy="15" r="3" fill="#2b2140"/><rect x="38" y="36" width="24" height="18" rx="4" fill="#fff"/>' },
+  };
+  const P = { up: 'Con nối các số theo thứ tự nhé.', from: 'Bắt đầu từ số một.', down: 'Lần này mình đếm lùi.', two: 'Lần này mình đếm cách hai.', first: 'Con tìm số đầu tiên trước nhé.', next: 'Số nào đến tiếp theo?', lost: 'Số nào bị rơi mất?', end: 'Bầu trời đầy hình đẹp rồi! Con đếm giỏi lắm!' };
+  const st = n => `Bắt đầu từ số ${N[n]}.`, this_ = n => `Đây là số ${N[n]}.`, after = (a, b) => `Sau số ${N[a]} là số ${N[b]}.`, back = (a, b) => `Đếm lùi, sau ${N[a]} là ${N[b]}.`, skip = (a, b) => `Đếm cách hai, sau ${N[a]} là ${N[b]}.`, made = t => `A, ra ${t} rồi!`;
+  const rule = (a, b) => (b === a + 1 ? after : b < a ? back : skip)(a, b);
+
+  function rounds(c, lv) {
+    // nums: dãy số gắn vào các đỉnh
+    const noi = (id, mk, kind) => () => {
+      const f = F[id], nums = f.p.map((_, i) => mk(i)), z = 6.3, box = G.el('div', 'NS-b'); let k = 0;
+      box.innerHTML = `<svg viewBox="0 0 100 100"><path class="NS-f" d="M${f.p.map(p => p.join(' ')).join('L')}Z" fill="${f.f}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/><g class="NS-x" stroke="${K}" stroke-width="1.4" stroke-linecap="round">${f.x}</g><polyline fill="none" stroke="#fff27a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const T = f.p.map(([x, y], i) => { const el = G.el('button', 'NS-d', nums[i]); el.style.left = x * z + 'px'; el.style.top = y * z + 'px'; box.appendChild(el); return { el, i, ok: i === 0 }; });
+      const line = () => box.querySelector('polyline').setAttribute('points', f.p.slice(0, k).concat(k === f.p.length ? [f.p[0]] : []).map(p => p.join(',')).join(' '));
+      // rê tay qua chấm kế tiếp cũng tính là nối
+      box.addEventListener('pointermove', e => { if (!e.buttons) return; const t = T[k]; if (!t || !k || t.el.disabled) return; const r = t.el.getBoundingClientRect(); if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 38) t.el.click(); });
+      return c.tap({
+        key: `${kind}-${id}`, label: `${kind === 'xuoi' ? 'Nối số' : kind === 'lui' ? 'Nối số đếm lùi' : 'Nối số cách hai'} ${nums[0]} đến ${nums[nums.length - 1]}`, skill: 've.noi', scene: box, targets: T, quick: true,
+        ask: async () => { await c.say(kind === 'xuoi' ? P.up : kind === 'lui' ? P.down : P.two); await c.say(k ? rule(nums[k - 1], nums[k]) : st(nums[0])); },
+        found: async () => { k++; line(); G.say(N[nums[k - 1]]); if (T[k]) { T[k].ok = true; T[k].el.dataset.ok = '1'; } },
+        explain: async t => { await c.say(this_(nums[t.i])); await c.say(k ? rule(nums[k - 1], nums[k]) : P.first); },
+        brief: () => c.say(k ? rule(nums[k - 1], nums[k]) : st(nums[0])),
+        after: async () => { box.classList.add('done'); await c.say(made(f.t)); await c.nap(500); },
+      });
+    };
+    // dãy sao: số nào tiếp theo, hoặc số nào bị rơi
+    const day = (a, d, hole) => () => {
+      const s = [0, 1, 2, 3, 4].map(i => a + d * i), x = s[hole], box = G.el('div', 'NS-r', s.map((n, i) => `<i>${i === hole ? '❓' : n}</i>`).join('')), bad = G.shuffle([x + 1, x - 1, x + 2, x - 2].filter(n => n >= 0 && n <= 20 && !s.includes(n)).concat([s[(hole + 1) % 5], s[(hole + 3) % 5]])).slice(0, 2), p = hole ? s[hole - 1] : 0;
+      return c.choice({
+        key: `day-${a}-${d}-${hole}`, label: `Dãy ${s.map((n, i) => i === hole ? '?' : n).join(', ')}`, skill: 've.noi', scene: box,
+        options: [x, ...bad].map(n => ({ n, ok: n === x, cls: 'num', html: n })),
+        ask: async () => { await c.say(hole === 4 ? P.next : P.lost); }, explain: async o => { await c.say(this_(o.n)); await c.say(rule(p, x)); }, brief: () => c.say(rule(p, x)),
+        after: async () => { box.children[hole].innerHTML = x; await c.say(rule(p, x)); },
+      });
+    };
+    const r = n => Math.floor(Math.random() * n), up = i => i + 1;
+    if (lv === 1) { const [a, b, e] = any(['nha', 'thuyen', 'vuong', 'sao'], 3); return [noi(a, up, 'xuoi'), day(1 + r(4), 1, 4), noi(b, up, 'xuoi'), day(3 + r(4), 1, 2), noi(e, up, 'xuoi')]; }
+    if (lv === 2) { const [a, b] = any(['tenlua', 'ca', 'thong'], 2); return [noi(a, up, 'xuoi'), day(9 + r(5), 1, 4), noi(b, i => i + 6, 'xuoi'), day(11 + r(5), 1, 2), noi(any(['long', 'robot'], 1)[0], up, 'xuoi')]; }
+    const [a] = any(['tenlua', 'ca', 'thong'], 1);
+    return [noi('sao', i => 10 - i, 'lui'), day(14 + r(6), -1, 4), noi(a, i => 20 - i, 'lui'), day(2 + 2 * r(5), 2, 4), noi(any(['vuong', 'thuyen'], 1)[0], i => 2 * i + 2, 'hai'), day(2 + 2 * r(5), 2, 2)];
+  }
+  const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  G.Q.add({
+    id: 'noiso', kid: 'bum', area: 've', skill: 've.noi', trains: ['so.tia'],
+    title: 'Bầu Trời Nối Số', icon: '✨', who: '🌙',
+    story: h => `${h} ơi, các ngôi sao đang giấu hình. Con nối lại giúp mình nhé!`,
+    goals: ['Mình nối từ số một nhé.', 'Hình lớn hơn, nhiều số hơn nhé.', 'Thử thách đây! Mình đếm lùi và đếm cách hai nhé.'],
+    end: P.end, rounds,
+    bg: `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="nsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1f57"/><stop offset="1" stop-color="#5a4fa8"/></linearGradient></defs><rect width="1280" height="800" fill="url(#nsSky)"/>${G.K3.stars(110, 700)}<path d="M150 150a52 52 0 1 0 52 74 44 44 0 0 1-52-74z" fill="#ffe9a3"/><path d="M0 720Q320 640 640 710T1280 690V800H0Z" fill="#2c2a63"/></svg>`,
+    css: X.CSS + `
+.NS-b{position:relative;width:630px;height:640px;flex:none}
+.NS-b svg{position:absolute;inset:0 0 10px 0;width:630px;height:630px;overflow:visible}
+.NS-f,.NS-x{opacity:0;transition:opacity .6s}.NS-b.done .NS-f,.NS-b.done .NS-x{opacity:1}
+.NS-b.done .NS-d{opacity:0!important}
+.K3-root .NS-d{position:absolute;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#fff;border:5px solid ${K};font-size:36px;font-weight:900;line-height:1;padding:0;color:${K};z-index:2;opacity:1;filter:none}
+.K3-root .NS-d.found{background:#ffe14d;outline:none;transform:scale(.72);transition:transform .2s}
+.K3-root .NS-d.glow{border-radius:50%}
+.NS-r{display:flex;gap:18px}.NS-r i{font-style:normal;width:128px;height:128px;border-radius:50%;background:#ffe14d;border:6px solid ${K};font-size:62px;font-weight:900;display:flex;align-items:center;justify-content:center}
+`,
+    lines: () => [...Object.values(P), ...R(1, 20).map(n => N[n]), ...[1, 2, 6, 10, 20].map(st), ...R(0, 20).map(this_), ...R(0, 19).map(n => after(n, n + 1)), ...R(1, 20).map(n => back(n, n - 1)), ...R(1, 9).map(n => skip(2 * n, 2 * n + 2)), ...Object.values(F).map(f => made(f.t))],
+  });
+})();
+
 // ===== Nhiệm vụ "Tiệm Bánh Một Nửa" (nua) — chia hai phần bằng nhau, một nửa của hình và của một nhóm =====
 (function () {
   const one = a => G.shuffle([...a])[0], some = (a, n) => G.shuffle([...a]).slice(0, n);
@@ -24480,6 +25013,103 @@ button.DA-sp{border-color:#fff;background:rgba(255,255,255,.35)}
     goals: ['Mình tập chia làm hai phần bằng nhau nhé.', 'Mình tìm một nửa của bánh và của một nhóm nhé.', 'Thử thách khó đây! Mình tính nhanh một nửa và cả nhóm nhé.'],
     end: P.end, css: CSS, bg: BG, rounds,
     lines: () => [...Object.values(P), ...[4, 6, 8, 10, 12, 14, 16, 18].flatMap(n => [halfA(n), ...(n > 4 ? [halfQ(n), pairA(n)] : []), ...(n < 14 ? [each(n / 2)] : [])]), ...[4, 6, 7, 8].map(backQ), ...Array.from({ length: 14 }, (_, i) => chose(i + 2))],
+  });
+})();
+
+// ===== Nhiệm vụ "Phòng Pha Màu" (phamau) — trộn hai màu ra màu mới, tự pha màu theo tranh, đậm nhạt; kèm từ màu tiếng Anh =====
+(function () {
+  const X = G.XK, K = X.K, C = X.COL, EN = G.K3.EN, any = (a, n) => G.shuffle(a).slice(0, n);
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  // tranh cần tô: vật có màu quen thuộc (p: svg khung 100x100, chữ F là màu)
+  const MIX = {
+    cam: { a: 'do', b: 'vang', o: 'quả cam', p: `<circle cx="50" cy="56" r="34" fill="F"/><path d="M50 22V12" fill="none"/><path d="M52 16q14-12 26-2-12 10-26 2z" fill="#4fc46a"/>` },
+    la: { a: 'vang', b: 'duong', o: 'chiếc lá', p: `<path d="M14 82Q8 26 84 14Q90 76 30 80Z" fill="F"/><path d="M10 92L66 34" fill="none"/>` },
+    tim: { a: 'do', b: 'duong', o: 'chùm nho', p: `<path d="M50 24V8" fill="none"/>${[[30, 34], [50, 34], [70, 34], [40, 52], [60, 52], [50, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="F"/>`).join('')}` },
+    hong: { a: 'do', b: 'trang', o: 'bông hoa', p: `${[0, 72, 144, 216, 288].map(r => `<ellipse cx="50" cy="26" rx="14" ry="18" fill="F" transform="rotate(${r} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="12" fill="#ffd23f"/>` },
+    nhat: { a: 'duong', b: 'trang', o: 'bầu trời', p: `<rect x="8" y="12" width="84" height="76" rx="14" fill="F"/><path d="M26 62a11 11 0 0 1 4-21 16 16 0 0 1 30-3 13 13 0 0 1 12 24z" fill="#fff"/>` },
+    xam: { a: 'den', b: 'trang', o: 'con voi', p: `<ellipse cx="60" cy="52" rx="30" ry="24" fill="F"/><path d="M42 68v20h11V72M68 72v16h11V66" fill="F"/><circle cx="30" cy="44" r="19" fill="F"/><path d="M16 52Q6 72 14 86" fill="none" stroke-width="11"/><path d="M16 52Q6 72 14 86" fill="none" stroke="F" stroke-width="5"/><circle cx="27" cy="40" r="3" fill="#2b2140"/>` },
+    nau: { a: 'do', b: 'la', o: 'con gấu', p: `<circle cx="26" cy="28" r="13" fill="F"/><circle cx="74" cy="28" r="13" fill="F"/><circle cx="50" cy="54" r="34" fill="F"/><ellipse cx="50" cy="66" rx="14" ry="10" fill="#ffe7c7"/><circle cx="38" cy="48" r="4" fill="#2b2140"/><circle cx="62" cy="48" r="4" fill="#2b2140"/><circle cx="50" cy="62" r="4" fill="#2b2140"/>` },
+  }, KEYS = Object.keys(MIX), EASY = ['cam', 'la', 'tim', 'hong'];
+  const TUBES = ['do', 'vang', 'duong', 'trang'];
+  const thing = (k, col) => `<svg viewBox="0 0 100 100"><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${MIX[k].p.replace(/F(?=")/g, col || '#fff')}</g></svg>`;
+  const P = {
+    guess: 'Trộn lại thì ra màu gì?', two: 'Con chọn hai lọ màu để trộn nhé.', have: 'Mình có một màu rồi.', miss: 'Con thêm màu nào nữa?', one: 'Con cần đủ hai màu.', dark: 'Con xếp từ nhạt đến đậm nhé.', white: 'Càng nhiều màu trắng thì càng nhạt.', lightest: 'Bây giờ mình cần màu nhạt hơn.',
+    end: 'Phòng tranh rực rỡ rồi! Con pha màu tài quá!',
+  };
+  const and = (a, b) => `${cap(C[a].t)} và ${C[b].t}.`, mix = k => `${cap(C[MIX[k].a].t)} trộn ${C[MIX[k].b].t} ra ${C[k].t}.`, need = k => `Mình cần ${C[k].t} để tô ${MIX[k].o}.`, chose = k => `Con chọn ${C[k].t}.`, first = k => `Đây là ${C[k].t}.`;
+  // màu hiện trong cốc khi trộn bất kỳ hai lọ
+  const blend = (a, b) => { const k = KEYS.find(x => (MIX[x].a === a && MIX[x].b === b) || (MIX[x].a === b && MIX[x].b === a)); if (a === b) return C[a].h; return k ? C[k].h : { 'trang,vang': '#fff0a0' }[[a, b].sort().join()] || '#8a7a6a'; };
+  const made = (a, b) => KEYS.find(x => (MIX[x].a === a && MIX[x].b === b) || (MIX[x].a === b && MIX[x].b === a));
+
+  function rounds(c, lv) {
+    const cup = () => { const e = G.el('div', 'PM-cup', `<svg viewBox="0 0 160 170"><clipPath id="pmCup"><path d="M22 24H138L126 152Q124 160 114 160H46Q36 160 34 152Z"/></clipPath><g clip-path="url(#pmCup)"><rect class="PM-1" x="0" y="170" width="160" height="60"/><rect class="PM-2" x="0" y="170" width="160" height="60"/></g><path d="M22 24H138L126 152Q124 160 114 160H46Q36 160 34 152Z" fill="#fff" fill-opacity=".25" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M14 24H146" stroke="${K}" stroke-width="9" stroke-linecap="round"/></svg>`); return e; };
+    const pour = (e, a, b) => { const [x, y] = [e.querySelector('.PM-1'), e.querySelector('.PM-2')]; x.setAttribute('fill', a ? C[a].h : '#fff'); y.setAttribute('fill', b ? C[b].h : '#fff'); x.style.transform = `translateY(${a ? -62 : 0}px)`; y.style.transform = `translateY(${b ? -112 : 0}px)`; };
+    const stir = async (e, col) => { e.classList.add('PM-stir'); await c.nap(650); e.querySelectorAll('rect').forEach(r => r.setAttribute('fill', col)); G.sfx('star'); await c.nap(450); e.classList.remove('PM-stir'); };
+    const scene = (...xs) => { const s = G.el('div', 'PM-s'); s.append(...xs); return s; }, art = k => G.el('div', 'XK-paper PM-art', thing(k)), fill = (e, k) => { e.innerHTML = thing(k, C[k].h); };
+    // đoán màu trộn ra
+    const doan = k => () => {
+      const m = MIX[k], e = cup(), a = art(k), bads = any([...KEYS.filter(x => x !== k), m.a].filter(x => x !== m.b), 2); pour(e, m.a, m.b);
+      return c.choice({
+        key: 'doan-' + k, label: `Trộn ${C[m.a].t.slice(4)} với ${C[m.b].t.slice(4)}`, skill: 've.mau', scene: scene(e, a),
+        options: [k, ...bads].map(x => ({ x, ok: x === k, html: X.sw(x) })),
+        ask: async () => { await c.say(and(m.a, m.b)); await c.say(P.guess); },
+        explain: async o => { await c.say(chose(o.x)); await stir(e, C[k].h); await c.say(mix(k)); pour(e, m.a, m.b); }, brief: () => c.say(mix(k)),
+        after: async () => { await stir(e, C[k].h); fill(a, k); await c.say(EN(C[k].en)); },
+      });
+    };
+    // tự pha: chọn hai lọ rồi bấm ✔
+    const pha = (k, tubes) => () => {
+      const m = MIX[k], e = cup(), a = art(k); let got = [], B = [];
+      const show = () => { pour(e, got[0], got[1]); B.forEach(b => b.classList.toggle('sel', got.includes(b._k))); };
+      return c.make({
+        key: 'pha-' + k, label: `Pha ${C[k].t}`, skill: 've.mau',
+        build(host, api) { host.append(scene(e, a)); const w = G.el('div', 'PM-want', X.sw(k)); a.appendChild(w); B = G.shuffle(tubes).map(x => { const b = G.el('button', 'PM-t', `<svg viewBox="0 0 80 110"><rect x="28" y="4" width="24" height="18" rx="5" fill="${K}"/><path d="M14 34Q14 22 28 22H52Q66 22 66 34V96Q66 106 56 106H24Q14 106 14 96Z" fill="${C[x].h}" stroke="${K}" stroke-width="6"/><path d="M25 40V84" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/></svg>`); b._k = x; b.setAttribute('aria-label', C[x].t); api.row.appendChild(api.on(b, () => { got = got.includes(x) ? got.filter(y => y !== x) : got.length < 2 ? [...got, x] : [got[1], x]; show(); })); return b; }); show(); },
+        ready: () => got.length === 2, check: () => made(...got) === k || 'bad', reset: () => { got = []; show(); },
+        async solve(fast) { got = fast ? [m.a, m.b] : [m.a]; show(); if (!fast) { await c.nap(400); got = [m.a, m.b]; show(); await c.nap(400); } },
+        wrong() { do got = any(tubes, 2); while (made(...got) === k); show(); },
+        ask: async () => { await c.say(need(k)); await c.say(P.two); },
+        explain: async () => { const r = made(...got); await stir(e, blend(...got)); if (r) await c.say(mix(r)); else await c.say(and(...got)); await c.say(need(k)); await c.say(mix(k)); },
+        brief: () => c.say(mix(k)),
+        after: async () => { await stir(e, C[k].h); fill(a, k); await c.say(mix(k)); await c.say(EN(C[k].en)); },
+      });
+    };
+    // còn thiếu màu nào
+    const thieu = k => () => {
+      const m = MIX[k], [h, x] = G.shuffle([m.a, m.b]), e = cup(), a = art(k); fill(a, k); pour(e, h);
+      return c.choice({
+        key: `thieu-${k}-${x}`, label: `${cap(C[h].t.slice(4))} và gì ra ${C[k].t.slice(4)}`, skill: 've.mau', scene: scene(e, a),
+        options: [x, ...any(['do', 'vang', 'duong', 'trang', 'den', 'la'].filter(y => y !== x && y !== h), 2)].map(y => ({ y, ok: y === x, html: X.sw(y) })),
+        ask: async () => { await c.say(need(k)); await c.say(first(h)); await c.say(P.miss); },
+        explain: async o => { pour(e, h, o.y); await stir(e, blend(h, o.y)); await c.say(chose(o.y)); await c.say(mix(k)); pour(e, h); }, brief: () => c.say(mix(k)),
+        after: async () => { pour(e, h, x); await stir(e, C[k].h); await c.say(mix(k)); },
+      });
+    };
+    // xếp nhạt đến đậm
+    const dam = k => () => { const sh = [.72, .38, 0].map(t => '#' + [1, 3, 5].map(i => Math.round(parseInt(C[k].h.slice(i, i + 2), 16) * (1 - t) + 255 * t).toString(16).padStart(2, '0')).join('')); return c.order({ key: 'dam-' + k, label: `Xếp ${C[k].t} từ nhạt đến đậm`, skill: 've.mau', slots: ['', '', ''], slotSize: [170, 150], items: sh.map((h, i) => ({ pos: i, html: `<span class="XK-sw" style="background:${h}"></span>` })), ask: () => c.say(P.dark), explain: async () => { await c.say(P.white); await c.say(P.lightest); }, after: () => c.say(P.white) }); };
+    if (lv === 1) { const o = any(EASY, 4); return [doan(o[0]), doan(o[1]), pha(o[0], [MIX[o[0]].a, MIX[o[0]].b, TUBES.find(t => t !== MIX[o[0]].a && t !== MIX[o[0]].b)]), doan(o[2]), pha(o[1], [MIX[o[1]].a, MIX[o[1]].b, TUBES.find(t => t !== MIX[o[1]].a && t !== MIX[o[1]].b)])]; }
+    if (lv === 2) { const o = any(['cam', 'la', 'tim', 'hong', 'nhat'], 4); return [pha(o[0], TUBES), doan('xam'), pha(o[1], TUBES), thieu(o[3]), pha(o[2], TUBES), dam(any(['do', 'duong', 'la', 'tim'], 1)[0])]; }
+    const o = any(['cam', 'la', 'tim', 'hong', 'nhat', 'xam'], 5), T5 = [...TUBES, 'den'];
+    return [thieu(o[0]), pha(o[1], T5), dam(any(['do', 'duong', 'la', 'tim'], 1)[0]), pha(o[2], T5), doan('nau'), thieu(o[3])];
+  }
+  const pairs = ['do', 'vang', 'duong', 'trang', 'den'];
+  G.Q.add({
+    id: 'phamau', kid: 'bum', area: 've', skill: 've.mau', trains: ['en.tu'],
+    title: 'Phòng Pha Màu', icon: '🎨', who: '🧑‍🔬',
+    story: h => `${h} ơi, tranh của mình mất hết màu rồi! Con pha màu giúp nhé.`,
+    goals: ['Mình trộn hai màu xem ra gì nhé.', 'Con tự pha màu cho tranh nhé.', 'Thử thách đây! Con tìm màu còn thiếu nhé.'],
+    end: P.end, bg: X.BG.ve, rounds,
+    css: X.CSS + `
+.PM-s{display:flex;align-items:center;gap:40px}
+.PM-cup{width:290px;height:310px}.PM-cup svg{width:100%;height:100%;overflow:visible}
+.PM-cup rect{transition:transform .45s ease-out,fill .5s}.PM-2{height:52px}
+.PM-stir{animation:PM-stir .22s 5 alternate ease-in-out}@keyframes PM-stir{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.PM-art{width:290px;height:290px;padding:16px;box-sizing:border-box;overflow:visible}
+.PM-want{position:absolute;right:-22px;top:-22px}.PM-want .XK-sw{display:block;width:78px;height:78px}
+.PM-t{width:108px;height:138px;background:none;padding:4px;border-radius:26px;transition:transform .15s}.PM-t svg{width:100%;height:100%}
+.PM-t.sel{transform:translateY(-14px);background:#fff1a8;box-shadow:0 0 0 6px #ffb800}
+.q_phamau3 .K3-card:not(.Q-ok){min-width:180px}
+`,
+    lines: () => [...Object.values(P), ...KEYS.flatMap(k => [mix(k), need(k), EN(C[k].en), and(MIX[k].a, MIX[k].b)]), ...pairs.flatMap(a => pairs.filter(b => b !== a).map(b => and(a, b))), ...pairs.map(first), ...Object.keys(C).map(chose)],
   });
 })();
 
@@ -24972,6 +25602,83 @@ button.DA-sp{border-color:#fff;background:rgba(255,255,255,.35)}
   });
 })();
 
+// ===== Nhiệm vụ "Xưởng Lắp Robot" (raprobot) — nghe lệnh rồi lắp robot, từ một lệnh đến bốn lệnh liền; có lệnh tiếng Anh =====
+(function () {
+  const X = G.XK, K = X.K, C = X.COL, EN = G.K3.EN, any = (a, n) => G.shuffle(a).slice(0, n);
+  // mỗi chỗ lắp: các lựa chọn { v: giá trị, vi: lệnh, en }
+  const SL = {
+    head: { f: 'head', o: [{ v: 'tron', vi: 'Lắp đầu hình tròn.', en: 'Put on the round head.' }, { v: 'vuong', vi: 'Lắp đầu hình vuông.', en: 'Put on the square head.' }, { v: 'tam', vi: 'Lắp đầu tam giác.', en: 'Put on the triangle head.' }] },
+    body: { f: 'body', o: ['do', 'vang', 'duong'].map(v => ({ v, vi: `Lắp thân ${C[v].t}.`, en: `Put on the ${C[v].en} body.` })) },
+    eyes: { f: 'eyes', o: [1, 2, 3].map(v => ({ v, vi: `Gắn ${G.NUM[v]} con mắt.`, en: ['', 'Give it one eye.', 'Give it two eyes.', 'Give it three eyes.'][v] })) },
+    base: { f: 'base', o: [{ v: 'banh', vi: 'Lắp bánh xe.', en: 'Put on the wheels.' }, { v: 'chan', vi: 'Lắp đôi chân.', en: 'Put on the legs.' }, { v: 'xich', vi: 'Lắp dây xích.', en: 'Put on the tracks.' }] },
+    arm: { f: 'arm', o: [{ v: 'kep', vi: 'Gắn tay kẹp.', en: 'Put on the claws.' }, { v: 'tay', vi: 'Gắn tay tròn.', en: 'Put on the round hands.' }] },
+  };
+  // hình nhỏ của từng món
+  const crop = { head: '40 18 120 104', body: '40 112 120 104', eyes: '40 22 120 100', base: '36 186 128 68', arm: '0 96 200 90' };
+  const icon = (s, v) => X.robot({ head: s === 'head' || s === 'eyes' ? (s === 'head' ? v : 'vuong') : null, hc: s === 'eyes' ? 'trang' : 'nhat', eyes: s === 'eyes' ? v : 0, body: s === 'body' ? v : s === 'arm' ? 'xam' : null, base: s === 'base' ? v : null, arm: s === 'arm' ? v : null }).replace('0 0 200 260', crop[s]);
+  const P = {
+    one: 'Con nghe lệnh rồi lắp nhé.', two: 'Có hai lệnh. Con nghe hết nhé.', three: 'Có ba lệnh. Con nghe hết nhé.', four: 'Có bốn lệnh. Con nghe hết nhé.', en: 'Lần này robot nói tiếng Anh.',
+    again: 'Con nghe lại lệnh này nhé.', miss: 'Chỗ này chưa lắp.', yes: 'Robot chạy được rồi!', end: 'Cả đội robot xếp hàng cảm ơn con! Con nghe lệnh rất giỏi!',
+  };
+  const HOW = ['', P.one, P.two, P.three, P.four];
+
+  function rounds(c, lv) {
+    // n lệnh; robot có sẵn các chỗ không nhắc tới
+    const lap = (n, en, slots) => () => {
+      const S = slots || any(Object.keys(SL), n), ord = S.map(s => ({ s, o: any(SL[s].o, 1)[0] })), rows = lv === 3 ? G.shuffle(S) : S;
+      let r = {}, bot, B = [], L = [];
+      const base = () => { r = { head: 'vuong', hc: 'nhat', eyes: 2, body: 'xam', base: 'banh', ant: 1, arm: null }; S.forEach(s => { r[s] = s === 'eyes' ? 0 : null; }); };
+      const show = () => { bot.innerHTML = X.robot(r); B.forEach(b => b.classList.toggle('sel', r[b._s] === b._v)); };
+      const read = async i => { L[i].classList.add('on'); await c.say(en ? EN(ord[i].o.en) : ord[i].o.vi); L[i].classList.remove('on'); };
+      const all = async () => { for (let i = 0; i < ord.length; i++) { await read(i); if (i < ord.length - 1) await c.nap(350); } };
+      const bad = () => ord.findIndex(x => r[x.s] !== x.o.v);
+      return c.make({
+        key: `lap-${n}${en ? '-en' : ''}`, label: `Nghe ${n} lệnh ${en ? 'tiếng Anh ' : ''}lắp robot`, skill: 'rb.nghe',
+        build(host, api) {
+          base(); const w = G.el('div', 'RR-w'), l = G.el('div', 'RR-l'), t = G.el('div', 'RR-t'), m = G.el('div', 'RR-m'); bot = G.el('div', 'XK-paper RR-b');
+          L = ord.map((_, i) => l.appendChild(G.el('i', '', i + 1))); m.append(l, bot); w.append(m, t); host.appendChild(w);
+          rows.forEach(s => { const row = G.el('div', 'RR-r'); SL[s].o.forEach(o => { const b = G.el('button', 'RR-p', icon(s, o.v)); b._s = s; b._v = o.v; b.setAttribute('aria-label', o.vi); B.push(api.on(b, () => { r[s] = r[s] === o.v ? (s === 'eyes' ? 0 : null) : o.v; show(); })); row.appendChild(b); }); t.appendChild(row); });
+          show();
+        },
+        ready: () => S.some(s => r[s]), check: () => bad() < 0 || 'sai-' + bad(), reset: () => show(),
+        async solve(fast) { for (let i = 0; i < ord.length; i++) { if (!fast) await read(i); r[ord[i].s] = ord[i].o.v; show(); if (!fast) { G.sfx('pop'); await c.nap(250); } } },
+        wrong() { base(); const x = ord[ord.length - 1]; ord.forEach(y => { r[y.s] = y.o.v; }); r[x.s] = SL[x.s].o.find(o => o.v !== x.o.v).v; show(); },
+        ask: async again => { if (!again) { if (en) await c.say(P.en); await c.say(HOW[n]); } await all(); },
+        explain: async () => { const i = bad(), g = B.filter(b => b._s === ord[i].s); if (!r[ord[i].s]) await c.say(P.miss); await c.say(P.again); g.forEach(b => b.classList.add('RR-hi')); await read(i); r[ord[i].s] = ord[i].s === 'eyes' ? 0 : null; g.forEach(b => b.classList.remove('RR-hi')); },
+        brief: async () => { await c.say(P.again); await read(bad()); },
+        after: async () => { bot.classList.add('RR-joy'); await c.say(P.yes); },
+      });
+    };
+    // số lệnh tự tăng khi bé đúng ngay, bớt khi sai
+    let n = lv === 2 ? 2 : 3; const auto = en => async () => { const ok = await lap(n, en)(); n = Math.max(2, Math.min(lv === 2 ? 3 : 4, n + (ok ? 1 : -1))); return ok; };
+    if (lv === 1) { const [a, b, d] = any(['head', 'body', 'eyes', 'base'], 3); return [lap(1, 0, [a]), lap(1, 0, [b]), lap(1, 0, [d]), lap(2), lap(2)]; }
+    if (lv === 2) return [auto(), auto(), lap(1, 1), auto(), lap(2, 1), auto()];
+    return [auto(), auto(), lap(2, 1), auto(), auto(1), auto()];
+  }
+  G.Q.add({
+    id: 'raprobot', kid: 'bum', area: 'rb', skill: 'rb.nghe', trains: ['kn.nghe'],
+    title: 'Xưởng Lắp Robot', icon: '🦾', who: '👨‍🔧',
+    story: h => `${h} ơi, xưởng robot cần một thợ lắp thật giỏi!`,
+    goals: ['Mình nghe một lệnh, lắp một món nhé.', 'Mình nghe hai lệnh liền nhé.', 'Thử thách đây! Con nhớ thật nhiều lệnh nhé.'],
+    end: P.end, bg: X.BG.robot, rounds,
+    css: X.CSS + `
+.RR-w{display:flex;align-items:center;gap:34px}
+.RR-m{display:flex;flex-direction:column;align-items:center;gap:14px}
+.RR-l{display:flex;gap:12px}.RR-l i{font-style:normal;width:58px;height:58px;border-radius:50%;background:#fffaf0;border:5px solid ${K};font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.RR-l i.on{background:#ffd23f;transform:scale(1.28)}
+.RR-b{width:300px;height:390px;padding:12px}
+.RR-t{display:flex;flex-direction:column;gap:12px}
+.RR-r{display:flex;gap:12px;background:rgba(255,250,240,.75);border-radius:26px;padding:8px}
+.RR-p{width:104px;height:96px;border-radius:20px;background:#fff;border:5px solid ${K};padding:5px}
+.RR-p svg{width:100%;height:100%;display:block}
+.RR-p.sel{background:#fff1a8;box-shadow:0 0 0 6px #ffb800}
+.K3-root .RR-p.g-locked{opacity:1;filter:none}.K3-root .RR-p.RR-hi{background:#d9ffc9}
+.RR-joy{animation:RR-joy .3s 6 alternate ease-in-out}@keyframes RR-joy{to{transform:translateY(-16px) rotate(3deg)}}
+`,
+    lines: () => [...Object.values(P), ...Object.values(SL).flatMap(s => s.o.flatMap(o => [o.vi, EN(o.en)]))],
+  });
+})();
+
 // ===== Nhiệm vụ "Robot Nghe Lệnh" (robot) — xếp mũi tên cho robot đi trên lưới, nghe lệnh, tìm lệnh sai, lặp lại =====
 (function () {
   const K = '#2b2140', N = G.NUM, rnd = n => Math.floor(Math.random() * n), any = a => a[rnd(a.length)];
@@ -25224,6 +25931,118 @@ button.DA-sp{border-color:#fff;background:rgba(255,255,255,.35)}
     goals: ['Mình xếp mũi tên cho robot đi từng bước nhé.', 'Mình nghe lệnh, tránh đá và nhặt chìa khoá nhé.', 'Thử thách khó đây! Mình tìm lệnh sai và đường ngắn nhất nhé.'],
     end: P.end, css: CSS, bg: BG, rounds,
     lines: () => [...Object.values(P), ...KEYS.flatMap(d => [points(d), at(d), need(d), ...[1, 2, 3].map(n => cmd(d, n))])],
+  });
+})();
+
+// ===== Nhiệm vụ "Robot Biết Vẽ" (robotve) — ra lệnh mũi tên cho robot cầm bút: vẽ theo mẫu, nghe rồi nhớ lệnh, lệnh lặp lại, tìm lệnh sai =====
+(function () {
+  const X = G.XK, K = X.K, one = a => a[Math.floor(Math.random() * a.length)], any = (a, n) => G.shuffle(a).slice(0, n);
+  const D = { U: { v: [0, -1], r: 0, c: '#4aa8ff', t: 'lên trên' }, R: { v: [1, 0], r: 90, c: '#ff9a3d', t: 'sang phải' }, D: { v: [0, 1], r: 180, c: '#4fc46a', t: 'xuống dưới' }, L: { v: [-1, 0], r: 270, c: '#f277b6', t: 'sang trái' } };
+  const arrow = d => `<svg viewBox="0 0 100 100"><g transform="rotate(${D[d].r} 50 50)"><path d="M50 8L90 50H67V90H33V50H10Z" fill="${D[d].c}" stroke="${K}" stroke-width="6" stroke-linejoin="round"/></g></svg>`;
+  const P = {
+    copy: 'Con ra lệnh cho robot vẽ hình này nhé.', step: 'Mỗi mũi tên vẽ một nét.', off: 'Tới đây nét vẽ bị lệch.', miss: 'Hình còn thiếu nét.', more: 'Robot vẽ thừa nét rồi.',
+    guess: 'Robot vẽ ra hình nào?', trace: 'Mình cho robot vẽ thử nhé.', hear: 'Con nghe lệnh, rồi xếp lại cho đúng nhé.', here: 'Lệnh ở đây chưa đúng.',
+    loop: 'Con đặt vài lệnh thôi, robot sẽ tự lặp lại.', rep2: 'Robot làm hai lần.', rep3: 'Robot làm ba lần.', bug: 'Có một lệnh sai. Con tìm giúp robot nhé.', fine: 'Tới lệnh này nét vẽ vẫn đúng.', late: 'Nét vẽ lệch từ trước rồi.', fixed: 'Mình sửa lệnh này nhé.',
+    yes: 'Robot vẽ giống hệt rồi!', end: 'Robot thành hoạ sĩ rồi! Con ra lệnh giỏi lắm!',
+  };
+  const need = d => `Chỗ này robot cần đi ${D[d].t}.`, cmd = d => `Đi ${D[d].t}.`;
+  const L1 = ['RRD', 'DRR', 'RDR', 'DDR', 'RDD', 'DRU', 'RDL', 'URR'], L2 = ['RDRD', 'DRUR', 'RRDL', 'DDRU', 'RDLU', 'RRDLL', 'DDRRU', 'RDRDR', 'RRDLLU', 'DDRUUL'];
+  const LOOP = [['RD', 3], ['RU', 3], ['RUR', 2], ['RRD', 2], ['DDR', 2], ['URD', 2], ['LD', 3]];
+  const walk = s => { let x = 0, y = 0; const p = [[0, 0]]; for (const d of s) { x += D[d].v[0]; y += D[d].v[1]; p.push([x, y]); } return p; };
+  const edge = (a, b) => [a, b].map(p => p.join()).sort().join(' '), edges = s => { const p = walk(s); return p.slice(1).map((q, i) => edge(p[i], q)); };
+  const fig = (s, px, col) => { const p = walk(s), xs = p.map(q => q[0]), ys = p.map(q => q[1]), a = Math.min(...xs), b = Math.min(...ys), w = Math.max(...xs) - a, h = Math.max(...ys) - b, m = Math.max(w, h, 2); const t = q => `${20 + (q[0] - a + (m - w) / 2) * 60 / m} ${20 + (q[1] - b + (m - h) / 2) * 60 / m}`; return `<svg viewBox="0 0 100 100"><path d="M${p.map(t).join('L')}" fill="none" stroke="${col || '#3f8fff'}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${t(p[0]).split(' ')[0]}" cy="${t(p[0]).split(' ')[1]}" r="8" fill="#3ddc68" stroke="${K}" stroke-width="3"/></svg>`; };
+  const same = (a, b) => { const [x, y] = [edges(a), edges(b)].map(e => [...new Set(e)].sort().join('|')); return x === y; };
+
+  function rounds(c, lv) {
+    // sân vẽ: lưới chấm vừa đủ chỗ, mẫu nét đứt, robot cầm bút. s: mẫu (để canh giữa)
+    function board(s, hide) {
+      const W = 6, H = 4, z = 88, p = walk(s), xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+      const ox = Math.floor((W - (Math.max(...xs) - Math.min(...xs))) / 2) - Math.min(...xs), oy = Math.floor((H - (Math.max(...ys) - Math.min(...ys))) / 2) - Math.min(...ys);
+      const el = G.el('div', 'XK-paper RV-b'), at = ([x, y]) => [(x + ox) * z + 46, (y + oy) * z + 46], L = ps => 'M' + ps.map(q => at(q).join(' ')).join('L');
+      el.style.cssText = `width:${W * z + 104}px;height:${H * z + 104}px`;
+      el.innerHTML = `<svg viewBox="0 0 ${W * z + 92} ${H * z + 92}">${Array.from({ length: (W + 1) * (H + 1) }, (_, i) => `<circle cx="${(i % (W + 1)) * z + 46}" cy="${Math.floor(i / (W + 1)) * z + 46}" r="5" fill="#c9c4dd"/>`).join('')}${hide ? '' : `<path d="${L(p)}" fill="none" stroke="#ffc266" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`}<path class="ink" fill="none" stroke="#3f8fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${at([0, 0])[0]}" cy="${at([0, 0])[1]}" r="13" fill="#3ddc68" stroke="${K}" stroke-width="4"/></svg>`;
+      const bot = G.el('div', 'RV-r', X.robot(X.mine())); el.appendChild(bot); const ink = el.querySelector('.ink');
+      const V = {
+        el, pts: [[0, 0]],
+        put(q) { const [x, y] = at(q); bot.style.left = x - 30 + 'px'; bot.style.top = y - 74 + 'px'; },
+        home() { V.pts = [[0, 0]]; ink.setAttribute('d', ''); V.put([0, 0]); bot.classList.remove('joy'); },
+        async step(d) { const [x, y] = V.pts[V.pts.length - 1], q = [x + D[d].v[0], y + D[d].v[1]]; if (q[0] + ox < 0 || q[0] + ox > W || q[1] + oy < 0 || q[1] + oy > H) { G.sfx('wrong'); c.retrigger(bot, 'bad'); await c.nap(400); return false; } V.pts.push(q); V.put(q); G.sfx('pop'); await c.nap(330); ink.setAttribute('d', L(V.pts)); return true; },
+        async run(prog, tiles, ok) { V.home(); await c.nap(250); for (let i = 0; i < prog.length; i++) { const t = tiles && tiles[i % tiles.length]; if (t) t.classList.add('now'); const r = await V.step(prog[i]); if (t) t.classList.remove('now'); if (!r || (ok && !ok(i))) { if (t) t.classList.add('err'); return i; } } return -1; },
+        joy() { bot.classList.add('joy'); },
+      };
+      V.home(); return V;
+    }
+    // xếp lệnh rồi bấm ✔. o: { rep, hear }
+    const xep = (s, o = {}) => () => {
+      const rep = o.rep || 1, full = s.repeat(rep), V = board(full, o.hear), max = o.hear || o.rep ? s.length : s.length + 1; let prog = '', T = [], shown = false;
+      const draw = () => T.forEach((t, i) => { t.innerHTML = prog[i] ? arrow(prog[i]) : ''; t.classList.toggle('has', !!prog[i]); t.classList.remove('err', 'now'); }), set = x => { prog = x; draw(); };
+      const E = edges(full), code = () => { const a = prog.repeat(rep); if (o.hear) return a === full || 'sai'; if (same(a, full)) return a.length > full.length ? 'more' : true; return edges(a).some(e => !E.includes(e)) ? 'off' : 'miss'; };
+      const read = async () => { for (let i = 0; i < s.length; i++) { T[i].classList.add('now'); await c.say(cmd(s[i])); T[i].classList.remove('now'); await c.nap(200); } };
+      return c.make({
+        key: `${o.hear ? 'nghe' : o.rep ? 'lap' : 've'}-${s}${o.rep ? 'x' + rep : ''}`, label: o.hear ? `Nghe ${s.length} lệnh rồi xếp lại` : o.rep ? `Lặp ${s.length} lệnh ${rep} lần để vẽ` : `Ra ${s.length} lệnh vẽ hình`, skill: o.hear ? 'rb.nghe' : o.rep ? 'rb.lap' : 'rb.lenh',
+        build(host, api) {
+          const r = G.el('div', 'RV-s'); T = Array.from({ length: max }, (_, i) => r.appendChild(api.on(G.el('button', 'RV-a'), () => set(prog.slice(0, i) + prog.slice(i + 1))))); if (o.rep) r.appendChild(G.el('b', '', '🔁' + rep)); host.append(r, V.el);
+          ['L', 'U', 'D', 'R'].forEach(d => { const b = G.el('button', 'RV-k', arrow(d)); b.setAttribute('aria-label', D[d].t); api.row.appendChild(api.on(b, () => { if (prog.length < max) set(prog + d); else c.retrigger(b, 'bad'); })); });
+        },
+        ready: () => (o.hear || o.rep ? prog.length === max : prog.length > 0), check: code, reset: () => { set(''); V.home(); },
+        async solve(fast) { if (fast) return set(s); shown = true; if (o.rep) { set(s); await V.run(full, T); return; } for (let i = 1; i <= s.length; i++) { set(s.slice(0, i)); await c.nap(200); await V.step(s[i - 1]); } },
+        wrong() { do set(Array.from({ length: o.hear || o.rep ? max : s.length }, () => one('URDL')).join('')); while (code() === true); },
+        ask: async again => { if (o.hear) { if (!again) await c.say(P.hear); await read(); } else if (o.rep) { await c.say(P.loop); await c.say(P['rep' + rep]); } else { await c.say(P.copy); if (!again) await c.say(P.step); } },
+        async explain(r) {
+          if (o.hear) { const i = [...s].findIndex((d, k) => prog[k] !== d); T[i].classList.add('err'); await c.say(P.here); await c.say(cmd(s[i])); return; }
+          const a = prog.repeat(rep), i = await V.run(a, T, k => E.includes(edges(a)[k])); await c.say(P[r]); if (r === 'more') return;
+          const p = walk(a.slice(0, i < 0 ? a.length : i)), have = edges(a.slice(0, i < 0 ? a.length : i)), q = p[p.length - 1], d = [...'RDUL'].find(k => { const e = edge(q, [q[0] + D[k].v[0], q[1] + D[k].v[1]]); return E.includes(e) && !have.includes(e); }); if (d) await c.say(need(d));
+        },
+        brief: async r => { await c.say(o.hear ? P.here : P[r]); },
+        after: async () => { if (!shown) await V.run(full === prog.repeat(rep) ? full : prog.repeat(rep), T); V.joy(); await c.say(P.yes); },
+      });
+    };
+    const alt = s => { const out = [], seen = [s]; for (const i of G.shuffle([...Array(s.length).keys()])) for (const d of G.shuffle([...'URDL'])) { const x = s.slice(0, i) + d + s.slice(i + 1); if (!seen.some(y => same(x, y)) && new Set(edges(x)).size === x.length && out.length < 2) { out.push(x); seen.push(x); } } return out; };
+    const strip = (s, rep) => { const r = G.el('div', 'RV-s', [...s].map(d => `<div class="RV-a has">${arrow(d)}</div>`).join('') + (rep ? `<b>🔁${rep}</b>` : '')); return r; };
+    // đoán hình robot sẽ vẽ
+    const doan = (s, rep) => () => {
+      const full = s.repeat(rep || 1), V = board(full, true), box = G.el('div', 'Q-stack RV-min'), r = strip(s, rep), T = [...r.querySelectorAll('.RV-a')]; box.append(r, V.el);
+      return c.choice({
+        key: `doan-${s}${rep ? 'x' + rep : ''}`, label: `Đoán hình từ ${s.length} lệnh${rep ? ` lặp ${rep} lần` : ''}`, skill: rep ? 'rb.lap' : 'rb.lenh', scene: box,
+        options: [full, ...alt(s).map(x => x.repeat(rep || 1))].map(x => ({ x, ok: x === full, cls: 'pic', html: `<span class="K3-p">${fig(x)}</span>` })),
+        ask: () => c.say(P.guess), explain: async () => { await c.say(P.trace); await V.run(full, T); await c.nap(500); V.home(); }, brief: async () => { await c.say(P.trace); await V.run(full, T); },
+        after: async () => { await V.run(full, T); V.joy(); },
+      });
+    };
+    // một lệnh sai
+    const loi = s => () => {
+      let k, b; do { k = 1 + Math.floor(Math.random() * (s.length - 1)); b = s.slice(0, k) + one('URDL') + s.slice(k + 1); } while (b[k] === s[k] || new Set(edges(b)).size < b.length || same(b, s));
+      const V = board(s), box = G.el('div', 'Q-stack'), r = G.el('div', 'RV-s'); box.append(r, V.el);
+      const T = [...b].map((d, i) => ({ i, ok: i === k, el: r.appendChild(G.el('button', 'RV-a has', arrow(d))) })), els = T.map(t => t.el), clean = () => { els.forEach(e => e.classList.remove('err')); V.home(); };
+      return c.tap({
+        key: 'loi-' + s, label: `Tìm lệnh sai trong ${s.length} lệnh`, skill: 'rb.loi', scene: box, targets: T, ask: () => c.say(P.bug),
+        explain: async t => { await V.run(b.slice(0, Math.max(t.i, k) + 1), els, i => i < k); await c.say(t.i < k ? P.fine : P.late); clean(); },
+        brief: async () => { await V.run(b, els, i => i < k); await c.say(P.off); clean(); },
+        after: async () => { els[k].innerHTML = arrow(s[k]); await c.say(P.fixed); await V.run(s, els); V.joy(); await c.say(P.yes); },
+      });
+    };
+    const rnd = n => { let s; do s = Array.from({ length: n }, () => one('URDL')).join(''); while (new Set(edges(s)).size < n || walk(s).some(([x, y]) => Math.abs(x) > 3 || Math.abs(y) > 3) || same(s, s[0].repeat(n))); return s; };
+    if (lv === 1) { const a = any(L1, 4); return [xep(a[0]), doan(a[1]), xep(a[2]), xep(rnd(2), { hear: 1 }), xep(a[3])]; }
+    if (lv === 2) { const a = any(L2, 4); return [xep(a[0]), xep(rnd(3), { hear: 1 }), doan(a[1]), xep(a[2]), xep(rnd(3), { hear: 1 }), xep(a[3])]; }
+    const a = any(L2.filter(s => s.length > 3), 2), l = any(LOOP, 3); return [loi(a[0]), xep(l[0][0], { rep: l[0][1] }), xep(rnd(4), { hear: 1 }), doan(...l[1]), xep(l[2][0], { rep: l[2][1] }), loi(a[1])];
+  }
+  G.Q.add({
+    id: 'robotve', kid: 'bum', area: 'rb', skill: 'rb.lenh', trains: ['kn.kehoach'],
+    title: 'Robot Biết Vẽ', icon: '🖊️', who: '🤖',
+    story: h => `${h} ơi, mình là robot cầm bút. Mình chỉ vẽ theo mũi tên thôi!`,
+    goals: ['Con đặt mũi tên cho robot vẽ nhé.', 'Hình khó hơn một chút nhé.', 'Thử thách đây! Mình dùng lệnh lặp lại nhé.'],
+    end: P.end, bg: X.BG.robot, rounds,
+    css: X.CSS + `
+.RV-b{overflow:visible}
+.RV-r{position:absolute;width:60px;height:78px;transition:left .3s,top .3s;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(43,33,64,.25))}
+.RV-r.bad{animation:K3-shake .4s}.RV-r.joy{animation:RV-joy .3s 6 alternate ease-in-out}@keyframes RV-joy{to{transform:translateY(-14px) rotate(9deg)}}
+.RV-s{display:flex;gap:8px;align-items:center;padding:7px 12px;border-radius:24px;background:#fffaf0;border:6px solid ${K};flex:none}.RV-s b{font-size:44px;padding:0 8px;white-space:nowrap}
+.RV-a{width:76px;height:76px;padding:8px;border-radius:18px;border:4px dashed #a99fc8;background:#fff;transition:background .2s}.RV-a svg{width:100%;height:100%;display:block}
+.RV-a.has{border:4px solid ${K}}.K3-root .RV-a.now{background:#ffe14d}.K3-root .RV-a.err{background:#ff9fb0}.K3-root .RV-a.g-locked{opacity:1;filter:none}
+.RV-k{width:108px;height:112px;padding:14px;border-radius:28px;border:6px solid ${K};background:#fffaf0;box-shadow:0 8px 0 ${K}}.RV-k svg{width:100%;height:100%;display:block}
+.q_robotve3 .K3-cards{gap:16px}.RV-min .RV-b{zoom:.68}
+`,
+    lines: () => [...Object.values(P), ...Object.keys(D).flatMap(d => [need(d), cmd(d)])],
   });
 })();
 
@@ -26736,6 +27555,66 @@ button.DA-sp{border-color:#fff;background:rgba(255,255,255,.35)}
   });
 })();
 
+// ===== Nhiệm vụ "Bút Thần Tô Chữ" (tochu) — tô nét cơ bản, viết chữ đúng thứ tự nét, thêm mũ và râu cho chữ =====
+(function () {
+  const X = G.XK, K = X.K, any = (a, n) => G.shuffle(a).slice(0, n), INK = ['#3f8fff', '#ff5c6c', '#9a63e0', '#2fae5a', '#ff8a2f'];
+  const O = 'M65 57A22 22 0 1 0 66 58', RND = 'M71 62A22 22 0 1 0 71 82', E = 'M29 72H71A21 21 0 1 0 66 87', HAT = 'M35 41L50 27L65 41', BR = 'M35 27Q50 46 65 27', HO = 'M66 57Q82 54 81 38', HU = 'M70 50Q85 48 84 34', ARCH = 'M30 72A20 20 0 0 1 70 70V94';
+  // mỗi chữ: nét theo đúng thứ tự viết, khung 100x110
+  const L = {
+    i: ['M50 50V94', 'M50 31v.1'], l: ['M50 12V94'], o: [O], c: ['M67 58A22 22 0 1 0 67 86'], t: ['M48 26V94', 'M32 50H66'],
+    a: [RND, 'M72 50V94'], d: [RND, 'M72 12V94'], 'đ': [RND, 'M72 12V94', 'M59 27H86'], b: ['M30 12V94', 'M30 62A22 22 0 1 1 30 82'], e: [E], n: ['M30 50V94', ARCH], h: ['M30 12V94', ARCH],
+    m: ['M16 50V94', 'M16 68A17 17 0 0 1 50 67V94', 'M50 68A17 17 0 0 1 84 67V94'], u: ['M30 50V74A20 20 0 0 0 70 74', 'M70 50V94'],
+    'ô': [O, HAT], 'ơ': [O, HO], 'ê': [E, HAT], 'â': [RND, 'M72 50V94', HAT], 'ă': [RND, 'M72 50V94', BR], 'ư': ['M30 50V74A20 20 0 0 0 70 74', 'M70 50V94', HU],
+  };
+  const NAME = { b: 'bờ', c: 'cờ', d: 'dờ', 'đ': 'đờ', h: 'hờ', l: 'lờ', m: 'mờ', n: 'nờ', t: 'tờ' }, nm = k => NAME[k] || k;
+  const NET = {
+    thang: { d: 'M50 12V94', t: 'nét thẳng', how: 'Con kéo từ trên xuống.' }, ngang: { d: 'M12 54H88', t: 'nét ngang', how: 'Con kéo từ trái sang phải.' },
+    xien: { d: 'M74 14L26 94', t: 'nét xiên', how: 'Con kéo chéo xuống.' }, cong: { d: 'M70 30A30 30 0 1 0 70 80', t: 'nét cong', how: 'Con kéo vòng như trăng khuyết.' },
+    moc: { d: 'M34 14V70A18 18 0 0 0 70 72V60', t: 'nét móc', how: 'Con kéo xuống rồi hất lên.' }, song: { d: 'M10 54Q24 24 38 54T66 54T92 50', t: 'nét lượn sóng', how: 'Con kéo lên rồi xuống như sóng.' },
+  };
+  const MARK = { mu: { d: HAT, t: 'dấu mũ', of: ['ô', 'ê', 'â'] }, rau: { d: HO, t: 'dấu râu', of: ['ơ', 'ư'] }, trang: { d: BR, t: 'mũ trăng khuyết', of: ['ă'] }, gach: { d: 'M59 27H86', t: 'gạch ngang', of: ['đ'] } };
+  const markOf = k => Object.keys(MARK).find(m => MARK[m].of.includes(k));
+  const P = {
+    dot: 'Con bắt đầu từ chấm xanh.', two: 'Có hai chấm vàng. Con bắt đầu ở đâu?', miss: 'Chữ này còn thiếu một nét. Con chọn nét nào?', now: 'Bây giờ con viết cả chữ nhé.', nice: 'Nét chữ đẹp lắm!', end: 'Chữ con viết sáng lấp lánh rồi! Bút thần cảm ơn con!',
+  };
+  const tr = t => `Mình tô ${t} nhé.`, wr = k => `Con viết chữ ${nm(k)} nhé.`, is = k => `Đây là chữ ${nm(k)}.`, has = k => `Chữ ${nm(k)} có ${MARK[markOf(k)].t}.`, pick = m => `Con chọn ${MARK[m].t}.`, want = k => `Mình cần chữ ${nm(k)}.`;
+  const LINES = `<path d="M0 50H100M0 94H100" stroke="#bcd9f5" stroke-width="1"/><path d="M0 12H100" stroke="#e4eefa" stroke-width="1"/>`;
+  const draw = (ds, col, w = 8) => ds.map(d => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+
+  function rounds(c, lv) {
+    const ink = () => any(INK, 1)[0];
+    const net = k => () => X.trace(c, { key: 'net-' + k, label: `Tô ${NET[k].t}`, skill: 've.net', h: 110, back: LINES, strokes: [NET[k].d], color: ink(), ask: async r => { await c.say(tr(NET[k].t)); await c.say(r ? P.dot : NET[k].how); }, after: () => c.say(P.nice) });
+    const chu = (k, mode) => () => X.trace(c, { key: 'chu-' + k, label: `Viết chữ ${k}`, skill: 've.net', h: 110, back: LINES, strokes: L[k], mode, color: ink(), ask: async () => { await c.say(wr(k)); await c.say(mode === 'ends' ? P.two : P.dot); }, after: () => c.say(is(k)) });
+    // chữ thiếu dấu: chọn dấu cần thêm
+    const thieu = k => () => {
+      const m = markOf(k), base = L[k].slice(0, -1), box = G.el('div', 'XK-paper', `<svg viewBox="0 0 100 110">${LINES}${draw(base, '#3f8fff')}<g></g></svg>`); box.style.cssText = 'width:300px;height:330px';
+      const show = (d, col) => { box.querySelector('g').innerHTML = draw([d], col); };
+      const bads = G.shuffle(Object.keys(MARK).filter(x => x !== m && x !== 'gach')).slice(0, 2);
+      return c.choice({
+        key: 'dau-' + k, label: `Chữ ${k} thiếu nét nào`, skill: 've.net', scene: box,
+        options: [m, ...bads].map(x => ({ x, ok: x === m, cls: 'pic', html: `<span class="K3-p"><svg viewBox="${x === 'mu' ? '28 12 44 44' : x === 'rau' ? '52 26 44 44' : '28 16 44 44'}">${draw([MARK[x].d], K, 6)}</svg></span>` })),
+        ask: async () => { await c.say(want(k)); await c.say(P.miss); },
+        explain: async o => { show(MARK[o.x].d, '#ff5c6c'); await c.say(pick(o.x)); show(L[k][L[k].length - 1], '#4fc46a'); await c.say(has(k)); await c.nap(400); box.querySelector('g').innerHTML = ''; },
+        brief: () => c.say(has(k)),
+        after: async () => { show(L[k][L[k].length - 1], '#ff5c6c'); await c.say(is(k)); },
+      });
+    };
+    if (lv === 1) return [...any(Object.keys(NET), 3).map(net), ...any(['i', 'l', 'o', 'c', 't'], 2).map(k => chu(k, 'full'))];
+    if (lv === 2) return any(['a', 'b', 'd', 'đ', 'n', 'h', 'm', 'u', 't', 'e'], 6).map(k => chu(k, 'ends'));
+    return any(['ô', 'ơ', 'ê', 'â', 'ă', 'ư', 'đ'], 3).flatMap(k => [thieu(k), chu(k, 'dots')]);
+  }
+
+  const all = Object.keys(L);
+  G.Q.add({
+    id: 'tochu', kid: 'bum', area: 've', skill: 've.net', trains: ['tv.chu'],
+    title: 'Bút Thần Tô Chữ', icon: '✏️', who: '🖍️',
+    story: h => `${h} ơi, mình là bút thần. Chữ của mình bay mất rồi!`,
+    goals: ['Mình tô nét theo mũi tên nhé.', 'Mình viết chữ, bắt đầu cho đúng chỗ nhé.', 'Thử thách đây! Mình thêm mũ, thêm râu cho chữ nhé.'],
+    end: P.end, css: X.CSS, bg: X.BG.ve, rounds,
+    lines: () => [...Object.values(P), ...X.lines(), ...Object.values(NET).flatMap(n => [tr(n.t), n.how]), ...all.flatMap(k => [wr(k), is(k)]), ...all.filter(markOf).flatMap(k => [has(k), want(k)]), ...Object.keys(MARK).map(pick)],
+  });
+})();
+
 // ===== Nhiệm vụ "Lò Bánh Vần" (van) — bỏ miếng âm đầu, miếng vần, miếng dấu vào lò để nướng ra một tiếng có hình =====
 (function () {
   const { card, pic } = G.K3, K = '#2b2140', S = `stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
@@ -27015,6 +27894,95 @@ button.DA-sp{border-color:#fff;background:rgba(255,255,255,.35)}
     goals: ['Mình ghép âm đầu với vần để nướng bánh nhé.', 'Mình ghép âm đầu, vần và dấu thanh nhé.', 'Thử thách khó đây! Đổi một miếng là ra bánh khác đấy.'],
     end: P.end, css: CSS, bg: BG, rounds,
     lines: () => [...new Set([...Object.values(P), ...ALL.flatMap(spell), ...pairs.flatMap(([k, v]) => [...has(k, v), ...need(k, v), ...both(k, v)]), ...Object.values(RIME)])],
+  });
+})();
+
+// ===== Nhiệm vụ "Hoạ Sĩ Từng Bước" (vetheo) — vẽ tranh từ hình cơ bản: tô từng hình, đoán hình tiếp theo, vẽ nửa đối xứng =====
+(function () {
+  const X = G.XK, K = X.K, any = (a, n) => G.shuffle(a).slice(0, n), one = a => any(a, 1)[0];
+  const cir = (x, y, r) => `M${x + r * .71} ${y - r * .71}A${r} ${r} 0 1 0 ${x + r * .72} ${y - r * .7}Z`;
+  const box = (x, y, w, h) => `M${x} ${y}V${y + h}H${x + w}V${y}H${x}Z`;
+  const SH = {
+    tron: { t: 'hình tròn', d: cir(50, 50, 32), why: 'Hình tròn thì cong đều, không có góc.' }, vuong: { t: 'hình vuông', d: box(20, 20, 60, 60), why: 'Hình vuông có bốn cạnh bằng nhau.' },
+    tam: { t: 'hình tam giác', d: 'M50 16L16 82H84Z', why: 'Hình tam giác có ba cạnh, ba góc.' }, nhat: { t: 'hình chữ nhật', d: box(10, 28, 80, 44), why: 'Hình chữ nhật có hai cạnh dài, hai cạnh ngắn.' },
+    thang: { t: 'nét thẳng' }, cong: { t: 'nét cong' }, cham: { t: 'dấu chấm' },
+  };
+  // tranh: các phần theo thứ tự vẽ { s: hình, d: nét, f: màu tô, t: phần của tranh }
+  const PIC = {
+    nha: { t: 'ngôi nhà', parts: [{ s: 'vuong', d: box(26, 42, 48, 48), f: '#ffd98a', t: 'thân nhà' }, { s: 'tam', d: 'M50 10L16 42H84Z', f: '#ff7a5c', t: 'mái nhà' }, { s: 'nhat', d: box(42, 62, 16, 28), f: '#9a6238', t: 'cửa ra vào' }, { s: 'tron', d: cir(86, 14, 9), f: '#ffd23f', t: 'mặt trời' }, { s: 'thang', d: 'M6 91H94', t: 'mặt đất' }] },
+    kem: { t: 'cây kem', parts: [{ s: 'tam', d: 'M30 48L50 94L70 48Z', f: '#e8b06a', t: 'ốc quế' }, { s: 'tron', d: cir(50, 34, 19), f: '#ffb3d1', t: 'viên kem' }, { s: 'tron', d: cir(50, 9, 6.5), f: '#ff5c6c', t: 'quả anh đào' }, { s: 'thang', d: 'M58 52L42 72', t: 'vân bánh' }, { s: 'cong', d: 'M38 34Q50 48 62 34', t: 'miệng cười' }] },
+    ca: { t: 'con cá', parts: [{ s: 'tron', d: cir(44, 54, 27), f: '#ffb347', t: 'thân cá' }, { s: 'tam', d: 'M70 54L94 34V74Z', f: '#ff7a5c', t: 'đuôi cá' }, { s: 'cham', d: 'M32 47v.1', t: 'mắt cá' }, { s: 'cong', d: 'M26 62Q34 70 42 62', t: 'miệng cá' }, { s: 'tron', d: cir(14, 18, 8), f: '#bfe9ff', t: 'bong bóng' }] },
+    robot: { t: 'con robot', parts: [{ s: 'vuong', d: box(33, 12, 34, 30), f: '#a9d6ff', t: 'đầu robot', no: 'nhat' }, { s: 'nhat', d: box(22, 46, 56, 32), f: '#3f8fff', t: 'thân robot', no: 'vuong' }, { s: 'tron', d: cir(34, 86, 9), f: '#ffd23f', t: 'bánh xe trái' }, { s: 'tron', d: cir(66, 86, 9), f: '#ffd23f', t: 'bánh xe phải' }, { s: 'cham', d: 'M43 26v.1', t: 'mắt trái' }, { s: 'cham', d: 'M57 26v.1', t: 'mắt phải' }], ask: [1, 2, 3] },
+    tenlua: { t: 'tên lửa', parts: [{ s: 'nhat', d: box(36, 32, 28, 46), f: '#e8ecf6', t: 'thân tên lửa', no: 'vuong' }, { s: 'tam', d: 'M50 6L36 32H64Z', f: '#ff5c6c', t: 'mũi tên lửa' }, { s: 'tron', d: cir(50, 50, 8.5), f: '#7fd3ff', t: 'cửa sổ' }, { s: 'tam', d: 'M36 58L16 82H36Z', f: '#ff9a3d', t: 'cánh trái' }, { s: 'tam', d: 'M64 58L84 82H64Z', f: '#ff9a3d', t: 'cánh phải' }], ask: [1, 2, 3] },
+    oto: { t: 'ô tô tải', parts: [{ s: 'nhat', d: box(6, 32, 56, 38), f: '#4fc46a', t: 'thùng xe', no: 'vuong' }, { s: 'vuong', d: box(64, 42, 28, 28), f: '#ff5c6c', t: 'đầu xe', no: 'nhat' }, { s: 'tron', d: cir(24, 76, 10), f: '#6b6485', t: 'bánh sau' }, { s: 'tron', d: cir(76, 76, 10), f: '#6b6485', t: 'bánh trước' }], ask: [0, 1, 2] },
+  };
+  // nửa trái của hình đối xứng, nét đi từ trên xuống; chỉ dùng toạ độ tuyệt đối để lật được
+  const SYM = {
+    tim: { t: 'trái tim', f: '#ff7a9c', d: 'M50 28Q42 8 26 11Q8 16 11 38Q16 62 50 90' }, thong: { t: 'cây thông', f: '#4fc46a', d: 'M50 8L26 38L39 38L18 64L33 64L10 90L50 90' },
+    mat: { t: 'mặt robot', f: '#a9d6ff', d: 'M50 16L22 16L22 36L10 36L10 58L22 58L22 82L50 82' }, buom: { t: 'con bướm', f: '#c9a3ff', d: 'M50 34Q36 6 16 14Q2 26 24 48Q6 60 18 78Q34 90 50 60' },
+    lau: { t: 'lâu đài', f: '#ffd98a', d: 'M50 26L36 26L36 40L28 40L28 14L10 14L10 90L50 90' }, ly: { t: 'cái ly', f: '#bfe9ff', d: 'M50 10L20 10L28 54L45 60L45 82L26 90L50 90' },
+  };
+  const flip = d => d.replace(/([\d.]+) ([\d.]+)/g, (_, x, y) => `${100 - x} ${y}`), move = d => d.replace(/([\d.]+) ([\d.]+)/g, (_, x, y) => `${+x + 48} ${y}`);
+  const P = {
+    dot: 'Con bắt đầu từ chấm xanh.', next: 'Con chọn hình nào để vẽ?', half: 'Hình này mới có một nửa.', which: 'Nửa nào ghép vào thì vừa?', draw: 'Bây giờ con vẽ nửa còn lại nhé.', fold: 'Gấp đôi lại thì hai nửa phải trùng nhau.', same: 'Nửa này quay cùng chiều, nên không trùng.', other: 'Nửa này là của hình khác.',
+    match: 'Hai nửa giống nhau, quay ngược chiều nhau.', yes: 'Vẽ đẹp lắm!', end: 'Tranh của con đẹp như hoạ sĩ vẽ! Con treo lên tường nhé!',
+  };
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const what = p => `Mình vẽ ${PIC[p].t} nhé.`, step = p => `Vẽ ${SH[p.s].t} làm ${p.t}.`, need = p => `Mình cần vẽ ${p.t}.`, is = p => `${cap(p.t)} là ${SH[p.s].t}.`, chose = s => `Con chọn ${SH[s].t}.`, done = t => `${cap(t)} xong rồi!`;
+  const shape = (p, op = 1) => p.s === 'cham' ? `<path d="${p.d}" stroke="${K}" stroke-width="7" stroke-linecap="round"/>` : `<path d="${p.d}" fill="${p.f || 'none'}" opacity="${op}" stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const AXIS = `<path d="M50 2V98" stroke="#ff9a3d" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+
+  function rounds(c, lv) {
+    const paper = inner => { const b = G.el('div', 'XK-paper', `<svg viewBox="0 0 100 100">${inner}</svg>`); b.style.cssText = 'width:330px;height:330px'; return b; };
+    // tô phần thứ i của tranh; order: thứ tự các phần đã có trước
+    const tr = (id, i, have) => () => {
+      const pic = PIC[id], p = pic.parts[i], before = have.map(k => shape(pic.parts[k])).join('');
+      return X.trace(c, {
+        key: `${id}-${i}`, label: `Vẽ ${p.t} (${SH[p.s].t})`, skill: 've.hinh', strokes: [p.d], color: K, width: 4, under: k => before + (k ? shape(p) : ''),
+        ask: async r => { if (!i && !r && lv === 1) await c.say(what(id)); await c.say(step(p)); if (!i || r) await c.say(P.dot); },
+        after: async svg => { if (have.length === pic.parts.length - 1) { svg.classList.add('VT-joy'); await c.say(done(pic.t)); } else await c.nap(200); },
+      });
+    };
+    const ch = (id, i, have, first) => () => {
+      const pic = PIC[id], p = pic.parts[i], hole = `<path d="${p.d}" fill="#fff6cf" stroke="#ff9a3d" stroke-width="0"/><text x="${mid(p.d)[0]}" y="${mid(p.d)[1] + 7}" text-anchor="middle" font-size="20" font-weight="900" fill="#ff9a3d">?</text>`;
+      const bads = G.shuffle(['tron', 'vuong', 'tam', 'nhat'].filter(s => s !== p.s && s !== p.no)).slice(0, 2), sc = paper(have.map(k => shape(pic.parts[k])).join('') + hole);
+      return c.choice({
+        key: `chon-${id}-${i}`, label: `${cap(p.t)} là hình gì`, skill: 've.hinh', scene: sc,
+        options: [p.s, ...bads].map(s => ({ s, ok: s === p.s, cls: 'pic', html: `<span class="K3-p"><svg viewBox="0 0 100 100"><path d="${SH[s].d}" fill="${p.f}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/></svg></span>` })),
+        ask: async () => { if (first) await c.say(what(id)); await c.say(need(p)); await c.say(P.next); },
+        explain: async o => { await c.say(chose(o.s)); await c.say(SH[o.s].why); await c.say(is(p)); },
+        brief: () => c.say(is(p)), after: () => c.say(is(p)),
+      });
+    };
+    const mid = d => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d); const n = e.getTotalLength(); let x = 0, y = 0; for (let k = 0; k < 24; k++) { const q = e.getPointAtLength(n * k / 24); x += q.x / 24; y += q.y / 24; } return [x, y]; };
+    const symC = (k, o) => () => {
+      const s = SYM[k], left = `<path d="${s.d}" fill="${s.f}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`, sc = paper(left + AXIS + '<g></g>'), g = sc.querySelector('g');
+      const D = { ok: flip(s.d), same: move(s.d), other: flip(SYM[o].d) }, put = d => { g.innerHTML = `<path d="${d}" fill="${s.f}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`; };
+      return c.choice({
+        key: 'nua-' + k, label: `Nửa còn lại của ${s.t}`, skill: 've.doixung', scene: sc,
+        options: ['ok', 'same', 'other'].map(w => ({ w, ok: w === 'ok', cls: 'pic', html: `<span class="K3-p"><svg viewBox="44 0 60 100"><path d="${D[w]}" fill="${s.f}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/></svg></span>` })),
+        ask: () => c.say([P.half, P.which]),
+        explain: async x => { put(D[x.w]); await c.say(P[x.w]); await c.say(P.fold); g.innerHTML = ''; },
+        brief: () => c.say(P.fold), after: async () => { put(D.ok); await c.say(P.match); },
+      });
+    };
+    const symT = k => () => { const s = SYM[k], h = d => `<path d="${d}" fill="${s.f}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`; return X.trace(c, { key: 've-' + k, label: `Vẽ nửa còn lại của ${s.t}`, skill: 've.doixung', mode: 'dots', color: K, width: 4, back: AXIS, strokes: [flip(s.d)], under: n => h(s.d) + (n ? h(flip(s.d)) : ''), ask: () => c.say(P.draw), after: async svg => { svg.classList.add('VT-joy'); await c.say(done(s.t)); } }); };
+    if (lv === 1) { const id = one(['nha', 'kem', 'ca']); return PIC[id].parts.map((_, i) => tr(id, i, [...Array(i).keys()])); }
+    if (lv === 2) {
+      const id = one(['robot', 'tenlua', 'oto']), all = PIC[id].parts.map((_, i) => i), have = all.filter(i => !PIC[id].ask.includes(i)), out = [];
+      PIC[id].ask.forEach((i, n) => { out.push(ch(id, i, [...have], !n), tr(id, i, [...have])); have.push(i); }); return out;
+    }
+    const ks = any(Object.keys(SYM), 4); return [0, 1, 2].flatMap(i => [symC(ks[i], ks[i + 1]), symT(ks[i])]);
+  }
+  const parts = Object.values(PIC).flatMap(p => p.parts);
+  G.Q.add({
+    id: 'vetheo', kid: 'bum', area: 've', skill: 've.hinh', trains: ['toan.hinh'],
+    title: 'Hoạ Sĩ Từng Bước', icon: '🖼️', who: '👩‍🎨',
+    story: h => `${h} ơi, tường phòng tranh còn trống. Con vẽ giúp cô nhé!`,
+    goals: ['Mình vẽ tranh, mỗi lần một hình thôi.', 'Con đoán xem vẽ tiếp hình nào nhé.', 'Thử thách đây! Mình vẽ nửa còn lại nhé.'],
+    end: P.end, bg: X.BG.ve, rounds,
+    css: X.CSS + '.q_vetheo3 .K3-card.pic .K3-p{width:176px;height:176px}.VT-joy{animation:VT-joy .4s 4 alternate ease-in-out}@keyframes VT-joy{to{transform:scale(1.06) rotate(2deg)}}',
+    lines: () => [...Object.values(P), ...X.lines(), ...Object.keys(PIC).flatMap(k => [what(k), done(PIC[k].t)]), ...Object.values(SYM).map(s => done(s.t)), ...parts.flatMap(p => [step(p), need(p), is(p)]), ...['tron', 'vuong', 'tam', 'nhat'].flatMap(s => [chose(s), SH[s].why])],
   });
 })();
 
