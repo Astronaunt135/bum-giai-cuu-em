@@ -1151,7 +1151,7 @@
     if (!base) { base = document.createElement('canvas'); base.width = base.height = 2 * B2; const b = base.getContext('2d'); b.fillStyle = '#6fc8ee'; b.fillRect(0, 0, 2 * B2, 2 * B2); b.textAlign = 'center'; b.textBaseline = 'middle'; const o = (x0, x1, z0, z1) => b.fillRect(B2 + x0 * k0, B2 + z0 * k0, (x1 - x0) * k0, (z1 - z0) * k0); for (const v of Object.values(C.VUNG)) { b.fillStyle = v.ground; o(v.x - v.w / 2, v.x + v.w / 2, v.z - v.d / 2, v.z + v.d / 2); } b.fillStyle = '#70798c'; for (const r of C.roads) o(...r); o(-C.H0, C.H0, -C.H0, C.H0); b.font = '46px sans-serif'; for (const v of Object.values(C.VUNG)) b.fillText(v.icon, B2 + (v.x + v.hub[0]) * k0, B2 + (v.z + v.hub[1]) * k0); for (const d of Object.values(C.blocks)) { b.fillStyle = d.ground || '#9be07f'; b.fillRect(B2 + (d.x - 18) * k0, B2 + (d.z - 18) * k0, 36 * k0, 36 * k0); b.font = '28px sans-serif'; b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillText(d.icon, B2 + d.x * k0, B2 + 2 + d.z * k0); } }
     c.save(); c.clearRect(0, 0, S, S); c.beginPath(); c.arc(S / 2, S / 2, S / 2, 0, 7); c.clip(); c.fillStyle = '#6fc8ee'; c.fillRect(0, 0, S, S); c.translate(S / 2, S / 2); c.drawImage(base, -B2 * k / k0 - P.x * k, -B2 * k / k0 - P.z * k, 2 * B2 * k / k0, 2 * B2 * k / k0);
     const dot = (x, z, r, col, t) => { let a = (x - P.x) * k, b = (z - P.z) * k; const d = hyp(a, b); if (d > 70) { a *= 70 / d; b *= 70 / d; } c.beginPath(); c.arc(a, b, r, 0, 7); c.fillStyle = col; c.fill(); c.lineWidth = 3; c.strokeStyle = '#2b2140'; c.stroke(); if (t) { c.fillStyle = '#2b2140'; c.font = '900 17px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, a, b + 1); } };
-    for (const n of W.npcs) if (n.bang) dot(n.x, n.z, 11, '#ffd23f', '!'); for (const s of W.pads) if (s.far && !s.off) dot(s.x, s.z, 11, s.col); if (W.goal) dot(W.goal.x, W.goal.z, 12, '#ff5d7a');
+    for (const n of W.npcs) if (n.bang && !n.chinh) dot(n.x, n.z, 11, '#ffd23f', '!'); for (const n of W.npcs) if (n.chinh) dot(n.x, n.z, 14, '#c9a6ff', G.KID === 'bean' ? '⭐' : '🧩'); for (const s of W.pads) if (s.far && !s.off) dot(s.x, s.z, 11, s.col); if (W.goal) dot(W.goal.x, W.goal.z, 12, '#ff5d7a');
     c.rotate(-P.yaw + PI); c.beginPath(); c.moveTo(0, -12); c.lineTo(9, 10); c.lineTo(0, 5); c.lineTo(-9, 10); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#2b2140'; c.stroke(); c.restore();
   }
 
@@ -1544,15 +1544,15 @@
   function offers() {
     const b = book(), day = L.today(); let st = {}; try { (G.skill ? G.skill.all() : []).forEach(x => { st[x.id] = x.status; }); } catch (e) { }
     const h = s => { let v = 7; for (const c of s) v = (v * 31 + c.charCodeAt(0)) >>> 0; return v % 97 / 97; }, val = d => (b.last[d.id] === day ? 8 : b.last[d.id] || d.xong ? 2 : d.after ? -1.5 : 0) + (d.old ? 1.6 : 0) + (st[d.area] === 'weak' ? -1.2 : st[d.area] === 'mid' ? -.4 : 0) + h(day + d.id);
-    todo = {}; for (const d of C.jobs().sort((x, y) => val(x) - val(y))) (todo[d.giver] = todo[d.giver] || []).push(d);
-    const order = Object.entries(todo).sort((x, y) => val(x[1][0]) - val(y[1][0])).slice(0, 6).map(e => e[0]); W.npcs.forEach(n => { n.bang = order.includes(n.id); }); bangs();
+    const ch = C.chinh && C.chinh(); todo = {}; for (const d of C.jobs().sort((x, y) => (y === ch) - (x === ch) || val(x) - val(y))) (todo[d.giver] = todo[d.giver] || []).push(d);
+    const order = Object.entries(todo).sort((x, y) => (y[1][0] === ch) - (x[1][0] === ch) || val(x[1][0]) - val(y[1][0])).slice(0, 6).map(e => e[0]); W.npcs.forEach(n => { const c = !!ch && ch.giver === n.id; if (!!n.chinh !== c && n.mk) { n.mk.remove(); n.mk = null; } n.chinh = c; n.bang = order.includes(n.id); }); bangs();
   }
   C.offers = offers;
-  function bangs() { for (const n of W.npcs) { if (n.bang && !n.mk) n.mk = C.label('<div class="CT-bang">!</div>', () => ({ x: n.x, y: 4, z: n.z }), { far: 130, min: .5 }); if (!n.bang && n.mk) { n.mk.remove(); n.mk = null; } } }
-  const best = () => W.npcs.filter(n => n.bang).sort((a, b) => hyp(a.x - P.x, a.z - P.z) - hyp(b.x - P.x, b.z - P.z))[0] || null;
+  function bangs() { for (const n of W.npcs) { if (n.bang && !n.mk) n.mk = C.label(n.chinh ? '<div class="CT-bang" style="background:#c9a6ff;width:98px;height:98px">' + (G.KID === 'bean' ? '⭐' : '🧩') + '</div>' : '<div class="CT-bang">!</div>', () => ({ x: n.x, y: 4, z: n.z }), { far: 130, min: .5 }); if (!n.bang && n.mk) { n.mk.remove(); n.mk = null; } } }
+  const best = () => W.npcs.filter(n => n.bang).sort((a, b) => !!b.chinh - !!a.chinh || hyp(a.x - P.x, a.z - P.z) - hyp(b.x - P.x, b.z - P.z))[0] || null;
   C.canTalk = n => !C.busy && !!(todo[n.id] || n.def.hello);
   C.onNpc = async n => {
-    if (C.busy) return; const l = todo[n.id]; if (l && l.length) { const d = l.find(x => book().last[x.id] !== L.today()) || l[0]; return C.start(d, levelOf(d)); }
+    if (C.busy) return; const l = todo[n.id]; if (l && l.length) { const d = n.chinh ? l[0] : l.find(x => book().last[x.id] !== L.today()) || l[0]; return C.start(d, levelOf(d)); }
     const loi = (G.KID === 'bean' && n.def.helloEn) || n.def.hello; if (loi) { C.trailTo(null); const t = [].concat(loi), i = n.hi = ((n.hi == null ? -1 : n.hi) + 1) % t.length; n.talking = true; await G.say(t[i]); n.talking = false; }
   };
 

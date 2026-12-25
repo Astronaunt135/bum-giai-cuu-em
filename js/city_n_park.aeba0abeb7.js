@@ -235,7 +235,7 @@ G.CITY.npc({ id: 'thitruong', name: 'Bác Gấu Thị Trưởng', block: 'plaza'
     viec: [
       { at: [12.3, 6.9], face: -PI / 2, anim: soc.rao, s: 14, bong: '🎈' },
       { at: [10.6, -8], face: -PI / 2, anim: soc.buoc, s: 11, bong: '🎀' },
-      { at: [4.4, -1.7], face: .2, anim: soc.bay, s: 18, bong: '💨' },
+      { at: [9.8, -1], face: .2, anim: soc.bay, s: 18, bong: '💨' },
       { at: [-12.5, 12.3], face: 1.2, anim: soc.thoi, s: 17, bong: '😤' }],
     look: { kind: 'cat', color: '#b9642c', top: '#22a699', bottom: '#22a699', sleeve: '#fff6e0', shoes: '#ff5f7e', tail: false, s: 1.04,
       extraBody(p) {
@@ -324,11 +324,11 @@ G.CITY.npc({ id: 'thitruong', name: 'Bác Gấu Thị Trưởng', block: 'plaza'
     chinh: job((v, t, d) => { const u = t % 2.2, p = u < .5 ? sin(u / .5 * PI) : 0; at(d.dan, -.36, .86, .6, -.1, -.12, -.95); at(d.vi, -.42, .6, -.5, 0, 0, -.62); to(v, 1, .4, 1.32, .66); to(v, -1, -.12, 1.08 - p * .14, .68 + p * .08); head(v, .22 + p * .05, .12, -.22 + sin(t * 1.4) * .05); }),
   };
   C.npc({
-    id: 'nplaza3', name: 'Bạn Chuột Vĩ Cầm', block: 'plaza', at: [6.4, -4.2], face: .5, areas: ['phonics', 'tv'], face2: '🐭',
+    id: 'nplaza3', name: 'Bạn Chuột Vĩ Cầm', block: 'plaza', at: [11.5, -5.6], face: .5, areas: ['phonics', 'tv'], face2: '🐭',
     hello: ['Suỵt! Cá trong đài phun nước đang nghe tớ kéo đàn.', 'Tớ kéo bài Con Mèo, mà chính tớ lại sợ quá chừng!', 'Mũ nồi này giúp tớ kéo hay hơn, tớ tin thế!', 'Ông Rùa vỗ tay chậm lắm, hết bài rồi mới tới tiếng vỗ!', 'Cô Sóc vừa bán bóng vừa hát, hát nhanh hơn cả đàn tớ!'],
     helloEn: [EN('Listen! This is my violin.'), EN('The fish love my music!'), EN('Dance with me! One, two!'), EN('Do you like my red hat?')],
     viec: [
-      { at: [6.4, -4.2], face: .5, anim: chuot.say, s: 15, bong: '🎻' },
+      { at: [11.5, -5.6], face: .5, anim: chuot.say, s: 15, bong: '🎻' },
       { at: [12, -1.3], face: -.6, anim: chuot.nhay, s: 16, bong: '🎶' },
       { at: [-1.8, 16.2], face: PI, anim: chuot.tap, s: 16, bong: '🎼' },
       { at: [2.6, 16.2], face: PI, anim: chuot.chinh, s: 11, bong: '👂' }],

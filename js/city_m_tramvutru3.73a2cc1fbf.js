@@ -457,6 +457,252 @@
 })();
 
 
+// Truyện chính "Bức Tranh Thần", chương cuối: "Lâu đài trên mây". Bum đi khinh khí cầu lên trời, mở bốn cánh cổng bằng những điều đã học suốt hành trình
+// (dấu và vần, ghép ba âm, cộng trừ và tách số, suy luận). Mỗi cổng mở, Quái Mây bớt buồn và sáng màu hơn; cuối cùng bạn ấy tự tặng mảnh tranh rồi cùng về phố.
+// Cảnh trên mây nằm riêng ngoài thành phố (như trong nhà: C.in), chỉ dựng khi chơi và dọn sạch khi xong.
+(function () {
+  const C = G.CITY, EN = C.EN, N = G.NUM, PI = Math.PI, sin = Math.sin, cos = Math.cos, hyp = Math.hypot, INK = '#2b2140', GOLD = '#ffd23f', RB = ['#ff7f93', '#ffb366', '#ffe37a', '#8fdf9a', '#86c9ff', '#c3a2ff'];
+  const one = l => l[Math.floor(Math.random() * l.length)], pick = (l, n) => G.shuffle([...l]).slice(0, n), cap = s => s[0].toUpperCase() + s.slice(1), rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), snd = c => C.TVT.S(c);
+  const TELEX = { 'ưa': 'uwa', 'ây': 'aay', 'âu': 'aau' }, khoa = s => TELEX[s] || s.normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').replace(/đ/g, 'd');          // khoá sổ học không dấu; ay và ây phải khác nhau
+
+  // ---------- kho đề
+  const DAU = {
+    'sắc': ['bé', 'bó', 'bóng', 'cá', 'cáo', 'chó', 'lá', 'dứa', 'vé'], 'huyền': ['bà', 'bò', 'cà', 'cò', 'gà', 'mèo', 'rùa', 'đèn', 'nhà'], 'hỏi': ['bỏ', 'cỏ', 'cả', 'khỉ', 'ngủ', 'thỏ', 'đỏ'], 'ngã': ['mũ', 'mũi', 'vẽ', 'đĩa'], 'nặng': ['bọ', 'cọ', 'kẹo', 'vịt'],
+  };
+  const NHO = { 'sắc': 'Dấu sắc nghiêng sang phải.', 'huyền': 'Dấu huyền nghiêng sang trái.', 'hỏi': 'Dấu hỏi giống cái móc câu.', 'ngã': 'Dấu ngã như con sóng nhỏ.', 'nặng': 'Dấu nặng là cái chấm ở dưới.' };
+  const VAN = { ao: [['cáo', '🦊'], ['sao', '⭐']], 'ây': [['cây', '🌳'], ['mây', '☁️']], ay: [['tay', '✋'], ['máy bay', '✈️']], 'âu': [['trâu', '🐃'], ['gấu', '🐻']], 'ưa': [['dưa', '🍉'], ['dừa', '🥥'], ['mưa', '🌧️']], ua: [['cua', '🦀'], ['rùa', '🐢']], eo: [['kẹo', '🍬'], ['mèo', '🐱']] };
+  const VB = { 1: [['ưa', 'eo'], ['ưa', 'ao'], ['ưa', 'ây'], ['ưa', 'âu']], 2: [['ay', 'ây'], ['ua', 'ưa'], ['ao', 'âu'], ['ây', 'âu']], 3: [['ay', 'ây', 'ao'], ['ua', 'ưa', 'âu'], ['ao', 'âu', 'eo'], ['ua', 'âu', 'ao']] };
+  const TU = { 1: ['sun', 'cat', 'dog', 'bus', 'hat'], 2: ['map', 'bed', 'pen', 'pig', 'cup'], 3: ['hen', 'bug', 'van', 'bag', 'log', 'net'] }, HINH = { sun: '☀️', cat: '🐱', dog: '🐶', bus: '🚌', hat: '🎩', map: '🗺️', bed: '🛏️', pen: '🖊️', pig: '🐷', cup: '☕', hen: '🐔', bug: '🐞', van: '🚐', bag: '🎒', log: '🪵', net: '🥅' };
+  const SAO = { 2: [[12, 4], [12, 5], [13, 5], [13, 6], [14, 6]], 3: [[8, 4, 6], [9, 3, 5], [8, 3, 4], [9, 4, 6], [9, 4, 5]] };                                                         // [đang treo, bay mất]; [đang treo, bay tới, bay mất]
+  const THANG = { 1: [[5, 2], [5, 3], [6, 2], [7, 3], [6, 4], [4, 3], [5, 4]], 2: [[8, 4], [9, 3], [9, 4], [7, 5], [8, 5], [9, 5], [8, 6]], 3: [[6, 4, 5], [7, 3, 4], [8, 2, 5], [9, 2, 4], [8, 4, 3], [7, 4, 4], [8, 3, 4]] };   // [đã có, còn thiếu]; [đã có, mây tặng, còn thiếu]
+  const MAUCUA = { 'đỏ': '#ff7f86', 'vàng': '#ffd95e', xanh: '#7cc4ff' }, DAUCUA = { 'ngôi sao': '⭐', 'trái tim': '❤️', 'mặt trăng': '🌙' };
+
+  // ---------- lời
+  const L = {
+    len: 'Khinh khí cầu đợi ở giữa sân. Con lên nhé!', bay: 'Bay lên nào!', toi: 'Lâu đài trên mây đây rồi!', buon: 'Sao bạn mây buồn thế nhỉ?', q1: 'Tớ ở một mình, chẳng có ai chơi cùng.', q2: 'Tớ giữ mảnh tranh này làm bạn.', di: 'Con mở từng cánh cổng để tới gặp bạn ấy nhé.',
+    g1: 'Ơ, có ai tới chơi với tớ à?', g2: 'Cậu đọc hay quá! Tớ hết khóc rồi!', g3: 'Cầu thang sáng rực! Cậu sắp tới rồi!', tt: 'Cậu chơi trốn tìm với tớ nhé!', f: 'A, cậu tìm thấy tớ rồi!',
+    sorry: 'Ôi, cậu giỏi quá! Tớ xin lỗi, tớ chỉ muốn có bạn chơi cùng thôi.', join: 'Quái Mây ơi, cậu chơi cùng tụi mình nhé!', tra: 'Có bạn thật rồi! Tớ tặng cậu mảnh tranh này!', ve: 'Mình cưỡi mây về phố nào!', cung: 'Từ nay mình cùng chơi và cùng học nhé!',
+    dau3: 'Con nhặt mọi ngôi sao cùng dấu với tiếng này.', van: 'Con nghe từ, rồi mang tới ô có vần đó nhé.', am: 'Con xếp ba âm theo thứ tự nhé.', am2: 'Con xếp ba âm theo thứ tự nhé. Có âm thừa đó.', am3: 'Con nhìn hình, tự tách ra ba âm nhé.', doc: 'Chữ này đọc là', can: 'Mình cần âm',
+    keo: 'Mỗi ngôi sao còn lại cần một viên kẹo để sáng.', bac: 'Con lấy thêm cho đủ số bậc còn thiếu nhé.', cong: 'Thêm bậc ở ô dấu cộng, bớt bậc ở ô dấu trừ.', m2: 'Con nghe hai manh mối nhé.', m3: 'Lần này con nghe thật kỹ ba manh mối nhé.', lai: 'Con nghe lại manh mối này nhé.',
+  };
+  const S = {
+    nhat: d => `Con nhặt mọi ngôi sao có dấu ${d} nhé.`, dau: (w, d) => `${cap(w)} có dấu ${d}.`, chon: v => `Con chọn vần ${v}.`, van: (w, v) => (v === 'eo' ? `Tiếng ${w} có vần eo.` : `Từ này có vần ${v}.`),
+    treo: a => `Có ${N[a]} ngôi sao treo trên cổng.`, di: b => `Gió thổi bay ${N[b]} ngôi sao.`, den: b => `Thêm ${N[b]} ngôi sao bay tới.`, lay: g => `Con lấy ${N[g]} viên.`, bot: (a, b) => `${cap(N[a])} bớt ${N[b]} còn ${N[a - b]}.`, them: (a, b) => `${cap(N[a])} thêm ${N[b]} là ${N[a + b]}.`, vi: (a, b) => `Con biết vì ${N[a]} thêm ${N[b]} là ${N[a + b]}.`,
+    can: n => `Thang này cần ${N[n]} bậc.`, co: a => `Bây giờ thang có ${N[a]} bậc.`, tang: b => `Mây tặng thêm ${N[b]} bậc.`,
+    mau: c => `Chỗ tớ trốn có màu ${c}.`, hinh: s => `Cửa có hình ${s}.`, kmau: c => `Cửa không có màu ${c}.`, lon: n => `Số cửa lớn hơn ${N[n]}.`, nho: n => `Số cửa nhỏ hơn ${N[n]}.`,
+  };
+
+  // ---------- hình khối
+  const geo = {}, mem = (k, f) => geo[k] || (geo[k] = f(window.THREE));
+  const starG = () => mem('sao', T => { const s = new T.Shape(); for (let i = 0; i <= 10; i++) { const r = i % 2 ? .5 : 1, a = i * PI / 5; s[i ? 'lineTo' : 'moveTo'](sin(a) * r, cos(a) * r); } return new T.ExtrudeGeometry(s, { depth: .34, bevelEnabled: false }).translate(0, 0, -.17); });
+  const arcG = (r, w, n = 22) => mem(`cung${r}_${w}_${n}`, T => new T.RingGeometry(r, r + w, n, 1, 0, PI));
+  const deckG = (i, L0) => mem('cau' + i + L0, T => { const g = new T.PlaneGeometry(.82, L0, 1, 8).rotateX(-PI / 2), P = g.attributes.position; for (let k = 0; k < P.count; k++) { P.setX(k, P.getX(k) + (i - 2.5) * .8); P.setY(k, sin((P.getZ(k) / L0 + .5) * PI) * 1.5); } g.computeVertexNormals(); return g; });
+  const goreG = i => mem('mui' + i, T => new T.SphereGeometry(1, 3, 10, i * PI / 5, PI / 5));
+  const star = (p, x, y, z, r, c = GOLD, o) => p.raw(starG(), x, y, z, r, r, r, c, { top: '#fff3b0', ...o });
+  const puffG = () => mem('bong', T => new T.SphereGeometry(1, 8, 3, 0, 2 * PI, 0, PI * .66)), tuG = () => mem('tu', T => new T.SphereGeometry(1, 7, 2, 0, 2 * PI, 0, PI * .55));      // cục mây, bỏ phần đáy không ai thấy
+  const puff = (p, x, y, z, r, c, sy = 1, o) => p.raw(puffG(), x, y, z, r, r * sy, r, c, o), tu = (p, x, y, z, r, c = '#ffffff') => p.raw(tuG(), x, y, z, r, r, r, c);
+  const lolly = (p, x, z, h, a, b) => { p.cyl(x, -.2, z, .13, h, '#ffffff', { seg: 4 }); p.cyl(x, h, z - .16, 1, .32, a, { rx: PI / 2, seg: 14 }); p.cyl(x, h, z + .1, .66, .1, b, { rx: PI / 2, seg: 10 }); p.cyl(x, h, z + .16, .36, .1, a, { rx: PI / 2, seg: 6 }); };
+  const bong = (p, x, z, s, c) => { p.cyl(x, -.2, z, .22 * s, 1.8 * s, '#fff1dc', { seg: 5 }); for (const [a, b, d, r] of [[.75, 1.9, .2, .85], [-.75, 2, -.1, .9], [.05, 2.9, 0, 1.15]]) puff(p, x + a * s, b * s, z + d * s, r * s, c, 1, { top: '#ffffff' }); };
+  const NEN = [['#fff3fa', '#ffc9e2'], ['#f0fbff', '#bfe4ff'], ['#fffce9', '#ffe6a0'], ['#f8f2ff', '#d6c6ff']];
+  const island = i => p => {
+    const [a, b] = NEN[i], R = i === 3 ? 15 : 14; p.cyl(0, -1.6, 0, R, 1.6, b, { seg: 26, top: a, r2: R }); p.cyl(0, -6, 0, R * .4, 4.6, b, { seg: 12, r2: R * .92 });
+    for (let k = 0; k < 11; k++) { const t = (k + 1) / 12 * 2 * PI, x = sin(t), z = cos(t); if (Math.abs(x) < .3) continue; puff(p, x * (R + .4), z > .5 ? -2.7 : -.9, z * (R + .4), 2.7 + (k * 7 % 3) * .5, k % 2 ? '#ffffff' : a, .8); }
+    for (const s of [-1, 1]) { const c = ['#ff9fcb', '#8fd0ff', '#ffc561', '#b99bff'][i]; bong(p, s * 12.6, -5.2, 1.1, i % 2 ? '#c9e6ff' : '#ffc4e0'); lolly(p, s * 13.1, -.4, 2.5, c, '#ffffff'); }
+    for (let k = 0; k < 4; k++) { const t = k * 2.4 + 1, r = 5 + (k % 4) * 1.7; p.disc(cos(t) * r, sin(t) * r, .3, RB[k % 6], .07, { seg: 5 }); }
+  };
+  const bridge = p => { for (let i = 0; i < 6; i++) p.raw(deckG(i, 13), 0, 0, 0, 1, 1, 1, RB[i], { flat: 1 }); for (const s of [-1, 1]) for (let k = 0; k <= 4; k++) tu(p, s * 2.75, sin(k / 4 * PI) * 1.5 - .05, (k - 2) * 3, .78); };
+  const GATE = [['#ff9fcb', '#fff3fa'], ['#7cc4ff', '#f0fbff'], ['#ffc04d', '#fffbe6']];
+  const gate = i => p => {
+    const [a, b] = GATE[i]; for (const s of [-1, 1]) { p.cyl(s * 3.9, 0, 0, .72, 4.75, b, { seg: 10, open: true }); for (const y of [.3, 2.05, 3.8]) p.cyl(s * 3.9, y, 0, .77, .9, a, { seg: 10, open: true }); tu(p, s * 3.9, -.1, 0, 1.25); p.ball(s * 3.9, 5.1, 0, .95, '#ffffff', { seg: 7 }); star(p, s * 3.9, 6.6, 0, .62); }
+    RB.forEach((c, k) => p.raw(arcG(4.42 - k * .27, .28, 14), 0, 4.6, .1 - k * .01, 1, .72, 1, c, { flat: 1 })); for (let k = 0; k < 5; k++) { const t = PI * (k + .5) / 5; p.ball(cos(t) * 5, 4.7 + sin(t) * 3.7, -.35, 1.05, '#ffffff', { seg: 7 }); }
+  };
+  const leaf = (i, s) => p => { const [a, b] = GATE[i]; p.box(s * -1.55, .05, 0, 3.05, 5.1, .3, b); p.box(s * -1.55, .5, .08, 2.3, 1.7, .32, a); p.box(s * -1.55, 2.6, .08, 2.3, 2, .32, a); p.ball(s * -2.75, 2.35, .3, .2, GOLD, { seg: 5 }); p.raw(starG(), s * -1.55, 3.6, .3, .62, .62, .6, '#fffbe6', { flat: 1 }); };
+  // lâu đài kẹo mây: mặt hướng nam, rộng chừng 26, cao chừng 27
+  const tower = (p, x, z, r, h, w, roof) => { p.cyl(x, 0, z, r, h, w, { seg: 12, r2: r * .92, top: '#ffffff', open: true }); for (let k = 0; k < 7; k++) tu(p, x + cos(k * .898 + .45) * r, h - .2, z + sin(k * .898 + .45) * r, r * .5); p.cone(x, h + .2, z, r * 1.22, r * 2.3, roof, { seg: 12, top: '#ffffff', open: true }); p.ball(x, h + r * 2.5, z, r * .2, GOLD, { seg: 5 }); p.box(x, h * .62, z + r * .93, r * .56, r * .95, .24, '#fff0a8'); p.cyl(x, h * .3, z, r * 1.03, .5, roof, { seg: 12, open: true }); };
+  const castle = p => {
+    RB.forEach((c, k) => p.raw(arcG(31 - k * 1.5, 1.55, 26), 0, -3, -15 + k * .02, 1, 1, 1, c, { flat: 1 }));
+    for (const s of [-1, 1]) { puff(p, s * 27.5, -2.5, -13, 6.5, '#ffffff', .7); puff(p, s * 23, -3, -12, 4.5, '#ffe6f3', .7); }
+    for (let k = 0; k < 7; k++) puff(p, (k - 3) * 5.6, -1.4, 2 - Math.abs(k - 3) * 1.5, 4.6 + (k % 2), k % 2 ? '#ffffff' : '#ffe6f3', .6);
+    p.cyl(0, 0, -5, 4.6, 14, '#e4d2ff', { seg: 16, r2: 4, top: '#fff6fd', open: true }); for (const y of [3, 8]) p.cyl(0, y, -5, 4.75 - y * .03, .7, '#ff9fcb', { seg: 16, open: true }); for (let k = 0; k < 10; k++) tu(p, cos(k * PI / 5) * 4.2, 13.6, -5 + sin(k * PI / 5) * 4.2, 1.35); p.cone(0, 14.4, -5, 4.9, 8.5, '#ff8fc0', { seg: 16, top: '#ffe3f1', open: true }); star(p, 0, 24, -5, 1.5); star(p, 0, 11.2, -.75, 1.15);
+    tower(p, -6.6, -6, 2.1, 12.4, '#ffd6ea', '#8fd0ff'); tower(p, 6.6, -6, 2.1, 12.4, '#d4ecff', '#ffb0d3'); tower(p, -9.6, 1, 2.5, 8.2, '#ffe9b8', '#b99bff'); tower(p, 9.6, 1, 2.5, 8.2, '#ddf7dd', '#ffb65c');
+    p.box(0, 0, 0, 17, 5.2, 2.6, '#ffd0e6', { top: '#fff6fb' }); for (let k = 0; k < 8; k++) tu(p, (k - 3.5) * 2.1, 5, .3, 1.15); for (const s of [-1, 1]) { p.box(s * 5, 1.6, 1.3, 1.5, 2, .25, '#fff0a8'); p.cyl(s * 2.6, 0, 1.9, .42, 4.2, '#ffffff', { seg: 8, open: true }); for (const y of [.9, 2.7]) p.cyl(s * 2.6, y, 1.9, .46, .9, '#ff8fc0', { seg: 8, open: true }); p.ball(s * 2.6, 4.4, 1.9, .62, '#ffffff', { seg: 6 }); }
+    p.box(0, 0, 1.2, 4.2, 4, .4, '#a77bff', { top: '#d6c0ff' }); star(p, 0, 2.6, 1.55, .8);
+  };
+  const far = p => { for (let k = 0; k < 5; k++) { const s = k % 2 ? 1 : -1, x = s * (30 + (k * 13) % 30), z = 4 - k * 27, y = -7 + (k * 7) % 12, c = k % 3 ? '#ffffff' : '#ffe1f0'; p.ball(x - 2, y, z, 6, c, { seg: 7, sy: .6 }); p.ball(x + 4.5, y - .8, z, 4.4, c, { seg: 7, sy: .6 }); } };
+  const hang = k0 => p => { for (let k = k0; k < 10; k += 2) { const s = k % 4 < 2 ? 1 : -1, x = s * (9.5 + (k * 5) % 9), z = -8 - k * 12, y = 8.5 + (k * 3) % 5; p.box(x, y + .8, z, .06, 26, .06, '#fff6d0', { flat: 1 }); star(p, x, y, z, 1 + (k % 3) * .25, ['#ffd23f', '#ffb0d3', '#a9dcff'][k % 3], { flat: 1 }); } };
+
+  // Quái Mây: đúng hình trong phim mở đầu (hàm may ở city_s_tranh.js). vui 0 tới 4: màu sáng dần, miệng mếu thành cười
+  const MC = ['#a49bcb', '#b7aedb', '#c9c1ea', '#d9d3f5', '#fff0fa'], MD = ['#857ab2', '#998fc6', '#aba0d9', '#b9aee6', '#ffc6e4'];
+  const manh = p => { const c = '#c9a6ff'; p.soft(0, -.75, 0, 1.16, 1.5, .16, c, { b: .05 }); p.ball(.66, .1, 0, .24, c, { seg: 8, sz: .34 }); p.ball(.1, .84, 0, .24, c, { seg: 8, sz: .34 }); p.cyl(0, .02, .05, .42, .08, '#fffaf0', { rx: PI / 2, seg: 14, flat: 1 }); p.raw(starG(), 0, .02, .14, .34, .34, .2, GOLD, { flat: 1 }); };      // mảnh thứ sáu, vẽ như gach() trong phim (ô gắn sau cùng là THUTU[5] = 4, màu tím)
+  const may = (vui, giu) => p => p.part(0, 0, 0, q => {
+    const c = MC[vui], d = MD[vui]; for (const [x, y, z, r] of [[0, .1, 0, 1.15], [-1, -.1, 0, .8], [1, -.1, 0, .8], [-.55, .75, -.1, .72], [.55, .8, -.1, .78]]) q.ball(x, y, z, r, c, { seg: 12, sy: .9 }); for (const [x, r] of [[-.95, .5], [-.3, .6], [.4, .58], [1, .48]]) q.ball(x, -.62, 0, r, d, { seg: 9, sy: .75 });
+    q.ring(.15, 1.72, 0, .3, .12, c, { seg: 12 }); for (const s of [-1, 1]) { q.ball(s * .4, .42, .98, .27, '#ffffff', { seg: 10, sz: .5 }); q.ball(s * .36, .4, 1.1, .14, INK, { seg: 8, sz: .5 }); q.ball(s * .33, .46, 1.17, .05, '#ffffff', { seg: 5 }); q.ball(s * .78, .02, .92, .19, '#ff9fc0', { seg: 7, sz: .4, sy: .7 }); q.ball(s * 1.75, -.05, .35, .28, c, { seg: 8 }); if (vui < 2) { q.ball(s * .55, .08, 1.12, .11, '#6cc4ff', { seg: 7, sy: 1.5, sz: .5, flat: 1 }); if (!vui) q.ball(s * .6, -.24, 1.08, .08, '#6cc4ff', { seg: 6, sy: 1.4, sz: .5, flat: 1 }); } }
+    const k = [-.026, -.014, .006, .02, .03][vui]; for (let i = -2; i <= 2; i++) q.ball(i * .1, (vui < 2 ? -.02 : -.1) + i * i * k, 1.14, .07, INK, { seg: 6 });
+    if (giu) q.at(1.05, -.5, 1.2, -.12, manh, .72);
+  }, (g, t) => { g.position.y = sin(t * 2.1) * .16; g.rotation.z = sin(t * 1.4) * .06; });
+  // khinh khí cầu: giỏ ở gốc, hai bé đứng trong giỏ
+  const SEAT = [[-.62, .55, .1], [.62, .55, .1]], balloon = p => {
+    p.soft(0, .3, 0, 2.9, 1.25, 1.9, '#d99a55', { b: .2 }); p.soft(0, 1.4, 0, 3.1, .28, 2.1, '#ff8fc0', { b: .1 }); for (const y of [.6, 1]) p.box(0, y, 0, 2.95, .1, 1.95, '#b87a3c'); for (const a of [-1, 1]) for (const b of [-1, 1]) p.cyl(a * 1.3, 1.5, b * .8, .05, 3.6, '#8a5a34', { seg: 5, rz: -a * .12 }); p.cyl(0, 4.7, 0, 1.2, .5, '#ff8fc0', { seg: 14, r2: 1.7 });
+    for (let i = 0; i < 10; i++) p.raw(goreG(i), 0, 8.6, 0, 4, 4.3, 4, RB[i % 6 === 5 && i === 5 ? 5 : i % 5], { flat: 0 }); star(p, 0, 8.4, 4, 1.1, '#ffffff'); p.ball(0, 12.9, 0, .4, GOLD, { seg: 7 });
+  };
+  const candy = p => { p.ball(0, .8, 0, .48, '#ff8fc0', { seg: 10 }); p.ring(0, .8, 0, .47, .08, '#ffffff', { seg: 12 }); for (const s of [-1, 1]) p.cone(s * .95, .8, 0, .34, .55, '#ffd23f', { rz: s * PI / 2, seg: 6 }); };
+  const saoDung = c => p => { star(p, 0, 1, 0, .85, c); p.ball(-.2, 1.05, .22, .08, INK, { seg: 5 }); p.ball(.2, 1.05, .22, .08, INK, { seg: 5 }); };
+  const step = c => p => p.soft(0, -.3, 0, 4.9, .32, 1, c, { b: .1 });
+  const cuaTron = (mau, hinh, so) => p => p.at(0, 0, -2.3, 0, q => {
+    q.ball(0, 1.5, -.4, 1.9, '#ffffff', { seg: 12, sz: .6 }); for (const s of [-1, 1]) q.ball(s * 1.45, .7, -.3, 1, '#ffffff', { seg: 9, sz: .7 }); q.soft(0, 0, .5, 2, 2.7, .5, mau, { b: .3 }); q.ring(0, 1.4, .76, .5, .1, '#ffffff', { seg: 14 }); q.ball(.7, 1.1, .85, .13, '#ffffff', { seg: 6 });
+    q.cyl(0, 3.95, .55, 1.25, .16, '#fffaf0', { rx: PI / 2, seg: 18, flat: 1 }); if (hinh) q.sign(0, 3.02, .78, DAUCUA[hinh], { w: 1.85, h: 1.85, bg: 'none', board: false }); if (so) q.sign(0, 3.05, .78, String(so), { w: 2.3, h: 1.8, bg: 'none', board: false });
+  });
+
+  // ---------- thế giới trên mây: bốn đảo nối nhau về phía bắc, toạ độ tính từ đảo đầu tiên. Bé chỉ đi được trên đảo và trên cầu đã mở
+  const X = 1000, Z = 600, CZ = [0, -36, -72, -108], RD = 11.6, BW = 2, CAS = -131;
+  const cong = z => { for (let i = 0; i < 3; i++) { const a = CZ[i] - 11.5, u = (a - z) / 13; if (u > 0 && u < 1) return sin(u * PI) * 1.5; } return 0; };
+  const world = () => {
+    let mo = 0; const R = { id: 'tranh6', name: 'Trên mây', x: X, z: Z - 54, size: [34, 150], bg: '#ffe3f2', parts: [], folk: [], spots: [], dx: 0, dz: 6, grid: null };
+    const near = (x, z) => { let b = null, bd = 1e9; const thu = (a, c) => { const d = hyp(a - x, c - z); if (d < bd) { bd = d; b = [a, c]; } }; for (let i = 0; i <= mo; i++) { const d = hyp(x, z - CZ[i]), k = d > RD ? RD / d : 1; thu(x * k, CZ[i] + (z - CZ[i]) * k); if (i < mo) thu(Math.max(-BW, Math.min(BW, x)), Math.max(CZ[i + 1] + RD - 1, Math.min(CZ[i] - RD + 1, z))); } return [b, bd]; };
+    const nx = R.size[0] * 2, nz = R.size[1] * 2, bake = () => { R.grid = Uint8Array.from({ length: nx * nz }, (_, v) => (near(-R.size[0] / 2 + (v % nx + .5) / 2, -54 - R.size[1] / 2 + (((v / nx) | 0) + .5) / 2)[1] > .01 ? 1 : 0)); };
+    bake(); return { R, open(i) { mo = Math.max(mo, i); bake(); }, keep(o) { const [b, d] = near(o.x - X, o.z - Z); if (d > .001) { o.x = X + b[0]; o.z = Z + b[1]; return true; } return false; } };
+  };
+
+  async function steps(m, lv) {
+    const T3 = window.THREE, sc = C.scene, P = C.player, W = C.W, V = C.view, hero = C.hero.a.root, sib = C.pal.a.root, map = C.ui.map.style, B = C.blocks.plaza, w = world(), quai = l => noi(l, '☁️'), bg = p => { p.catch(() => { }); };
+    // phim lên trời và phim về phố có nút ⏭: bấm thì mọi lời, mọi chuyển động còn lại nhảy ngay tới cuối, cảnh vẫn dựng đủ
+    let nhanh = false, cat = null; const qua = f => (nhanh ? m.guard(Promise.resolve()) : cat ? (p => { p.catch(() => { }); return m.guard(Promise.race([p, cat])); })(f()) : f()), noi = (...a) => qua(() => m.say(...a)), nghi = ms => qua(() => m.nap(ms)), tw = async (ms, f) => { let het = false; await qua(() => m.tween(ms, u => { if (!het) f(u); })); het = true; f(1); };
+    const phim = () => { const b = G.el('button', '', '⏭'), t0 = performance.now(); let bo; nhanh = false; cat = new Promise(r => { bo = r; }); b.setAttribute('aria-label', 'Bỏ qua phim'); b.className = 'T6-qua'; b.style.cssText = `position:absolute;right:26px;top:212px;width:96px;height:96px;border-radius:50%;background:#fffaf0;border:5px solid ${INK};box-shadow:0 6px 0 rgba(43,33,64,.35);font-size:46px;padding:0;color:${INK};z-index:42`; b.onclick = () => { if (nhanh || performance.now() - t0 < 700) return; G.sfx('tap'); nhanh = true; b.remove(); G.stop(); bo(); }; C.el.appendChild(b); m.clean(() => b.remove()); return () => { nhanh = false; cat = null; b.remove(); }; };
+    const tick = f => { W.ticks.add(f); const off = () => W.ticks.delete(f); m.clean(off); return off; }, prop = (f, x, y, z, o) => m.prop(f, X + x, y, Z + z, { shadow: false, ...o }), both = a => { P.anim = a || 'idle'; C.pal.anim = a || null; };
+    let tren = false; const saoCong = [], gates = [], bridges = [], leaves = [], canh = []; const ride = { g: null, seat: null, cam: null }, v0 = new T3.Vector3(), follow = { x: 0, z: 0, y: 3, yaw: 0, dist: 18, pitch: .27 };
+
+    // ---- cảnh trên mây dùng cách của "trong nhà" (C.in): thành phố, đèn đêm, thời tiết tự ẩn; ở đây chỉ thêm vòm trời, sương xa và lối đi
+    const theo = () => { if (!ride.g) return; ride.g.updateMatrixWorld(); [[hero, 0], [sib, 1]].forEach(([r, i]) => { r.position.copy(ride.g.localToWorld(v0.set(...ride.seat[i]))); r.rotation.set(0, ride.g.rotation.y, 0); }); const p = ride.g.position; P.x = C.pal.x = p.x; P.z = C.pal.z = p.z; if (ride.cam) C.shot({ ...ride.cam, x: p.x + (ride.cam.dx || 0), z: p.z + (ride.cam.dz || 0), y: p.y + (ride.cam.dy || 2) }); }, bay = (r, x, y, z, ms, arc = 0) => { const a = r.x, b = r.y0, c = r.z; return tw(ms, u => { r.g.position.set(a + (x - a) * u, b + (y - b) * u + sin(u * PI) * arc, c + (z - c) * u); theo(); }).then(() => { r.x = x; r.y0 = y; r.z = z; }); };
+    const dome = (() => { const g = new T3.SphereGeometry(370, 24, 14), a = g.attributes.position, c = [], k = [['#fff4ea', -1], ['#ffe3f2', -.02], ['#ffd3ea', .08], ['#cdbcff', .3], ['#86b6ff', .75], ['#6aa4ff', 1.01]].map(([h, y]) => [new T3.Color(h), y]); for (let i = 0; i < a.count; i++) { const y = a.getY(i) / 370; let j = 0; while (j < k.length - 2 && y > k[j + 1][1]) j++; const u = Math.min(1, Math.max(0, (y - k[j][1]) / (k[j + 1][1] - k[j][1]))), q = k[j][0].clone().lerp(k[j + 1][0], u); c.push(q.r, q.g, q.b); } g.setAttribute('color', new T3.Float32BufferAttribute(c, 3)); const o = new T3.Mesh(g, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide, fog: false, depthWrite: false })); o.renderOrder = -5; o.frustumCulled = false; return o; })();
+    const dots = new T3.InstancedMesh(new T3.SphereGeometry(.26, 7, 5), new T3.MeshBasicMaterial({ color: GOLD }), 18), m4 = new T3.Matrix4(); dots.frustumCulled = false; dots.count = 0; let duong = [], luc = 0;
+    const before = sc.onBeforeRender, dat = C.lights.hemi.groundColor.clone(), vao = () => { tren = true; P.v = C.pal.v = 0; C.trailTo(null); C.in = w.R; map.visibility = 'hidden'; sc.add(dome, dots); sc.onBeforeRender = () => { if (C.in !== w.R) return; sc.background.set('#ffe3f2'); sc.fog.color.set('#ffe3f2'); sc.fog.near = 90; sc.fog.far = 360; const { sun, hemi } = C.lights; sun.color.set('#fff3e2'); sun.intensity = 1.5; hemi.color.set('#fff6ff'); hemi.groundColor.set('#f6def4'); hemi.intensity = 2.2; }; };
+    const ra = () => { if (!tren) return; tren = false; if (C.in === w.R) C.in = null; sc.onBeforeRender = before; C.lights.hemi.groundColor.copy(dat); sc.remove(dome, dots); map.visibility = ''; C.trailTo(null); C.sky({}); };
+    m.clean(() => { const was = tren || ride.g; ride.g = null; for (const r of [hero, sib]) r.rotation.set(0, r.rotation.y, 0); both(); ra(); dome.geometry.dispose(); dome.material.dispose(); dots.geometry.dispose(); dots.material.dispose(); dots.dispose(); if (was) { P.v = C.pal.v = 0; C.tp(B.x - 5, B.z + 9); Object.assign(V, { x: P.x, y: 2, z: P.z, dist: 14 }); } });
+    tick((t, dt) => {
+      theo();
+      if (!tren) return; dome.position.copy(C.cam.position); for (const r of saoCong) r.g.visible = C.cam.position.z > Z + CZ[r.cong] - 1; for (let i = 0; i < 4; i++) { const d = C.cam.position.z - Z - CZ[i], u = Math.min(1, Math.max(0, (63 - d) / 7)), dy = (1 - u) * (1 - u) * 14, gan = (r, v) => { if (r) { r.g.visible = v && u > 0; r.g.position.y = .14 - dy; } }; gan(canh[i], d > -9); gan(gates[i], d > -1); gan(bridges[i], d < 50); if (leaves[i]) leaves[i].forEach(l => gan(l, d > -1)); }          // chỉ hiện đảo ở gần, đảo xa từ dưới mây nổi dần lên
+      if (!ride.g) for (const [o, r] of [[P, hero], [C.pal, sib]]) { if (w.keep(o)) { r.position.x = o.x; r.position.z = o.z; } r.position.y += cong(o.z - Z); }
+      if (!V.shot || V.shot === follow) { follow.x = X + (P.x - X) * .6; follow.z = P.z - 4; const h = cong(P.z - Z - 8) || cong(P.z - Z) ? 1 : 0; follow.y = 3 - h; follow.pitch = .27 - h * .11; V.shot = follow; }
+      if (!W.goal) { dots.count = 0; return; } if (t > luc) { luc = t + .4; duong = C.path(P.x, P.z, W.goal.x, W.goal.z); duong[0] = { x: P.x, z: P.z }; }          // chấm vàng dẫn đường (trong nhà khung không vẽ)
+      let n = 0, left = 1.6 - (t * 2.4) % 1.6 + 1; for (let i = 1; i < duong.length && n < 18; i++) { const a = duong[i - 1], b = duong[i], l = hyp(b.x - a.x, b.z - a.z); let d = left; for (; d < l && n < 18; d += 1.6) { const x = a.x + (b.x - a.x) * d / l, z = a.z + (b.z - a.z) * d / l; m4.makeTranslation(x, .5 + cong(z - Z), z); dots.setMatrixAt(n++, m4); } left = d - l; } dots.count = n; dots.instanceMatrix.needsUpdate = true;
+    });
+    const veil = G.el('div'); veil.style.cssText = 'position:absolute;inset:0;background:#fff6fb;opacity:0;transition:opacity .4s;pointer-events:none;z-index:24'; C.el.appendChild(veil); m.clean(() => veil.remove());
+    const fade = async f => { veil.style.opacity = 1; await nghi(460); await f(); await nghi(140); veil.style.opacity = 0; await nghi(300); };
+    const no = (x, y, z, n = 8, s = 3) => { for (let i = 0; i < n; i++) { const r = prop(p => star(p, 0, 0, 0, .42, [GOLD, '#ff9fcb', '#8fd0ff'][i % 3], { flat: 1 }), x, y, z), a = i / n * 2 * PI; r.move(X + x + cos(a) * s, y + sin(a) * s * .7, Z + z + 1, 700, .6).then(() => r.remove()).catch(() => { }); } };
+    const dung = async (x, z, ben = 2.6) => { C.pal.spot = { x: X + x + ben, z: Z + z - .2 }; await qua(() => m.walk(X + x, Z + z)); if (nhanh) { C.halt(); P.x = X + x; P.z = Z + z; P.v = 0; } P.yaw = PI; };
+
+    // ---- 0. khinh khí cầu ở quảng trường
+    const bl = m.prop(balloon, B.x, 0, B.z + 6.5, { sr: 2.2 }); m.shot({ x: B.x - 2, z: B.z + 5, y: 5, yaw: 0, dist: 23, pitch: .16 }); await m.go({ x: B.x, z: B.z + 8.6 }, { say: L.len, icon: '🎈', r: 2.8 }); m.freeze(true); C.noCar = true; let xongPhim = phim(); G.sfx('pop'); both('wave'); C.unshadow(bl.g);
+    ride.seat = SEAT; ride.cam = { yaw: .25, dist: 21, pitch: .1, dy: 5 }; ride.g = bl.g; await nghi(500); G.sfx('win'); await Promise.all([bay(bl, B.x + 3, 32, B.z - 2, 4200), noi(L.bay)]);
+
+    // ---- lên tới mây: dựng cảnh, nhìn toàn lâu đài
+    let quaiP = null, vui = 0, giu = true; const moods = k => { const g = quaiP.g, x = quaiP.x - X, y = quaiP.y0 - .14, z = quaiP.z - Z, v = g.visible; quaiP.remove(); vui = k; quaiP = prop(may(k, giu), x, y, z, { s: 1.5 }); quaiP.g.visible = v; };
+    const vuiLen = async (k, loi) => { m.shot({ x: quaiP.x - 1.5, z: quaiP.z + 3, y: quaiP.y0 - 1.3, yaw: 0, dist: 17, pitch: .12 }); await m.nap(500); no(quaiP.x - X, quaiP.y0, quaiP.z - Z + 1.6); G.sfx('star'); moods(k); const g = quaiP.g; bg(m.tween(900, u => g.scale.setScalar(1.5 + sin(u * PI) * .35))); if (loi) await quai(loi); };
+    
+    const moCong = async i => { G.sfx('win'); m.shot({ x: X, z: Z + CZ[i] - 6, y: 3.6, yaw: 0, dist: 20, pitch: .2 }); const l = leaves[i]; await m.tween(1000, u => { l[0].g.rotation.y = u * 1.75; l[1].g.rotation.y = -u * 1.75; }); };
+    const o = { x: X, z: Z + CAS + 6, y: 12, yaw: 0, dist: 52, pitch: .12 };
+    await fade(async () => {
+      bl.remove(); vao(); CZ.forEach((z, i) => canh.push(prop(island(i), 0, 0, z))); canh.push(prop(castle, 0, 0, CAS), prop(far, 0, 0, 0)); for (const k of [0, 1]) { const h = prop(hang(k), 0, 0, 0); tick(t => { if (h.g.parent) h.g.position.y = .14 + sin(t * .9 + k * 2) * .5; }); }
+      for (const i of [0, 1]) bridges.push(prop(bridge, 0, 0, CZ[i] - 18)); for (let i = 0; i < 3; i++) { const z = CZ[i] - 12.4; gates.push(prop(gate(i), 0, 0, z)); leaves.push([prop(leaf(i, -1), -3.15, 0, z), prop(leaf(i, 1), 3.15, 0, z)]); }
+      quaiP = prop(may(0, true), 6.6, 7, -14.5, { s: 1.5 }); const b2 = (ride.g = prop(balloon, -14, 9, CAS + 26).g); ride.p = b2; ride.cam = null; m.shot(o); Object.assign(V, o);
+    });
+    { const g = ride.p; bg(noi(L.toi)); await tw(2600, u => { g.position.set(X - 14 + u * 9, 9 + u * 3, Z + CAS + 26 - u * 4); theo(); }); const z0 = Z + CAS + 22; await tw(4200, u => { const k = u * u * (3 - 2 * u); g.position.set(X - 5 - k * 3.5, .3 + 11.7 * (1 - k) + sin(k * PI) * 7, z0 + (Z - 1 - z0) * k); theo(); Object.assign(o, { x: X, z: Z + CAS + 6 + (-14 - CAS) * k, y: 12 - k * 6 + sin(k * PI) * 7, dist: 52 - 22 * k, pitch: .12 + sin(k * PI) * .12 }); }); G.sfx('pop'); ride.g = null; both(); C.tp(X - 4.5, Z + 1); bg(m.tween(5000, u => { g.position.set(X - 8.5 - u * 16, .3 + u * 4, Z - 1 - u * 14); }).then(() => { g.visible = false; })); tick(t => { if (g.parent) g.rotation.z = sin(t * .8) * .04; }); }
+
+    // ---- gặp Quái Mây đang buồn, ôm mảnh tranh
+    await dung(-.6, -2.5); m.shot({ x: X + 3, z: Z - 8, y: 3.7, yaw: 0, dist: 18.5, pitch: .13 }); await noi(L.buon, '👦'); await quai(L.q1); await quai(L.q2); await noi(L.di); xongPhim(); C.pal.spot = null; m.shot(null); m.freeze(false);
+    const at = i => ({ x: X, z: Z + CZ[i] }), nhin = o => ({ y: 3, dist: 21, pitch: .35, yaw: 0, ...o });
+
+    // ---- 1. dấu thanh: nhặt những ngôi sao có đúng dấu, sao bay lên cổng
+    {
+      const d = one(lv === 1 ? ['sắc', 'huyền', 'nặng'] : Object.keys(DAU)), khac = Object.keys(DAU).filter(k => k !== d && (lv > 1 || !(k === 'ngã' || k === 'hỏi'))), k = lv === 1 ? 3 : d === 'ngã' || d === 'nặng' ? 3 : 4, ds = pick(DAU[d], k + (lv === 3 ? 1 : 0)), mau = lv === 3 ? ds.pop() : '', sai = G.shuffle(khac.flatMap(q => pick(DAU[q], lv === 1 ? 2 : 1).map(x => [x, q]))).slice(0, lv === 1 ? 3 : 4); let n = 0;
+      const hoi = () => m.say(lv === 3 ? [L.dau3, `${cap(mau)}.`] : S.nhat(d)), bang = lv === 3 ? m.label(`<div class="CT-c item" style="font-size:64px;padding:0 24px">${mau}</div>`, { x: X - 9.5, y: 4.6, z: Z - 9 }, { far: 300, ref: 24, min: .8, max: 1 }) : null;
+      const tong = ds.length + sai.length, sau = Math.ceil(tong / 2), cho = Array.from({ length: tong }, (_, i) => { const h = i < sau, k = h ? i : i - sau, l = h ? sau : tong - sau; return { x: X + (k - (l - 1) / 2) * 4.1 + (tong % 2 ? 0 : h ? -1 : 1) + (Math.random() - .5) * .5, z: Z + (h ? -7.4 : .4) + (Math.random() - .5) * .5 }; });
+      await m.collect({ spots: cho, key: `dau-${lv}-${khoa(d)}`, skill: 'tv.dau', label: `Nhặt tiếng có dấu ${d}`, at: at(0), shot: { x: X, z: Z - 1.5, y: 2.4, yaw: 0, dist: 21.5, pitch: .5 }, items: [...ds.map(x => [x, d]), ...sai].map(([x, q], i) => ({ ok: q === d, x, q, html: x, build: saoDung(['#ffd23f', '#ffb0d3', '#a9dcff', '#c9b0ff'][i % 4]) })),
+        ask: hoi, explain: o => m.say([S.dau(o.x, o.q), ...(lv === 3 ? [S.dau(mau, d)] : [NHO[d]])]), brief: () => m.say(NHO[d]), found: () => { const a = PI * (n + 1) / (k + 1); n++; const r = prop(p => star(p, 0, 0, 0, .8), P.x - X, 2, P.z - Z); r.cong = 0; canh.push(r); saoCong.push(r); r.move(X - cos(a) * 5.2, 4.8 + sin(a) * 4, Z - 11.6, 800, 3).catch(() => { }); return m.nap(60); } });
+      if (bang) bang.remove();
+    }
+
+    // ---- 2. vần: mang từng món tới đúng vần, rồi cổng thứ nhất mở
+    {
+      const vs = one(VB[lv]), n = lv === 1 ? 3 : 4, tat = vs.map(v => G.shuffle([...VAN[v]]).map(([x, h]) => ({ x, v, h }))), items = tat.map(l => l.shift()); let them = G.shuffle(tat.flat()); while (items.length < n) items.push(them.pop()); const nhac = o => (o.v === 'eo' ? [S.van(o.x, o.v)] : [`${cap(o.x)}.`, S.van(o.x, o.v)]);
+      await m.sort({ key: `van-${lv}-${vs.map(khoa).join('-')}`, skill: 'tv.van', label: `Tìm vần ${vs.join(', ')}`, at: at(0), shot: nhin(), gap: 6.8, bins: vs.map(v => ({ id: v, html: v })), items: items.map(o => ({ ...o, html: o.h, bin: o.v })), ask: L.van, show: o => `${cap(o.x)}.`, explain: (o, b) => [S.chon(b.id), ...nhac(o)], brief: nhac });
+    }
+    m.freeze(true); await dung(0, -3); await moCong(0); w.open(1); await vuiLen(1, L.g1); bg(quaiP.move(X + 6.6, 7, Z + CZ[1] - 14.5, 2600, 2)); C.pal.spot = null; m.shot(null); m.freeze(false); await m.go({ x: X, z: Z + CZ[1] + 4 }, { icon: '🌈' });
+
+    // ---- 3. tiếng Anh: ghép ba âm thành từ, cổng thứ hai mở
+    {
+      const t = one(TU[lv]), nguyen = [...'aeiou'].filter(c => !t.includes(c)), phu = [...'bdfgmnpst'].filter(c => !t.includes(c)), thua = lv === 1 ? [] : lv === 2 ? [one(nguyen)] : [one(nguyen), one(phu)]; let bao = false;
+      const hinh = () => m.label(`<div class="CT-c" style="font-size:100px;min-width:0;padding:4px 20px">${HINH[t]}</div>`, { x: X - 10.5, y: 5.4, z: Z + CZ[1] - 11 }, { far: 300, ref: 26, min: .8, max: 1 }); let bang = lv === 2 ? null : hinh();
+      await m.order({ key: `ghep-${lv}-${t}`, skill: 'ph.xep', label: `Ghép ba âm thành ${t}`, at: at(1), shot: nhin(), gap: lv === 3 ? 4.5 : 5, items: [...[...t].map((c, i) => ({ html: c, c, pos: i })), ...thua.map(c => ({ html: c, c }))],
+        ask: () => m.say(lv === 3 ? [L.am3, EN(t)] : [lv === 1 ? L.am : L.am2, ...[...t].map(snd)]), explain: o => m.say([L.doc, snd(o.c)]), brief: (o, i) => { bao = true; return m.say([L.can, snd(t[i])]); },
+        placed: (o, i) => { G.sfx('star'); no((i - 1) * 3, 5, CZ[1] - 9, 5, 2); if (bao) { bao = false; return m.nap(200); } return m.say(snd(o.c)); }, after: async () => { if (!bang) bang = hinh(); await m.say(EN(t)); } }); bang.remove();
+    }
+    m.freeze(true); await dung(0, CZ[1] - 3); await moCong(1); w.open(2); await vuiLen(2, L.g2); bg(quaiP.move(X + 8, 7, Z + CZ[2] - 14.5, 2600, 2)); C.pal.spot = null; m.shot(null); m.freeze(false); if (lv === 1) { leaves[2][0].g.rotation.y = 1.75; leaves[2][1].g.rotation.y = -1.75; } await m.go({ x: X, z: Z + CZ[2] + 4 }, { icon: '🌈' });
+
+    // ---- 4. (mức 2, 3) sao treo trên cổng bị gió thổi bay: cộng trừ trong 20
+    if (lv > 1) {
+      const d = one(SAO[lv]), a = d[0], b = lv === 3 ? d[1] : 0, c = d[d.length - 1], con = a + b - c, sao = [], cho = i => [(i % 7 - 3) * 1.55, 6 + Math.floor(i / 7) * 1.55, CZ[2] - 10.4], treo = (i, xa) => { const [x, y, z] = cho(i), r = prop(p => { star(p, 0, 0, 0, .7, '#cfc6ea', { top: '#f2ecff' }); p.box(0, .6, 0, .05, 1, .05, '#ffffff', { flat: 1 }); }, x + (xa ? 16 : 0), y + (xa ? 6 : 0), z); sao.push(r); if (xa) r.move(X + x, y, Z + z, 1000, 1).catch(() => { }); };
+      m.freeze(true); for (let i = 0; i < a; i++) treo(i); m.shot({ x: X, z: Z + CZ[2] - 7, y: 5.4, yaw: 0, dist: 17, pitch: .1 }); await dung(0, CZ[2] + 1); await m.say(S.treo(a)); if (b) { for (let i = 0; i < b; i++) treo(a + i, true); await m.say(S.den(b)); }
+      for (let i = 0; i < c; i++) { const r = sao.pop(); r.move(r.x - 24, 12 + i, r.z + 6, 1300 + i * 160, 2).then(() => r.remove()).catch(() => { }); } G.BK && G.BK.noise && G.BK.noise(.6, 900, .15); await m.say(S.di(c));
+      const suong = prop(p => { for (let i = 0; i < 16; i++) p.ball((i % 8 - 3.5) * 1.6, 6.1 + Math.floor(i / 8) * 1.7, .9, 1.25, i % 3 ? '#ffffff' : '#e6dcff', { seg: 8, sz: .6 }); }, 0, 0, CZ[2] - 10.4); suong.g.scale.y = .01; await m.tween(500, u => { suong.g.scale.y = Math.max(.01, u); }); C.pal.spot = null; m.freeze(false);
+      const tinh = b ? [S.them(a, b), S.bot(a + b, c)] : [S.bot(a, c)];
+      await m.count({ key: `sao-${d.join('-')}`, skill: b ? 'toan.cong' : 'toan.tru', label: b ? `${a} + ${b} - ${c}` : `${a} - ${c}`, at: at(2), n: con, item: { icon: '🍬', build: candy }, ask: again => m.say(again ? [S.treo(a), ...(b ? [S.den(b)] : []), S.di(c), L.keo] : L.keo), explain: g => [S.lay(g), ...tinh], brief: tinh[tinh.length - 1], after: tinh[tinh.length - 1] });
+      m.freeze(true); suong.remove(); m.shot({ x: X, z: Z + CZ[2] - 7, y: 5, yaw: 0, dist: 18, pitch: .1 }); await dung(0, CZ[2] - 1); for (let i = 0; i < sao.length; i++) { const [x, y, z] = cho(i); sao[i].remove(); const r = prop(p => star(p, 0, 0, 0, .85, GOLD, { flat: 1 }), x, y, z); r.cong = 2; canh.push(r); saoCong.push(r); G.sfx('star'); await m.nap(130); } await moCong(2); C.pal.spot = null; m.freeze(false);
+    }
+
+    // ---- 5. cầu thang cầu vồng sang lâu đài: tách, gộp số
+    {
+      const d = one(THANG[lv]), a = d[0], b = lv === 3 ? d[1] : 0, x0 = d[d.length - 1], san = a + b, tong = san + x0, bac = []; let x = 0;
+      const Zb = i => CZ[2] - 12 - (i + .5) * 12 / tong, ve = () => { while (bac.length > san + x) bac.pop().remove(); while (bac.length < san + x) { const i = bac.length, z = Zb(i), r = prop(step(i < a ? (i % 2 ? '#ffd86a' : '#fff0a8') : i < san ? RB[5] : RB[0]), 0, cong(z) + (i < tong ? 0 : 2.5 + (i - tong)), z); r.g.scale.set(1, 1, 12 / tong * .94); bac.push(r); if (i >= san) { const y = r.g.position.y; bg(m.tween(260, u => { r.g.position.y = y + (1 - u) * 1.6; })); } } o1.innerHTML = `<span style="color:#b98500">${a}</span>${b ? ` + <span style="color:#7d52d6">${b}</span>` : ''} + <span style="color:#e0405f">${x || '?'}</span>`; };
+      const bang = m.label(`<div class="CT-c item" style="flex-direction:row;gap:18px;font-size:52px;padding:2px 24px"><span>🪜 ${tong} =</span><small style="font-size:44px"></small></div>`, { x: X - 10.5, y: 7, z: Z + CZ[2] - 12 }, { far: 300, ref: 28, min: .8, max: 1 }), o1 = bang.el.querySelector('small'), doi = k => { const n = Math.max(0, Math.min(x0 + 3, x + k)); if (n === x) return G.sfx('wrong'); x = n; ve(); }; ve();
+      await m.make({ key: `thang-${lv}-${d.join('-')}`, skill: 'so.tach', label: b ? `${tong} là ${a}, ${b} và mấy` : `${tong} là ${a} và mấy`, at: at(2), shot: { x: 0, z: -4.5, y: 3.4, dist: 23, pitch: .36 }, okAt: [8, .6],
+        build: q => { q.pad(-7.6, .6, '−1', () => doi(-1), { color: '#ffb98a' }); q.pad(-2.4, -.6, '+1', () => doi(1), { color: '#ffb3c6' }); q.pad(2.8, -.6, '+2', () => doi(2), { color: '#ffb3c6' }); }, check: () => (x === x0 ? true : x), reset: () => { x = 0; ve(); }, wrong: () => { x = x0 - 1; ve(); },
+        solve: async nhanh => { x = 0; ve(); while (x < x0) { doi(1); if (!nhanh) { G.sfx('pop'); await m.nap(700); } } }, ask: () => m.say([S.can(tong), S.co(a), ...(b ? [S.tang(b)] : []), L.bac, ...(lv === 1 ? [L.cong] : [])]), explain: g => (g ? [S.them(san, g), S.can(tong)] : [S.co(a), ...(b ? [S.tang(b)] : []), S.can(tong)]), brief: () => S.can(tong), after: () => S.vi(san, x0) });
+      bang.remove(); m.freeze(true); x = x0; ve(); w.open(3); await dung(0, CZ[2] - 4); for (let i = 0; i < bac.length; i += 1) { const r = bac[i], y = r.g.position.y; bg(m.tween(420, u => { r.g.position.y = y + sin(u * PI) * .8; })); if (i % 3 === 0) G.sfx('pop'); await m.nap(60); } canh.push(...bac);
+    }
+    quaiP.g.position.x = quaiP.x = X + 8; await vuiLen(3, L.g3); bg(quaiP.move(X, 9, Z + CAS + 5, 2600, 3)); C.pal.spot = null; m.shot(null); m.freeze(false); await m.go({ x: X, z: Z + CZ[3] + 4 }, { icon: '🏰' });
+
+    // ---- 6. sân lâu đài: Quái Mây rủ chơi trốn tìm, bé suy luận từ manh mối
+    {
+      m.freeze(true); gates[2].remove(); leaves[2].forEach(l => l.remove()); await dung(0, CZ[3] + 3); m.shot({ x: X, z: Z + CZ[3] - 8, y: 8, yaw: 0, dist: 30, pitch: .06 }); await m.nap(700); await quai(L.tt); G.sfx('pop'); await quaiP.move(X, 4, Z + CAS - 3, 700, 3); quaiP.g.visible = false; m.freeze(false);
+      const mau = G.shuffle(Object.keys(MAUCUA)), hinh = G.shuffle(Object.keys(DAUCUA)), n0 = 11 + Math.floor(Math.random() * 5), dau = Math.random() < .5; let cua, moi;
+      if (lv === 1) { cua = [[mau[0], hinh[0]], [mau[0], hinh[1]], [mau[1], hinh[0]]]; moi = [[S.mau(mau[0]), o => o.c === mau[0]], [S.hinh(hinh[0]), o => o.h === hinh[0]]]; }
+      else if (lv === 2) { cua = [[mau[0], hinh[0]], [mau[1], hinh[0]], [mau[0], hinh[1]], [mau[2], hinh[2]]]; moi = [[S.kmau(mau[1]), o => o.c !== mau[1]], [S.hinh(hinh[0]), o => o.h === hinh[0]]]; }
+      else { const s = n0 + (dau ? 1 : 2); cua = [[mau[0], '', s], [mau[0], '', n0 - (dau ? 0 : 1)], [mau[0], '', n0 + 3], [mau[1], '', n0 + (dau ? 2 : 1)]]; moi = [[S.lon(n0), o => o.s > n0], [S.nho(n0 + 3), o => o.s < n0 + 3], [S.mau(mau[0]), o => o.c === mau[0]]]; }
+      const cs = cua.map(([c, h, s]) => ({ c, h, s })), dung1 = cs.filter(o => moi.every(k => k[1](o))); if (dung1.length !== 1) throw new Error('tranh6: manh mối không rõ');
+      const sai = o => moi.find(k => !k[1](o))[0];
+      await m.choose({ key: khoa(`trontim-${lv}-${lv === 3 ? n0 + '-' + dung1[0].s : dung1[0].c + '-' + dung1[0].h}`), skill: 'kn.nghe', label: `Suy luận từ ${moi.length} manh mối`, at: at(3), gap: lv === 1 ? 6.8 : 5.6, shot: nhin({ y: 3.6, pitch: .32 }), options: cs.map(o => ({ ...o, color: MAUCUA[o.c], ok: o === dung1[0], build: cuaTron(MAUCUA[o.c], o.h, o.s) })),
+        ask: async () => { await m.say(moi.length > 2 ? L.m3 : L.m2); await quai(moi.map(k => k[0])); }, explain: async o => { await m.say(L.lai); await quai(sai(o)); }, brief: o => quai(sai(o)),
+        after: async () => { const px = P.x - X; quaiP.x = X + px; quaiP.z = Z + CZ[3] - 7; quaiP.y0 = 1.14; quaiP.g.position.set(X + px, 1.14, quaiP.z); quaiP.g.visible = true; G.sfx('pop'); no(px, 3, CZ[3] - 5); bg(quaiP.move(X + 2.6, 3.1, Z + CZ[3] - 4.4, 900, 3)); await quai(L.f); } });
+    }
+
+    // ---- kết: xin lỗi, làm bạn, tặng mảnh tranh
+    m.freeze(true); xongPhim = phim(); await dung(-2.4, CZ[3] - .4, -2.2); P.yaw = 2.4; m.shot({ x: X + .2, z: Z + CZ[3] - 3, y: 3.2, yaw: .08, dist: 13.5, pitch: .13 }); await quai(L.sorry); both('wave'); await noi(L.join, '👦'); both();
+    m.shot({ x: X + .2, z: Z + CZ[3] - 5, y: 5.4, yaw: 0, dist: 21, pitch: .08 }); giu = false; moods(4); const mt = prop(manh, 2.6, 2, CZ[3] - 2.4), g4 = quaiP.g; G.sfx('win'); no(2.6, 4, CZ[3] - 3, 12, 5); bg(m.tween(1400, u => { g4.scale.setScalar(1.5 + sin(u * PI) * .5); g4.rotation.y = u * PI * 2; }));
+    for (let i = 0; i < 10; i++) { const r = prop(p => star(p, 0, 0, 0, 1, RB[i % 6], { flat: 1 }), (i - 4.5) * 2, 8, CAS + 4); r.move(X + (i - 4.5) * 3.4, 17 + (i % 3) * 3, Z + CAS + 5, 2400 + i * 120, 4).catch(() => { }); canh.push(r); }
+    const xoay = tick(t => { if (mt.g.parent) mt.g.rotation.y = sin(t * 2) * .5; }); await Promise.all([quai(L.tra), qua(() => mt.move(X - 2.4, 3.1, Z + CZ[3] - .3, 1900, 1.6))]); both('cheer'); P.yaw = C.pal.yaw = 0; G.burst(innerWidth / 2, innerHeight * .4); await nghi(900); await quai(L.ve);
+
+    // ---- cưỡi Quái Mây về quảng trường
+    xoay(); mt.remove(); both('sit'); g4.rotation.y = 0; ride.seat = [[-.72, 1.05, .1], [.85, 1.1, .1]]; ride.g = g4; ride.cam = { yaw: .1, dist: 17, pitch: .12, dy: 1.5, dz: -2 }; G.sfx('star'); await bay(quaiP, X + 3, 17, Z + CZ[3] + 8, 2600);
+    await fade(async () => { canh.forEach(r => r.remove()); [...gates.slice(0, 2), ...bridges, ...leaves.slice(0, 2).flat()].forEach(r => r.remove()); if (ride.p) ride.p.visible = false; ra(); quaiP.x = B.x + 14; quaiP.y0 = 20; quaiP.z = B.z - 10; g4.position.set(quaiP.x, 20, quaiP.z); g4.rotation.y = -.7; ride.cam = { yaw: .2, dist: 17, pitch: .22, dy: 1 }; Object.assign(V, { x: quaiP.x, y: 21, z: quaiP.z, yaw: .2, dist: 17, pitch: .22 }); });
+    const cv = m.prop(p => RB.forEach((c, k) => p.raw(arcG(31 - k * 1.5, 1.55, 30), 0, -2, k * .02, 1, .8, 1, c, { flat: 1 })), B.x, 0, B.z - 17, { shadow: false }); cv.g.scale.setScalar(.01); bg(m.tween(2600, u => cv.g.scale.setScalar(Math.max(.01, u)))); m.npc('thitruong').anim = 'cheer';
+    await bay(quaiP, B.x - 6, 2.6, B.z + 6, 3400); G.sfx('pop'); ride.g = null; ride.cam = null; both('cheer'); C.tp(B.x - 9.4, B.z + 7.6); C.pal.spot = { x: B.x - 2.6, z: B.z + 7.8 }; P.yaw = .5; g4.rotation.y = 0; m.shot({ x: B.x - 6.6, z: B.z + 5, y: 4, yaw: .05, dist: 17, pitch: .12 }); await quai(L.cung); xongPhim(); both(); C.pal.anim = null;
+  }
+
+  const lines = () => {
+    const o = new Set(Object.values(L)), add = (...l) => l.flat().forEach(x => o.add(x));
+    for (const [d, l] of Object.entries(DAU)) add(S.nhat(d), NHO[d], l.flatMap(x => [S.dau(x, d), `${cap(x)}.`])); for (const [v, l] of Object.entries(VAN)) add(S.chon(v), l.flatMap(([x]) => [`${cap(x)}.`, S.van(x, v)]));
+    add(Object.values(TU).flat().map(EN), [...'abcdefghilmnopstuv'].map(snd));
+    for (const [a, c] of SAO[2]) add(S.treo(a), S.di(c), S.bot(a, c), rng(1, a - c + 3).map(S.lay)); for (const [a, b, c] of SAO[3]) add(S.treo(a), S.den(b), S.di(c), S.them(a, b), S.bot(a + b, c), rng(1, a + b - c + 3).map(S.lay));
+    for (const lv of [1, 2, 3]) for (const d of THANG[lv]) { const b = lv === 3 ? d[1] : 0, x = d[d.length - 1], s = d[0] + b; add(S.can(s + x), S.co(d[0]), S.vi(s, x), rng(1, x + 3).filter(k => k !== x).map(k => S.them(s, k))); if (b) add(S.tang(b)); }
+    add(Object.keys(MAUCUA).flatMap(c => [S.mau(c), S.kmau(c)]), Object.keys(DAUCUA).map(S.hinh), rng(11, 15).flatMap(n => [S.lon(n), S.nho(n + 3)])); return [...o];
+  };
+
+  C.mission({ id: 'tranh6', kid: 'bum', chuong: 5, area: 'kn', skill: 'kn.nghe', title: 'Lâu đài trên mây', icon: '🏰', giver: 'thitruong', levels: 3, total: [5, 6, 6],
+    story: h => [`${h} ơi, mảnh cuối cùng ở lâu đài trên mây!`, 'Con bay lên gặp Quái Mây giúp bác nhé?'], end: 'Quái Mây có cả phố làm bạn rồi. Cảm ơn con!', steps, lines });
+})();
+
+
 // Nhiệm vụ "Bác sĩ cây và cái mầm biết chạy": chọn hạt thật, tưới đúng lượng, đoán cây lớn từng bước, chữa cây ốm, làm thí nghiệm, rồi gặp Chuột Chũi dưới cái mầm
 (function () {
   const C = G.CITY, N = G.NUM, PI = Math.PI, INK = '#2b2140', cap = s => s[0].toUpperCase() + s.slice(1);
@@ -1201,228 +1447,5 @@
   };
 
   C.mission({ id: 'vatlieu', kid: 'bum', area: 'kh', skill: 'kh.vatlieu', title: 'Ngôi nhà của khách bí mật', icon: '🏠', giver: 'nbuild', levels: 3, total: [5, 6, 6], story, end, steps, lines });
-})();
-
-
-// Nhiệm vụ "Hoạ sĩ bản đồ và cây dừa biết đi": quan sát sân trường, vẽ lại thành bản đồ, sửa bản đồ khi cây dừa đổi chỗ,
-// cắm cờ đúng dấu X, lái xe theo bản đồ thành phố, đi theo đường chấm tới kho báu của thầy Voi
-(function () {
-  const C = G.CITY, PI = Math.PI, INK = '#2b2140', RED = '#f0344b', cap = s => s[0].toUpperCase() + s.slice(1), hyp = Math.hypot;
-  const pick = a => a[Math.floor(Math.random() * a.length)], range = n => Array.from({ length: n }, (_, i) => i), some = (l, n) => G.shuffle(l).slice(0, n);
-  if (!G.learn.SKILLS['ve.quansat']) Object.assign(G.learn.SKILLS, { 've.quansat': 'Quan sát, vẽ bản đồ' });
-
-  // ---------- đồ vật: tên, hai màu (trong sân, và bản khác màu để thử mắt), hình nhãn, hình khối (cao chừng 2.6)
-  const st = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
-  const leafy = (p, y, s = 1) => { for (let i = 0; i < 7; i++) { const a = i * 2 * PI / 7; p.at(0, y, 0, a, q => { q.ball(.62 * s, .12 * s, 0, .66 * s, i % 2 ? '#4aa84e' : '#5fc455', { seg: 8, sy: .2, sz: .42, rz: .18 }); q.ball(1.3 * s, -.1 * s, 0, .46 * s, i % 2 ? '#4aa84e' : '#5fc455', { seg: 8, sy: .2, sz: .5, rz: -.75 }); }); } for (const [x, z] of [[.24, .2], [-.24, .2], [0, -.25]]) p.ball(x * s, y - .12 * s, z * s, .2 * s, '#8a5a34', { seg: 7 }); };
-  const THING = {
-    gieng: { ten: 'cái giếng', c: '#ff5d6c', d: '#3fa9f5', mc: 'mái đỏ', md: 'mái xanh',
-      svg: c => `<path d="M22 60V34M78 60V34" ${st} stroke-width="9"/><path d="M8 36L50 6L92 36Z" fill="${c}" ${st}/><path d="M50 36V52" ${st}/><path d="M42 50H58L55 62H45Z" fill="#ffd23f" ${st}/><path d="M14 60H86L80 94H20Z" fill="#c9d0dc" ${st}/><path d="M17 77H83M40 60V77M62 60V77M50 77V94" stroke="${INK}" stroke-width="3.5"/>`,
-      build: (p, c) => { p.cyl(0, 0, 0, 1.15, .95, '#b9c2d0', { seg: 14 }); p.cyl(0, .55, 0, 1.22, .2, '#d8deea', { seg: 14 }); p.cyl(0, .86, 0, 1.28, .2, '#e6ebf2', { seg: 14 }); p.cyl(0, 1.03, 0, .95, .05, '#3fa9f5', { seg: 14 }); for (const s of [-1, 1]) p.box(s * 1.05, .9, 0, .18, 1.35, .18, '#a8653a'); p.cyl(-1, 1.85, 0, .07, 2, '#7a4a2c', { seg: 6, rz: -PI / 2 }); p.cyl(0, 1.25, 0, .22, .36, '#ffd23f', { seg: 9, r2: .28 }); p.roof(0, 2.15, 0, 2, 1, 3, c, { ry: PI / 2 }); } },
-    tao: { ten: 'cây táo', c: '#ff4d4d', d: '#ffd23f', mc: 'quả đỏ', md: 'quả vàng',
-      svg: c => `<path d="M42 94L45 58H55L58 94Z" fill="#a8653a" ${st}/><circle cx="28" cy="46" r="21" fill="#5cc54a" ${st}/><circle cx="72" cy="46" r="21" fill="#5cc54a" ${st}/><circle cx="50" cy="32" r="27" fill="#5cc54a" ${st}/><path d="M26 46H74V58H26Z" fill="#5cc54a"/>${[[50, 20], [30, 42], [52, 48], [72, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.5" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`).join('')}`,
-      build: (p, c) => { p.cyl(0, 0, 0, .34, 1.3, '#8a5a34', { seg: 8, r2: .24 }); p.ball(0, 1.95, 0, 1, '#57b84a', { seg: 11 }); p.ball(.75, 1.6, .1, .7, '#6cc95a', { seg: 9 }); p.ball(-.75, 1.6, .1, .7, '#6cc95a', { seg: 9 }); for (const [x, y, z] of [[0, 2.35, .88], [-.45, 1.85, .93], [.45, 1.75, .95], [-1.1, 1.65, .65], [1.1, 1.6, .65], [0, 1.4, .82], [.62, 2.45, .5], [-.6, 2.5, .45]]) p.ball(x, y, z, .23, c, { seg: 8 }); } },
-    nam: { ten: 'cây nấm', c: '#ff5d6c', d: '#a477e8', mc: 'mũ đỏ', md: 'mũ tím',
-      svg: c => `<path d="M38 50C40 70 32 84 34 94H66C68 84 60 70 62 50Z" fill="#fff3df" ${st}/><path d="M6 54C6 22 28 6 50 6S94 22 94 54Q50 66 6 54Z" fill="${c}" ${st}/><g fill="#fff"><circle cx="50" cy="24" r="9"/><circle cx="26" cy="40" r="7"/><circle cx="74" cy="40" r="7"/><circle cx="50" cy="48" r="6"/></g>`,
-      build: (p, c) => { p.cyl(0, 0, 0, .62, 1.3, '#fff3df', { seg: 12, r2: .48 }); p.ball(0, 1.3, 0, 1.4, c, { seg: 16, sy: .82 }); p.cyl(0, 1.02, 0, 1.36, .22, '#ffe3c4', { seg: 16 }); for (const [x, y, z, r] of [[0, 2.32, .5, .28], [-.8, 1.9, .75, .24], [.8, 1.9, .75, .24], [0, 1.72, 1.24, .22], [-1.2, 1.5, .4, .17], [1.2, 1.5, .4, .17]]) p.ball(x, y, z, r, '#ffffff', { seg: 8, sz: .7 }); for (const s of [-1, 1]) p.ball(s * .2, .62, .56, .08, INK, { seg: 6 }); } },
-    leu: { ten: 'cái lều', c: '#ff9f43', d: '#57c46a', mc: 'màu cam', md: 'màu xanh lá',
-      svg: c => `<path d="M50 14L94 90H6Z" fill="${c}" ${st}/><path d="M50 14L68 90H32Z" fill="#fffaf0" ${st}/><path d="M50 36L61 90H39Z" fill="${INK}"/><path d="M50 14V3L66 8L50 13" fill="#ffd23f" ${st} stroke-width="4"/>`,
-      build: (p, c) => { p.cyl(0, 0, 0, 1.75, 2.5, c, { seg: 8, r2: .06, ry: PI / 8 }); for (let i = 0; i < 4; i++) p.at(0, 0, 0, i * PI / 2 + PI / 4, q => q.box(0, .02, .87, .5, 2.55, .06, '#fffaf0', { rx: -.61 })); p.at(0, 0, 0, 0, q => { q.box(0, .02, 1.5, 1.1, .02, .4, '#ffe1a0'); for (let i = 0; i < 6; i++) q.box(0, i * .24, 1.69 - i * .165, 1.05 - i * .17, .25, .1, INK, { flat: 1 }); }); p.cyl(0, 2.4, 0, .05, .7, '#8a5a34', { seg: 5 }); p.box(.3, 2.75, 0, .55, .32, .05, '#ffd23f', { flat: 1 }); } },
-    thuyen: { ten: 'chiếc thuyền', c: '#ffd23f', d: '#ff8fc0', mc: 'buồm vàng', md: 'buồm hồng',
-      svg: c => `<path d="M50 70V6" ${st} stroke-width="7"/><path d="M56 10L90 58H56Z" fill="${c}" ${st}/><path d="M44 20L16 58H44Z" fill="#fffaf0" ${st}/><path d="M6 66H94L80 92H22Z" fill="#c9703a" ${st}/><path d="M14 78H87" stroke="#ffe1a0" stroke-width="5"/>`,
-      build: (p, c) => { p.disc(0, 0, 1.75, '#7fd3f7', .06); p.at(0, .05, 0, 0, q => { for (const [y, w, d, k] of [[0, 2.1, .9, '#a8542c'], [.26, 2.6, 1.1, '#c9703a'], [.52, 3, 1.25, '#e08a4c']]) q.soft(0, y, 0, w, .32, d, k, { b: .12 }); q.box(0, .8, 0, 2.5, .05, .85, '#ffe1a0'); q.cyl(0, .8, 0, .08, 2, '#8a5a34', { seg: 7 }); for (let i = 0; i < 7; i++) { q.box(.17 + (1.25 - i * .17) / 2, 1.05 + i * .235, 0, 1.25 - i * .17, .245, .08, c, { flat: 1 }); if (i < 6) q.box(-.17 - (.85 - i * .13) / 2, 1.05 + i * .235, 0, .85 - i * .13, .245, .08, '#fffaf0', { flat: 1 }); } q.ball(0, 2.85, 0, .13, RED, { seg: 7 }); }); } },
-    coi: { ten: 'cối xay gió', c: '#ff5d6c', d: '#3fa9f5', mc: 'cánh đỏ', md: 'cánh xanh',
-      svg: c => `<path d="M36 40H64L74 94H26Z" fill="#fff3df" ${st}/><path d="M43 94V76H57V94" fill="#a8653a" ${st} stroke-width="4"/>${[45, 135, 225, 315].map(a => `<rect x="43" y="-8" width="14" height="40" rx="3" transform="rotate(${a} 50 38)" fill="${c}" ${st} stroke-width="4"/>`).join('')}<circle cx="50" cy="38" r="8" fill="#ffd23f" ${st}/>`,
-      build: (p, c) => { p.cyl(0, 0, 0, 1, 2.1, '#fff3df', { seg: 10, r2: .66 }); p.cone(0, 2.1, 0, .82, .75, '#8a5a34', { seg: 10 }); p.box(0, 0, .93, .5, .85, .14, '#a8653a'); p.at(0, 1.85, .82, 0, q => { for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2; q.box(Math.cos(a) * .25, Math.sin(a) * .25, 0, .46, 1.15, .07, c, { rz: a - PI / 2, flat: 1 }); q.box(Math.cos(a) * .25, Math.sin(a) * .25, .05, .08, 1.15, .05, '#fffaf0', { rz: a - PI / 2, flat: 1 }); } q.ball(0, 0, .08, .2, '#ffd23f', { seg: 8 }); }); } },
-    truot: { ten: 'cầu trượt', c: '#ffd23f', d: '#a477e8', mc: 'màu vàng', md: 'màu tím',
-      svg: c => `<path d="M14 94V26M36 94V26M14 44H36M14 60H36M14 76H36" fill="none" ${st} stroke-width="6"/><path d="M10 26H40C54 30 58 78 94 82V94C48 92 46 44 36 38H10Z" fill="${c}" ${st}/><path d="M12 26V10H34V26" fill="none" stroke="${RED}" stroke-width="7" stroke-linejoin="round"/>`,
-      build: (p, c) => { p.at(-.95, 0, 0, 0, q => { for (const s of [-1, 1]) { for (const z of [-1, 1]) q.cyl(s * .35, 0, z * .5, .08, 2.5, RED, { seg: 6 }); } for (let i = 0; i < 4; i++) q.box(-.35, .35 + i * .38, 0, .1, .1, 1, '#fffaf0'); q.box(0, 1.65, 0, .9, .14, 1.15, '#3fa9f5'); for (const z of [-1, 1]) q.box(0, 2.35, z * .5, .8, .12, .1, RED); }); const pt = [[-.55, 1.72], [.1, 1.3], [.75, .72], [1.3, .34], [2, .22]]; for (let i = 0; i < 4; i++) { const [a, b] = pt[i], [x, y] = pt[i + 1], l = hyp(x - a, y - b) + .08, r = Math.atan2(y - b, x - a); p.box((a + x) / 2, (b + y) / 2, 0, l, .1, .95, c, { rz: r, flat: 1 }); for (const z of [-1, 1]) p.box((a + x) / 2, (b + y) / 2 + .02, z * .5, l, .26, .1, c, { rz: r }); } } },
-    dua: { ten: 'cây dừa',
-      svg: () => `<path d="M46 94C44 70 44 50 52 34" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round"/><path d="M46 94C44 70 44 50 52 34" fill="none" stroke="#ffc94d" stroke-width="9" stroke-linecap="round"/><g fill="#5cc54a" ${st} stroke-width="4"><path d="M52 32C38 14 18 16 6 34C24 28 38 32 52 32Z"/><path d="M52 32C66 14 86 16 96 34C80 28 66 32 52 32Z"/><path d="M52 32C36 32 22 44 20 62C32 48 44 42 52 32Z"/><path d="M52 32C68 32 82 44 84 62C72 48 60 42 52 32Z"/><path d="M52 32C42 20 44 8 54 2C64 10 62 22 52 32Z"/></g><circle cx="46" cy="40" r="6" fill="#8a5a34"/><circle cx="59" cy="40" r="6" fill="#8a5a34"/>`,
-      build: p => { p.cyl(0, 0, 0, .3, 2.6, '#ffc94d', { seg: 9, r2: .22 }); for (const [x, y, r] of [[.1, .4, .15], [-.12, .85, .13], [.08, 1.35, .14], [-.08, 1.8, .12], [.07, 2.2, .1]]) p.ball(x, y, .26 - y * .03, r, '#b8743a', { seg: 7, sz: .45 }); leafy(p, 2.65); p.ball(-.55, .02, .3, .3, '#5cc54a', { seg: 7, sy: .7 }); p.ball(.5, .02, .25, .34, '#4aa84e', { seg: 7, sy: .7 }); } },
-    huou: { ten: 'Hươu Nghêu',
-      svg: () => `<path d="M22 94V66M36 94V68M54 94V68M66 94V66" ${st} stroke-width="11"/><path d="M22 92V66M36 92V68M54 92V68M66 92V66" stroke="#ffc94d" stroke-width="4"/><path d="M16 54C16 46 40 46 52 48L60 22H74L72 60C70 74 18 74 16 54Z" fill="#ffc94d" ${st}/><path d="M58 24C56 10 74 8 80 14L94 22C96 32 84 34 74 30Z" fill="#ffc94d" ${st}/><g fill="#b8743a"><circle cx="30" cy="58" r="5"/><circle cx="46" cy="60" r="5"/><circle cx="62" cy="52" r="5"/><circle cx="66" cy="38" r="4"/></g><circle cx="74" cy="19" r="3.5" fill="${INK}"/><path d="M62 10C50 -2 40 2 36 12M64 9C64 -4 74 -6 80 2" fill="none" stroke="#4aa84e" stroke-width="8" stroke-linecap="round"/>`,
-      build: p => giraffe(p) },
-  };
-  // Hươu Nghêu: chân dài, cổ dài, đội chùm lá dừa. leg: chân đạp khi bay
-  const giraffe = (p, leg = 0) => {
-    const Y = '#ffc94d', B = '#b8743a'; for (const [x, z, k] of [[-.36, .34, 1], [.36, .34, -1], [-.36, -.42, -1], [.36, -.42, 1]]) { p.cyl(x, leg ? .1 : 0, z, .13, 1.15, Y, { seg: 7, rx: leg * k }); p.ball(x, leg ? .1 : .1, z, .17, B, { seg: 7, sy: .8 }); }
-    p.ball(0, 1.4, -.05, .66, Y, { seg: 12, sy: .78, sz: 1.2 }); p.cyl(0, 1.5, .42, .28, 1.4, Y, { seg: 9, r2: .2, rx: .1 }); for (const [x, y, z, r] of [[.5, 1.55, .2, .2], [-.5, 1.5, .25, .2], [.42, 1.35, -.45, .19], [-.45, 1.4, -.4, .2], [.12, 1.85, .7, .12], [-.12, 2.15, .7, .11], [.12, 2.45, .68, .1], [0, 1.3, .7, .15]]) p.ball(x, y, z, r, B, { seg: 7, sz: .6 });
-    p.ball(0, 3.05, .62, .42, Y, { seg: 12 }); p.ball(0, 2.9, .98, .3, '#ffe3a8', { seg: 10 }); for (const s of [-1, 1]) { p.ball(s * .2, 3.2, .94, .13, '#ffffff', { seg: 8 }); p.ball(s * .2, 3.2, 1.04, .075, INK, { seg: 7 }); p.ball(s * .1, 2.94, 1.26, .04, B, { seg: 5 }); p.ball(s * .55, 3.15, .5, .2, Y, { seg: 8, sy: .5, sz: .5 }); p.ball(s * .3, 2.95, .92, .09, '#ff9fb2', { seg: 6 }); } p.box(0, 2.73, 1.22, .24, .05, .05, '#a8434f');
-    p.at(0, 3.45, .5, 0, q => leafy(q, 0, .72)); p.cyl(0, 1.35, -.82, .05, .5, Y, { seg: 5, rx: -.8 }); p.ball(0, 1.72, -1.22, .12, B, { seg: 6 });
-  };
-  const K7 = ['gieng', 'tao', 'nam', 'leu', 'thuyen', 'coi', 'truot'], ten = k => THING[k].ten, solid = (k, c) => p => THING[k].build(p, c || THING[k].c);
-  const inner = (k, c) => THING[k].svg(c || THING[k].c), icon = (k, c, px = 104) => `<svg viewBox="-4 -8 108 108" style="width:${px}px;height:${px}px;display:block">${inner(k, c)}</svg>`;
-
-  // ---------- câu nói
-  const PH = r => (r ? 'gần' : 'xa'), COT = ['bên trái', 'chính giữa', 'bên phải'], cho = ([c, r]) => `phía ${PH(r)}, ${COT[c + 1]}`;      // ô [cột -1 0 1, hàng 0 xa 1 gần]
-  const S = {
-    khong: k => `Trong sân không có ${ten(k)}.`, nay: k => `${cap(ten(k))} này ${THING[k].md}.`, that: k => `${cap(ten(k))} trong sân ${THING[k].mc}.`,
-    dat: (k, a) => `Con đặt ${ten(k)} ở ${cho(a)}.`, san: (k, a) => `Ngoài sân, ${ten(k)} ở ${cho(a)}.`, chua: k => `Con chưa đặt ${ten(k)} lên bản đồ.`, ve: (k, a) => `Bản đồ này vẽ ${ten(k)} ở ${cho(a)}.`,
-    co: k => `Con cắm cờ cạnh ${ten(k)}.`, x: k => `Trên bản đồ, dấu X ở cạnh ${ten(k)}.`, hang: r => `Kho báu ở cạnh một thứ nằm phía ${PH(r)}.`, cot: c => `Thứ đó nằm ${COT[c + 1]}.`, la: k => `Đó là ${ten(k)}.`,
-    khu: b => `Con tới ${b.name}.`, huong: d => `Trên bản đồ, dấu X ở ${d} trường.`,
-    toi: k => `Tới ${ten(k)} rồi!`, chuaToi: k => `Đường chấm chưa tới ${ten(k)}.`, ngoai: k => `Đường chấm không đi qua ${ten(k)}.`, ke: k => `Tiếp theo là ${ten(k)}.`,
-  };
-  const DIR = { '0,-1': 'phía trên', '-1,0': 'bên trái', '1,0': 'bên phải', '-1,-1': 'phía trên, bên trái', '1,-1': 'phía trên, bên phải' };
-  const T = {
-    ra: 'Con ra giữa sân xem có những gì nhé.', nhin: 'Con nhìn kỹ đồ vật trong sân.', nhat: 'Con nhặt những hình giống hệt đồ trong sân nhé.', nhat3: 'Coi chừng, có hình bị tô sai màu đó!', timKhac: 'Con so với đồ trong sân nhé.',
-    dat: 'Con đặt từng hình vào đúng chỗ trên bản đồ.', xa: 'Thứ ở xa thì nằm phía trên bản đồ.', thu: 'Thầy đặt thử hai hình, mà có hình sai chỗ.', sua: 'Con sửa lại, rồi đặt nốt nhé.', datOk: 'Bản đồ giống hệt cái sân rồi!',
-    lac: 'Khoan đã! Cây dừa vừa nhúc nhích!', h1: 'Suỵt! Tớ là Hươu Nghêu, đang chơi trốn tìm mà!', doi: 'Hươu Nghêu đổi chỗ rồi.', nao: 'Bản đồ nào đúng với cái sân bây giờ?', naoOk: 'Đúng rồi! Sân đổi thì bản đồ cũng đổi.',
-    nho: 'Thầy nhớ ra rồi! Dấu X ở trên bản đồ kìa.', cam: 'Con cắm cờ vào đúng chỗ đó ngoài sân nhé.', camChua: 'Con chưa cắm cờ vào chỗ nào.',
-    ruong: 'Ơ, trong rương chỉ có thêm một tấm bản đồ!', hai: 'À, thầy sợ mất nên giấu tới hai lần!',
-    xe: 'Con lên xe, mình đi tới dấu X nhé.', tp: 'Đây là bản đồ thành phố. Trường Vui ở giữa.', lai: 'Con lái xe tới khu có dấu X nhé.', khongX: 'Chỗ đó không có dấu X.', laiOk: 'Tới đúng khu rồi! Con đọc bản đồ giỏi quá.',
-    duong: 'Kho báu ở cuối đường chấm đỏ.', duong2: 'Con đi từ lá cờ, gặp gì trước thì tới đó trước.', lan: 'Con lần theo từng chấm đỏ nhé.', duongOk: 'Con theo đúng đường rồi! Dấu X kia kìa!', x: 'Dấu X kia kìa! Con chạy tới nhé!',
-    quen: 'Ơ, cây dừa này trông quen quá!', h3: 'Ôi, trốn ở đây mà vẫn bị tìm ra!', dieu: 'Kho báu đây rồi: con diều voi hồi thầy còn bé!', mo: 'Con lại gần mở rương nhé.', h4: 'Để tớ giữ dây cho! Ối, ối! Tớ bay rồi!',
-  };
-  const story = h => [`${h} ơi, thầy giấu kho báu, rồi quên mất chỗ!`, 'Con làm hoạ sĩ bản đồ giúp thầy nhé?'], end = 'Ha ha, có hươu bay kìa! Cám ơn hoạ sĩ bản đồ tí hon!';
-
-  // ---------- hình trên nhãn: bản đồ sân, bản đồ thành phố
-  const paper = (w, h) => `<path d="M6 10Q${w * .25} 2 ${w * .5} 8T${w - 6} 8Q${w - 1} ${h * .5} ${w - 7} ${h - 7}Q${w * .7} ${h - 1} ${w * .5} ${h - 7}T7 ${h - 7}Q1 ${h * .5} 6 10Z" fill="#ffe7b3" ${st}/>`;
-  const yardMap = (L, n) => { const w = n === 2 ? 170 : 236, h = 168, X = c => w / 2 + c * (n === 2 ? 40 : 74), Y = r => 46 + r * 76; let s = paper(w, h); for (const c of n === 2 ? [-1, 1] : [-1, 0, 1]) for (const r of [0, 1]) s += `<circle cx="${X(c)}" cy="${Y(r)}" r="33" fill="#f7d38c"/>`; for (const k in L) s += `<g transform="translate(${X(L[k][0]) - 32} ${Y(L[k][1]) - 32}) scale(.64)">${inner(k)}</g>`; return `<svg viewBox="0 0 ${w} ${h}" style="width:${w * .86}px;height:${h * .86}px;display:block">${s}</svg>`; };
-  const cross = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-14 -14L14 14M14 -14L-14 14" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path transform="translate(${x} ${y}) scale(${k})" d="M-14 -14L14 14M14 -14L-14 14" stroke="${RED}" stroke-width="9" stroke-linecap="round"/>`;
-  const cityMap = (b, lv, px) => {                                                // 3 x 3 khu quanh trường, đường đi màu đỏ (mức 3 không vẽ hình khu và đường)
-    const S0 = C.blocks.school, W = 246, Q = v => 41 + v * 82; let s = `<rect x="3" y="3" width="240" height="240" rx="18" fill="#fffaf0" ${st}/>`;
-    for (const o of Object.values(C.blocks)) { const i = o.at[0] - S0.at[0] + 1, j = o.at[1] - S0.at[1] + 1; if (i < 0 || j < 0 || i > 2 || j > 2) continue; const me = o === S0; s += `<rect x="${Q(i) - 33}" y="${Q(j) - 33}" width="66" height="66" rx="12" fill="${me ? '#ffd97a' : '#c5ebae'}" stroke="${INK}" stroke-width="${me ? 5 : 3}"/>`; if (me || lv < 3) s += `<text x="${Q(i)}" y="${Q(j) + 15}" text-anchor="middle" font-size="42">${o.icon}</text>`; }
-    const dx = b.at[0] - S0.at[0], dy = b.at[1] - S0.at[1]; if (lv < 3) s += `<path d="M${Q(1)} ${Q(1) + 41}${dy ? `H${Q(1) + (dx || 1) * 41}V${Q(1 + dy) + 41}` : ''}H${Q(1 + dx)}" fill="none" stroke="${RED}" stroke-width="6" stroke-dasharray="1 11" stroke-linecap="round"/>`;
-    return `<svg viewBox="0 0 ${W} ${W}" style="width:${px}px;height:${px}px;display:block">${s}${cross(Q(1 + dx) + 19, Q(1 + dy) + 19, .95)}</svg>`;
-  };
-
-  // ---------- vật trong cảnh
-  const sheet = (w, d) => p => { p.slab(0, 0, w + .3, d + .3, '#8a5a34', .05); p.slab(0, 0, w, d, '#ffe7b3', .09); for (const s of [-1, 1]) { p.cyl(s * w / 2, .22, -d / 2, .22, d, '#e8bf78', { seg: 9, rx: PI / 2 }); for (const z of [-1, 1]) p.ball(s * w / 2, .22, z * d / 2, .3, '#c98a4b', { seg: 8 }); } };
-  const redX = p => { for (const r of [-1, 1]) { p.box(0, 0, 0, 2, .06, .56, '#ffffff', { ry: r * PI / 4, flat: 1 }); p.box(0, .05, 0, 1.8, .08, .36, RED, { ry: r * PI / 4, flat: 1 }); } };
-  const flag = p => { p.cyl(0, 0, 0, .09, 2.7, '#fffaf0', { seg: 7 }); p.ball(0, 2.75, 0, .15, '#ffd23f', { seg: 7 }); p.part(.05, 1.75, 0, q => { for (let i = 0; i < 5; i++) q.box(.14 + i * .24, .05 + i * .05, 0, .26, .84 - i * .1, .07, RED, { flat: 1 }); }, (g, t) => { g.rotation.y = Math.sin(t * 3) * .3; }); };
-  const dirt = p => { p.ball(0, 0, 0, .95, '#8f5f3e', { seg: 12, sy: .38 }); for (let i = 0; i < 6; i++) p.ball(Math.cos(i * 1.047) * .85, .05, Math.sin(i * 1.047) * .85, .24, '#a87650', { seg: 6 }); };
-  const chest = p => { p.soft(0, 0, 0, 2.6, 1.15, 1.6, '#a8653a', { b: .1 }); p.box(0, 1.02, 0, 2.3, .14, 1.3, '#5a3420'); for (const s of [-1, 0, 1]) p.box(s * 1.05, .02, .02, .22, 1.14, 1.66, '#ffd23f'); p.box(0, .62, .84, .5, .5, .1, '#ffb52e'); p.ball(0, .86, .9, .09, INK, { seg: 7 }); };
-  const lid = p => { p.cyl(-1.3, 0, .8, .8, 2.6, '#b8743a', { seg: 14, rz: -PI / 2 }); for (const s of [-1, 0, 1]) p.cyl(s * 1.05 - .11, 0, .8, .84, .22, '#ffd23f', { seg: 14, rz: -PI / 2 }); };   // bản lề ở mép sau
-  const scroll = p => { p.box(0, .1, 0, 1.6, 1.15, .08, '#ffe7b3', { flat: 1 }); for (const y of [0, 1.2]) p.cyl(-.95, y + .04, 0, .13, 1.9, '#c98a4b', { seg: 8, rz: -PI / 2 }); for (const r of [-1, 1]) p.box(.35, .3, .07, .12, .5, .04, RED, { rz: r * .75, flat: 1 }); for (let i = 0; i < 3; i++) p.ball(-.6 + i * .25, .9 - i * .12, .07, .06, RED, { seg: 5 }); };
-  // diều hình voi: tai là cánh, vòi và đuôi ruy băng
-  const kite = p => {
-    const V = '#6cb8ff', R = [RED, '#ff9f43', '#ffd23f', '#57c46a', '#a477e8']; for (const s of [-1, 1]) { p.ball(s * 1.75, .35, -.1, 1.45, '#4f9ff0', { seg: 16, sz: .08, sy: 1.12, rz: s * .25 }); p.ball(s * 1.8, .32, .04, 1.05, '#ffb3c9', { seg: 14, sz: .08, sy: 1.12, rz: s * .25 }); }
-    p.ball(0, .2, .05, 1.3, V, { seg: 18, sz: .18, sy: 1.05 }); for (const s of [-1, 1]) { p.ball(s * .48, .55, .26, .24, '#ffffff', { seg: 10, sz: .4 }); p.ball(s * .45, .52, .36, .13, INK, { seg: 8, sz: .5 }); p.ball(s * .8, .02, .24, .2, '#ff8fb0', { seg: 8, sz: .3 }); p.cone(s * .5, -.35, .26, .13, .55, '#fffaf0', { seg: 7, rx: PI }); }
-    for (let i = 0; i < 6; i++) p.ball(Math.sin(i * .6) * .22, .05 - i * .32, .34 + i * .03, .34 - i * .028, i % 2 ? '#8ccaff' : V, { seg: 9, sz: .7 }); p.cyl(0, 1.35, 0, .5, .12, '#5b4d8f', { seg: 12 }); p.box(0, 1.45, 0, 1.3, .1, .5, '#5b4d8f');
-    for (const s of [-1, 0, 1]) p.part(s * .8, -1, -.05, q => { for (let i = 0; i < 7; i++) q.ball(Math.sin(i * .9 + s) * .2, -i * .4, 0, .2, R[(i + s + 5) % 5], { seg: 7, sz: .3 }); }, (g, t) => { g.rotation.z = Math.sin(t * 2.4 + s) * .22; });
-  };
-
-  async function steps(m, lv) {
-    const B = C.blocks.school, bx = B.x, bz = B.z, P = C.player, L1 = lv === 1, n = L1 ? 2 : 3, cols = L1 ? [-1, 1] : [-1, 0, 1], teacher = C.who('nschool');
-    const hold = () => { if (!P.frozen) C.freeze(true); }, free = () => { m.shot(null); while (P.frozen) C.freeze(false); };
-    const YX = c => bx - .7 + c * (L1 ? 4.8 : 7.1), YZ = r => bz - .5 + r * 4.3, MX = c => bx + c * (L1 ? 2.9 : 5), MZ = r => bz + 7.5 + r * 3.5;       // chỗ thật ngoài sân, chỗ trên bản đồ
-    const VIEW = { z: -2.6, y: 1, dist: 24.5, pitch: .84 }, view = { x: bx, z: bz + 5.4, y: 1, yaw: 0, dist: 24.5, pitch: .84 };
-    m.clean(() => { if (teacher) Object.assign(teacher, { to: null, x: teacher.home.x, z: teacher.home.z, yaw: teacher.home.yaw }); });
-
-    // xếp sân: cây dừa luôn ở hàng xa, cạnh nó còn một ô trống ở hàng xa để lát nữa đi sang
-    const back = G.shuffle(cols), at = { dua: [back[0], 0] }, hole = [back[1], 0], things = some(K7, lv + 1), cells = G.shuffle([...back.slice(2).map(c => [c, 0]), ...cols.map(c => [c, 1])]); things.forEach((k, i) => { at[k] = cells[i]; });
-    const all = [...things, 'dua'], yard = {}, other = K7.filter(k => !things.includes(k));
-    for (const k of all) yard[k] = m.prop(solid(k), YX(at[k][0]), 9, YZ(at[k][1]), { sr: 1.2, s: .92 });
-    const drop = Promise.all(all.map((k, i) => yard[k].move(yard[k].x, 0, yard[k].z, 700 + i * 260))); drop.then(() => G.sfx('pop')).catch(() => {});
-    await m.go({ x: bx, z: bz + 9.5 }, { say: T.ra, icon: '👀' }); await drop;
-
-    // 1. QUAN SÁT: nhặt hình những thứ có trong sân
-    {
-      const bad = L1 ? some(other, 2).map(k => [k, 0]) : lv === 2 ? [...some(other, 1).map(k => [k, 0]), ...some(things, 2).map(k => [k, 1])] : [...some(other, 1).map(k => [k, 0]), ...some(things, 3).map(k => [k, 1])];
-      const spots = G.shuffle([[-8.6, 9.2], [-4.3, 8.9], [0, 9.2], [4.3, 8.9], [8.6, 9.2], [-9.4, 12.8], [-5, 13], [5.6, 13], [9.8, 12.8]]).map(([x, z]) => ({ x: bx + x, z: bz + z }));
-      await m.collect({ key: 'nhin-' + [...things].sort().join('-'), label: 'Tìm hình có trong sân: ' + all.map(ten).join(', '), shot: view, spots, items: [...all.map(k => ({ ok: true, k, html: icon(k), y: .9 })), ...bad.map(([k, sai]) => ({ ok: false, k, sai, html: icon(k, sai ? THING[k].d : null), y: .9 }))],
-        ask: again => m.say(lv < 3 ? [T.nhin, T.nhat] : again ? [T.nhat] : [T.nhat, T.nhat3]), explain: o => (o.sai ? [S.nay(o.k), S.that(o.k)] : [S.khong(o.k), T.timKhac]) });
-    }
-
-    // tấm bản đồ khổng lồ trải trên sân
-    let map = []; const lay = L => { map = [m.prop(sheet(L1 ? 10.6 : 16, 7.2), bx, 0, bz + 9.3, { shadow: false })]; for (const k in L) map.push(put(k, L[k])); }, put = (k, a) => m.prop(solid(k), MX(a[0]), .3, MZ(a[1]) - .1, { s: k === 'huou' || k === 'dua' ? .46 : .55, shadow: false }), roll = () => map.splice(0).forEach(x => x.remove());
-
-    // 2. ĐẶT LÊN BẢN ĐỒ: bước vào ô thì thả hình đang đội; bước lên hình đã đặt thì nhấc lên lại
-    {
-      lay({}); const cell = [0, 1].flatMap(r => cols.map(c => [c, r])), same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1], on = {}, mini = {}; let hand = [];
-      const show = () => { m.carry(null); if (hand.length) m.carry({ build: p => p.at(0, .1, 0, 0, solid(hand[0]), .62) }); }, off = k => { delete on[k]; if (mini[k]) { mini[k].remove(); delete mini[k]; } }, set = (k, a) => { off(k); on[k] = a; mini[k] = put(k, a); hand = hand.filter(x => x !== k); };
-      const pre = {}; if (lv === 3) { const [a, b] = some(things, 2), used = [at[a]]; pre[a] = at[a]; pre[b] = pick(cell.filter(c => !same(c, at[b]) && !used.some(u => same(u, c)))); }
-      const start = () => { all.forEach(off); hand = G.shuffle(all.filter(k => !pre[k])); for (const k in pre) set(k, pre[k]); show(); };
-      const err = () => { const w = all.find(k => on[k] && !same(on[k], at[k])) || all.find(k => !on[k]); return w ? { k: w, a: on[w] } : true; };
-      await m.make({ key: 'dat-' + all.map(k => k + at[k].join('')).join('-'), label: `Đặt ${all.length} đồ vật lên bản đồ` + (lv === 3 ? ', sửa chỗ sai' : ''), shot: VIEW, okAt: [L1 ? 8 : 10.3, 4],
-        build: api => {
-          for (const a of cell) api.pad(MX(a[0]) - bx, MZ(a[1]) - bz - 8, '', async s => {
-            if (!C.auto) { await m.nap(280); if (hyp(P.x - s.x, P.z - s.z) > 1.75) return; }                                     // chỉ đi ngang qua thì không thả
-            const old = Object.keys(on).find(k => same(on[k], a)), k = hand[0]; if (!old && !k) return; if (old) { off(old); if (k) set(k, a); hand.unshift(old); } else { set(k, a); G.sfx('star'); } show();
-          }, { color: '#f7c873', r: 1.5 }); start();
-        },
-        check: err, reset: () => { all.filter(k => on[k] && !same(on[k], at[k])).forEach(k => { off(k); hand.unshift(k); }); show(); },
-        wrong: () => { all.forEach(k => set(k, at[k])); const [a, b] = things; set(a, at[b]); set(b, at[a]); show(); },
-        solve: async fast => { for (const k of all.filter(x => !same(on[x], at[x]))) { set(k, at[k]); show(); if (!fast) { G.sfx('star'); await m.nap(700); } } },
-        ask: lv < 3 ? [T.dat, T.xa] : [T.thu, T.sua], explain: r => (r.a ? [S.dat(r.k, r.a), S.san(r.k, at[r.k])] : [S.chua(r.k), S.san(r.k, at[r.k])]), after: T.datOk });
-      m.carry(null); Object.values(mini).forEach(x => x.remove());
-    }
-
-    // ---------- bất ngờ: cây dừa là Hươu Nghêu đang chơi trốn tìm
-    let shake = true; const jig = t => { if (shake) yard.dua.g.rotation.z = Math.sin(t * 17) * .09 * (Math.sin(t * 2.2) > -.3 ? 1 : 0); }; C.W.ticks.add(jig); m.clean(() => C.W.ticks.delete(jig)); roll();
-    const dx0 = YX(at.dua[0]), dz0 = YZ(0), hx = YX(hole[0]); await m.go({ x: dx0, z: bz + 8.4 }, { say: T.lac, icon: '❓', r: 2.8 }); shake = false; C.W.ticks.delete(jig); hold(); await m.walk(dx0 + 3, bz + 9.6); P.yaw = PI + .8; m.shot({ x: dx0 + .6, z: bz + 6.4, y: 2, yaw: 0, dist: 12.5, pitch: .34 });
-    yard.dua.remove(); G.sfx('star'); const gi = yard.huou = m.prop(giraffe, dx0, 0, dz0, { sr: 1.3 }); await gi.move(dx0, 0, bz + 7, 1000, 3.6); G.sfx('pop');
-    await m.say(T.h1, 'huou'); m.shot({ x: (dx0 + hx) / 2, z: bz + 3, y: 1.4, yaw: 0, dist: 21, pitch: .55 }); gi.g.rotation.y = Math.atan2(hx - dx0, dz0 - bz - 7); const hop = t => { gi.g.rotation.z = Math.sin(t * 13) * .12; }; C.W.ticks.add(hop); m.clean(() => C.W.ticks.delete(hop)); await gi.move(hx, 0, dz0, 1700, 3.2); C.W.ticks.delete(hop); gi.g.rotation.set(0, 0, 0);
-    delete at.dua; at.huou = hole; const old = { ...at, huou: [back[0], 0] }; free();
-
-    // 3. SÂN ĐỔI, BẢN ĐỒ ĐỔI: chọn bản đồ đúng với sân bây giờ
-    {
-      const [a, b] = things, swap = { ...at, [a]: at[b], [b]: at[a] }, opts = [{ ok: true, L: at }, { L: old, k: 'huou' }, ...(L1 ? [] : [{ L: swap, k: a }])];
-      await m.choose({ key: 'doi-' + back[0] + back[1] + '-' + things.join('-'), label: 'Hươu đổi chỗ: chọn bản đồ đúng', at: { x: bx, z: bz + 14.4 }, gap: L1 ? 8 : 7, shot: { x: bx, z: bz + 5.9, y: 1, yaw: 0, dist: 25.5, pitch: .84 }, options: opts.map(o => ({ ...o, y: .2, html: yardMap(o.L, n) })),
-        ask: [T.doi, T.nao], explain: o => [S.ve(o.k, o.L[o.k]), S.san(o.k, at[o.k])], after: lv < 3 ? T.naoOk : undefined });
-    }
-
-    // 4. TỪ BẢN ĐỒ RA SÂN: cắm cờ cạnh đúng đồ vật có dấu X (mức 3: suy ra từ hai lời nhớ)
-    const goal = pick(things), F = k => [YX(at[k][0]) + 2.35, YZ(at[k][1]) + .5]; lay(at); let fl = null, pole = null, X = null; const mark = () => { X = m.prop(redX, MX(at[goal][0]) + 1.75, .2, MZ(at[goal][1]), { s: .8, shadow: false }); map.push(X); }; if (lv < 3) mark();
-    const plant = k => { fl = k; const [x, z] = F(k); if (!pole) pole = m.prop(flag, x, 0, z); else { pole.x = x; pole.z = z; pole.g.position.set(x, .14, z); } pole.g.visible = true; };
-    await m.make({ key: 'cam-' + goal + at[goal].join(''), label: lv < 3 ? `Dấu X ở cạnh ${ten(goal)}` : `Suy ra chỗ giấu: ${cho(at[goal])}`, shot: VIEW, okAt: [L1 ? 8 : 10.3, 4],
-      build: api => { for (const k of [...things, 'huou']) { const [x, z] = F(k); api.pad(x - bx, z - bz - 8, '', async s => { if (!C.auto) { await m.nap(220); if (hyp(P.x - s.x, P.z - s.z) > 1.6) return; } plant(k); G.sfx('star'); }, { pad: false, build: dirt, r: 1.4 }); } },
-      check: () => fl === goal || { k: fl }, reset: () => { fl = null; if (pole) pole.g.visible = false; }, wrong: () => plant(things.find(k => k !== goal)), solve: async fast => { if (!fast) await m.nap(500); plant(goal); },
-      ask: lv < 3 ? [T.nho, T.cam] : [S.hang(at[goal][1]), S.cot(at[goal][0]), T.cam], explain: r => [r.k ? S.co(r.k) : T.camChua, ...(lv < 3 ? [S.x(goal)] : [S.hang(at[goal][1]), S.cot(at[goal][0])])], brief: () => (lv < 3 ? [S.x(goal)] : [S.hang(at[goal][1]), S.cot(at[goal][0]), S.la(goal)]) });
-
-    // ---------- đào lên: trong rương chỉ có một tấm bản đồ nữa
-    roll(); const [gx, gz] = F(goal); hold(); await m.walk(gx + (gx > bx + 6 ? -2.2 : 2), gz + 3); P.yaw = PI; m.shot({ x: gx, z: gz + 1, y: 1.3, yaw: 0, dist: 11, pitch: .42 }); if (pole) pole.remove(); G.sfx('pop');
-    const open = async (x, z, s) => { const c = m.prop(chest, x, -1.7, z, { s, shadow: false }), l = m.prop(lid, x, -1.7 + 1.12 * s, z - .8 * s, { s, shadow: false }); await Promise.all([c.move(x, 0, z, 800), l.move(x, 1.12 * s, z - .8 * s, 800)]); await m.tween(300, u => { c.g.rotation.z = l.g.rotation.z = Math.sin(u * PI * 4) * .06; }); G.sfx('star'); await m.tween(600, u => { l.g.rotation.x = -1.45 * u; }); return [c, l]; };
-    const box1 = await open(gx, gz + .6, .72), sc = m.prop(scroll, gx, .3, gz + .6, { shadow: false }); await sc.move(gx, 1.7, gz + .9, 700, .8); m.play('cheer', 700).catch(() => {}); await m.say([T.ruong, T.hai]); free();
-
-    // 5. BẢN ĐỒ THÀNH PHỐ: lái xe tới khu có dấu X
-    const near = Object.values(C.blocks).filter(b => b !== B && Math.abs(b.at[0] - B.at[0]) < 2 && b.at[1] <= B.at[1] && b.at[1] > B.at[1] - 2), D = pick(near), dx = D.x, dz = D.z, dir = DIR[[D.at[0] - B.at[0], D.at[1] - B.at[1]]];
-    await m.ride('buggy', { say: T.xe, at: { x: bx + 5, z: bz + 20.8 } }); box1.forEach(x => x.remove()); sc.remove(); roll(); all.concat('huou').forEach(k => yard[k] && yard[k].remove());
-    const hud = m.label(`<div class="CT-c item" style="padding:6px">${cityMap(D, lv, 210)}</div>`, () => (C.view.dist > 50 ? { x: bx - 1, y: 0, z: bz + 17 } : { x: P.x - Math.cos(C.view.yaw) * 6.2, y: .6, z: P.z + Math.sin(C.view.yaw) * 6.2 }), { far: 400, ref: 20, min: .95, max: 1 });
-    {
-      const no = some(near.filter(b => b !== D), L1 ? 1 : 2), gate = b => ({ x: b.x, z: b.z + 20.6 }), tell = async (b, l, giu) => { m.shot({ x: b.x, z: b.z + 17.5, y: 1, yaw: 0, dist: 22, pitch: 1.08 }); await m.say(l); if (!giu) m.shot(null); };          // tới nơi thì nhìn từ trên cao, không vướng mái nhà
-      await m.choose({ key: 'khu-' + D.id, label: `Bản đồ thành phố: tới ${D.name}`, options: [D, ...no].map(b => ({ ok: b === D, b, at: gate(b), html: `<span style="font-size:70px">${b.icon}</span>` })), shot: { x: bx, z: bz - 1, y: 0, yaw: 0, dist: 106, pitch: 1.16 },
-        ask: [T.tp, T.lai], explain: o => tell(o.b, [S.khu(o.b), T.khongX, S.huong(dir)]), brief: o => tell(o.b, [S.khu(o.b), S.huong(dir)]), after: o => tell(o.b, T.laiOk, 1) });
-    }
-    hud.remove(); while (P.frozen) C.freeze(false); m.unride(); P.yaw = PI; m.shot(null); if (teacher) Object.assign(teacher, { to: null, x: dx - 10.4, z: dz + 11.6, yaw: PI / 2 });
-
-    // 6. (mức 2, 3) ĐI THEO ĐƯỜNG CHẤM: đồ vật nằm trên đường, gặp gì trước thì tới đó trước; đường không gấp dưới 40 độ và không sượt qua vật khác
-    if (!L1) {
-      const len = lv + 1, ks = some(K7, len + 1), spot = [-1, 0, 1].flatMap(c => [0, 1].map(r => [c * 4.3, r * 2.9 - 1.45])), S0 = [-7.1, 1.3], E0 = [7.1, -1.2]; let way = null, pos = null;
-      const seg = (p, a, b) => { const ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ux + (p[1] - a[1]) * uz) / (ux * ux + uz * uz))); return hyp(p[0] - a[0] - ux * t, p[1] - a[1] - uz * t); }, gap = (a, b, c) => ((a[0] - b[0]) * (c[0] - b[0]) + (a[1] - b[1]) * (c[1] - b[1])) / hyp(a[0] - b[0], a[1] - b[1]) / hyp(c[0] - b[0], c[1] - b[1]), side = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])), hit = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
-      for (let t = 0; t < 4000 && !way; t++) { const q = some(spot, len + 1), w = [S0, ...q.slice(0, len), E0]; let ok = true; for (let i = 0; i < w.length - 1 && ok; i++) { for (const p of [...q, S0, E0]) if (p !== w[i] && p !== w[i + 1] && seg(p, w[i], w[i + 1]) < 1.7) ok = false; if (i && gap(w[i - 1], w[i], w[i + 1]) > .766) ok = false; for (let j = i + 2; j < w.length - 1; j++) if (hit(w[i], w[i + 1], w[j], w[j + 1])) ok = false; } if (ok) { way = w; pos = q; } }
-      const cz = dz + 9, dots = p => { for (let i = 0; i < way.length - 1; i++) { const a = way[i], b = way[i + 1], l = hyp(b[0] - a[0], b[1] - a[1]), k = Math.round(l / .52); for (let j = 1; j < k; j++) { const d = j / k * l; if (d < .85 && i || l - d < .85) continue; p.disc(a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k, .17, RED, .16, { seg: 10 }); } } };
-      const big = [m.prop(sheet(16.6, 6), dx, .1, cz, { shadow: false }), m.prop(dots, dx, .1, cz, { shadow: false }), m.prop(flag, dx + S0[0], .16, cz + S0[1], { s: .5, shadow: false }), m.prop(redX, dx + E0[0], .18, cz + E0[1], { s: .75, shadow: false }), ...ks.map((k, i) => m.prop(solid(k), dx + pos[i][0], .16, cz + pos[i][1], { s: .5, shadow: false }))];
-      await m.go({ x: dx, z: dz + 12.6 }, { icon: '🗺️' });
-      await m.order({ key: 'duong-' + ks.slice(0, len).join('-'), label: 'Theo đường chấm: ' + ks.slice(0, len).map(ten).join(', '), at: { x: dx, z: dz + 7 }, gap: lv === 3 ? 4.7 : 5.4, items: ks.map((k, i) => ({ k, ...(i < len ? { pos: i } : {}), build: p => p.at(0, .1, -.6, 0, solid(k), .8) })), shot: { x: dx, z: dz + 5.2, y: 1, yaw: 0, dist: 23.5, pitch: .8 }, lift: false,
-        ask: [T.duong, T.duong2], explain: o => [o.pos == null ? S.ngoai(o.k) : S.chuaToi(o.k), T.lan], brief: (o, p) => [o.pos == null ? S.ngoai(o.k) : S.chuaToi(o.k), S.ke(ks[p])], placed: o => m.say(S.toi(o.k)) });
-      big.forEach(x => x.remove());
-    }
-
-    // ---------- kho báu: con diều voi, và chú hươu bay
-    const cx = dx + 1, cz = dz + 5, xx = m.prop(redX, cx, .05, cz, { s: 1.3, shadow: false }), palm = m.prop(solid('dua'), cx + 4, 0, cz - .4, { sr: 1.2, s: 1.1 });
-    await m.go({ x: cx, z: cz + 2.4 }, { say: L1 ? T.x : T.duongOk, icon: '❌', r: 2.6 }); hold(); if (teacher) m.npcTo('nschool', cx - 5.2, cz + 1.4, 7).then(() => { teacher.yaw = PI / 4; }).catch(() => {}); await m.walk(cx - 2.4, cz + 3.4); P.yaw = PI - .6; m.shot({ x: cx + 1, z: cz + .5, y: 2, yaw: 0, dist: 13, pitch: .3 });
-    const wob = m.say(T.quen); wob.catch(() => {}); await m.tween(1300, u => { palm.g.rotation.z = Math.sin(u * 30) * .1; }); await wob; palm.remove(); G.sfx('star'); const g2 = m.prop(giraffe, cx + 4, 0, cz - .4, { s: 1.1 }); await m.tween(500, u => { g2.g.position.y = .14 + Math.sin(u * PI) * 1.2; }); await m.say(T.h3, 'huou');
-    free(); await m.go({ x: cx, z: cz + 2.2 }, { say: T.mo, icon: '🎁', r: 2.2 }); hold(); m.shot({ x: cx + 1, z: cz + .5, y: 2.6, yaw: 0, dist: 14, pitch: .28 }); m.walk(cx - 2.4, cz + 3.4).then(() => { P.yaw = PI - .6; }).catch(() => {}); xx.remove(); await open(cx, cz, 1); const kt = m.prop(kite, cx, .6, cz, { s: .5, shadow: false }); G.sfx('win'); m.shot({ x: cx + 1, z: cz + .5, y: 5.2, yaw: 0, dist: 19, pitch: .14 }); await Promise.all([m.say(T.dieu), kt.move(cx + .4, 6.4, cz + .2, 1600), m.tween(1500, u => kt.g.scale.setScalar(.5 + .55 * u))]);
-    // hươu ngậm dây, bị diều kéo bay lên: gộp hươu, dây, diều thành một vật cho dây luôn dính
-    kt.remove(); g2.remove(); const wx = cx + 3.6, fly = m.prop(p => { p.at(0, 0, 0, 0, q => giraffe(q, .5), 1.1); const a = [0, 3.1, 1.3], b = [-3.1, 5.9, .4], v = [b[0] - a[0], b[1] - a[1]], l = hyp(...v); p.cyl(a[0], a[1], a[2] - .35, .045, l, '#ffffff', { seg: 5, rz: Math.atan2(-v[0], v[1]), flat: 1 }); }, wx, 0, cz - .2), k2 = m.prop(kite, wx - 3.1, 6.2, cz + .2, { s: 1.05, shadow: false });
-    const t0 = C.now, sway = t => { fly.g.rotation.z = Math.sin((t - t0) * 3) * .07; k2.g.rotation.z = Math.sin((t - t0) * 2) * .1; }; C.W.ticks.add(sway); m.clean(() => C.W.ticks.delete(sway)); m.shot({ x: cx + 1, z: cz + .5, y: 6.9, yaw: 0, dist: 22.5, pitch: .08 });
-    await Promise.all([m.say(T.h4, 'huou'), fly.move(wx, 2.3, cz - .2, 1900), k2.move(wx - 3.1, 8.5, cz + .2, 1900)]);
-    G.sfx('win'); if (teacher) teacher.anim = 'cheer'; m.play('cheer', 2200).catch(() => {}); const col = [RED, '#ffd23f', '#57c46a', '#3fa9f5', '#a477e8', '#ff9f43'];
-    range(10).forEach(i => { const x = cx - 7 + i * 1.75, t = m.prop(p => { p.ball(0, 0, 0, .36, col[i % 6], { seg: 9, sy: 1.2 }); p.cyl(0, -1.2, 0, .02, .85, '#ffffff', { seg: 4 }); }, x, .6, cz - 1.6, { shadow: false }); t.move(x, 5 + (i * 7 % 5) * 1.1, cz - 2.2, 1900 + i * 110).catch(() => {}); });
-    await Promise.all([m.nap(1400), fly.move(wx, 3.1, cz - .2, 1400), k2.move(wx - 3.1, 9.3, cz + .2, 1400)]);
-  }
-
-  // ---------- mọi câu có thể đọc
-  const lines = () => {
-    const o = Object.values(T), ô = [0, 1].flatMap(r => [-1, 0, 1].map(c => [c, r]));
-    for (const k of K7) { o.push(S.khong(k), S.nay(k), S.that(k), S.co(k), S.x(k), S.la(k), S.toi(k), S.chuaToi(k), S.ngoai(k), S.ke(k)); }
-    for (const k of [...K7, 'dua']) { o.push(S.chua(k)); for (const a of ô) o.push(S.dat(k, a), S.san(k, a)); } for (const k of [...K7, 'huou']) for (const a of ô) o.push(S.ve(k, a), S.san(k, a)); o.push(S.co('huou'));
-    for (const r of [0, 1]) o.push(S.hang(r)); for (const c of [-1, 0, 1]) o.push(S.cot(c));
-    const B = C.blocks.school; for (const b of Object.values(C.blocks)) if (b !== B && Math.abs(b.at[0] - B.at[0]) < 2 && b.at[1] <= B.at[1] && b.at[1] > B.at[1] - 2) o.push(S.khu(b)); for (const d of Object.values(DIR)) o.push(S.huong(d));
-    return [...new Set(o)];
-  };
-
-  C.mission({ id: 'vebando', kid: 'bum', area: 've', skill: 've.quansat', title: 'Hoạ sĩ bản đồ và cây dừa biết đi', icon: '🗺️', giver: 'nschool', levels: 3, total: [5, 6, 6], story, end, steps, lines });
 })();
 

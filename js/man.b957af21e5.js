@@ -761,7 +761,17 @@ $('#pKid').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('#pPair').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.pairFix = b.dataset.v !== 'auto'; if (S.pairFix) S.pair = b.dataset.v; G.save(); openParent(); };
 $('#pWait').onclick = e => { const b = e.target.closest('button'); if (!b) return; G.WAIT_ON = b.dataset.v === '1'; G.LS.set('wait', G.WAIT_ON); openParent(); };
 $('#pPhotoDel').onclick = () => { S.look.faceImg = null; G.save(); drawSplash(); };
-$('#pReset').onclick = () => { pBack = null; S.keys = []; S.stars = 0; trial3.clear(); flown3 = false; lastSpot3 = null; G.save(); G.LS.set('seenStory', false); G.LS.set('rescued', false); lastSpot = null; $('#parent').classList.remove('on'); drawSplash(); show('splash'); };
+// xem lại phim: giữ mảnh tranh, hình dán đã có; chơi lại truyện: chỉ xoá sổ truyện của bé đang chọn
+const truyen = lai => () => {
+  const K = G.KID === 'bean' ? 'city_mina' : 'city_tranh'; pNames(); pBack = null; G.sfx('tap');
+  G.LS.set(K, lai ? {} : Object.assign({}, G.LS.get(K, {}), { phim: false })); G.LS.set('seenStory', true);
+  $('#parent').classList.remove('on'); drawSplash(); if (G.CITY && G.CITY.on) G.CITY.stop(); chooseKid(); document.querySelector(`#splash .kid[data-kid=${G.KID}]`).click();
+};
+$('#pPhim').onclick = truyen(false); $('#pTruyen').onclick = truyen(true);
+let hoiXoa = 0;
+$('#pReset').onclick = () => {
+  if (Date.now() - hoiXoa > 5000) { hoiXoa = Date.now(); $('#pReset').textContent = `Chạm lần nữa: xoá hết sao của ${S.heroName}`; setTimeout(() => { $('#pReset').textContent = `${S.heroName} chơi lại từ đầu`; }, 5000); return; }
+  hoiXoa = 0; G.LS.set(G.KID === 'bean' ? 'city_mina' : 'city_tranh', {}); pBack = null; S.keys = []; S.stars = 0; trial3.clear(); flown3 = false; lastSpot3 = null; G.save(); G.LS.set('seenStory', false); G.LS.set('rescued', false); lastSpot = null; $('#parent').classList.remove('on'); drawSplash(); show('splash'); };
 $('#pClose').onclick = () => {
   pNames(); if (pBack) G.setKid(pBack); pBack = null;
   $('#parent').classList.remove('on'); drawSplash();

@@ -697,6 +697,7 @@
   const REP = { 1: 'mèo', 2: 'cá', 3: 'thỏ', 4: 'mũ', 5: 'vịt' }, KIN = { 1: ['gà', 'rùa', 'bò', 'nhà', 'đèn'], 2: ['bóng', 'lá', 'kéo', 'gấu', 'chó'], 3: ['hổ', 'khỉ', 'cửa', 'cẩu'], 4: ['sữa', 'đĩa', 'mũi', 'muỗi'], 5: ['kẹo', 'bọ', 'lợn', 'nhện'] };
   // nơi treo biển thật trong phố. r: câu đố, dùng khi nhựa che dấu
   const AT = { ga: ['train', 'Nơi này có tàu hỏa đón khách.'], gà: ['farm', 'Con này gáy ò ó o.'], voi: ['zoo', 'Con này rất to, tai như cái quạt.'], vòi: ['fire', 'Thứ này phun nước dập lửa.'], sao: ['space', 'Thứ này lấp lánh trên trời đêm.'], sáo: ['music', 'Thứ này thổi lên nghe rất hay.'], cá: ['aqua', 'Con này bơi dưới nước.'], cà: ['market', 'Quả này màu tím, nấu ăn ngon.'] };
+  const doc = w => (w === 'sáo' ? 'Cây sáo trúc.' : w);      // tiếng “sáo” đọc một mình nghe không rõ
   const PAIR = [['ga', 'gà'], ['voi', 'vòi'], ['sao', 'sáo'], ['cá', 'cà']];
   const ANI2 = [['bò', 'bó'], ['cá', 'cà'], ['muỗi', 'muối'], ['voi', 'vòi'], ['gà', 'ga'], ['cò', 'cỏ'], ['hổ', 'hồ'], ['sứa', 'sữa']], ANI3 = { 1: { ok: ['bò', 'gà', 'cò', 'mèo', 'rùa'], tone: ['cá', 'thỏ', 'voi', 'hổ', 'vịt'], thing: ['cầu', 'vòi', 'dừa', 'cà', 'nhà'] }, 2: { ok: ['cá', 'gấu', 'chó', 'cáo', 'sứa'], tone: ['bò', 'thỏ', 'voi', 'hổ', 'vịt'], thing: ['bó', 'kéo', 'muối', 'dứa', 'táo'] } };
   const KIN3 = { hồ: ['mèo', 'gà', 'rùa'], hố: ['cá', 'lá', 'bóng'], hổ: ['thỏ', 'khỉ', 'cửa'] };                              // mức 3: chỗ giấu cùng dấu với tiếng nào
@@ -865,7 +866,7 @@
         for (const w of places) { const b = C.blocks[AT[w][0]]; if (w === 'cà') m.prop(eggs, b.x + 6.4, 0, b.z + 2); m.prop(p => { for (const x of [-1.5, 1.5]) p.cyl(x, 0, 0, .15, 3.4, '#8a5a34', { seg: 7 }); p.box(0, 3.25, 0, 3.5, .18, .2, '#8a5a34'); }, b.x - 5, 0, b.z + 2.4); }
         const lab = w => (lv === 1 ? `<span style="font-size:58px">${face(w, 80)}</span>` : lv === 2 ? pic(w, 104) : `<span style="font-size:80px">${ink(w)}</span>`);
         await m.sort({ key: 'treo-' + places.map(slug).sort().join('-'), label: 'Treo biển: ' + jobs.join(', ') + ' (' + places.join(', ') + ')', bins: places.map(w => ({ id: w, w, at: AT[w][0], y: 5.2, html: lab(w) })), items: jobs.map(w => ({ bin: w, w, build: p => p.at(0, -.6, 0, 0, q => { q.box(0, 0, 0, 2.6, 1.5, .16, '#d9a866'); q.box(0, .1, .07, 2.4, 1.3, .05, '#fff3d6'); q.sign(0, .16, .14, lv === 3 ? bare(w) : w, { w: 2.2, h: 1.15, bg: 'none', fg: INK, board: false }); if (lv === 3) drip(q, -.1, 1.25, .2, .9); }) })),
-          ask: async again => { if (!again) { if (lv > 1) await m.say(P.post); for (const w of places) { const b = C.blocks[AT[w][0]]; m.shot({ x: b.x, z: b.z + 1, y: 4, yaw: 0, dist: 32, pitch: .42 }); await m.nap(700); await m.say(w); await m.nap(250); } m.shot(null); } await m.say(lv === 3 ? P.trip3 : P.trip); }, show: it => m.say(lv === 3 ? AT[it.w][1] : it.w),
+          ask: async again => { if (!again) { if (lv > 1) await m.say(P.post); for (const w of places) { const b = C.blocks[AT[w][0]]; m.shot({ x: b.x, z: b.z + 1, y: 4, yaw: 0, dist: 32, pitch: .42 }); await m.nap(700); await m.say(doc(w)); await m.nap(250); } m.shot(null); } await m.say(lv === 3 ? P.trip3 : P.trip); }, show: it => m.say(lv === 3 ? AT[it.w][1] : doc(it.w)),
           explain: (it, b) => m.say(lv === 3 ? [L.place(b.w), AT[it.w][1]] : [L.place(b.w), L.tone(it.w)]), brief: it => m.say(sp(it.w)),
           placed: async it => {
             const b = C.blocks[AT[it.w][0]], lbs = W0.pads.map(s => s.lab), who = W0.npcs.find(k => k.def.block === AT[it.w][0]); restore(who); put(b.x + 4.2, b.z + 2.2); lbs.forEach(l => { l.hide = true; }); m.shot({ x: b.x - 1.2, z: b.z + 4, y: 2.4, yaw: 0, dist: 14, pitch: .3 }); const s = m.prop(p => { p.box(0, 0, 0, 3, 1.7, .18, '#d9a866'); p.box(0, .1, .08, 2.8, 1.5, .05, '#fff3d6'); p.sign(0, .18, .15, it.w, { w: 2.6, h: 1.35, bg: 'none', fg: tone(it.w) ? COL[tone(it.w)] : INK, board: false }); }, b.x - 5, 7, b.z + 2.5, { shadow: false });
@@ -921,7 +922,7 @@
     lines: () => {
       const u = (...l) => [...new Set(l.flat(3))], need = u(FAM.map(f => f.slice(0, 3)), SENT.map(z => z.map(x => x[0])), HO), kin = u(Object.values(KIN), Object.values(REP)), ani = u(Object.values(ANI3).map(q => [q.ok, q.tone])), all = u(Object.keys(W), FAM, SENT), put = Object.keys(AT);
       return u(Object.values(P), THX, SENT.map(sent), [1, 2, 3, 4, 5].map(t => [mark(t), L.callT(t)]), [1, 2].map(t => [L.col3(t), L.needT(t)]), all, u(need, kin, ani, put, ANI2, ANI3[1].thing, ANI3[2].thing, Object.values(KIN3)).map(sp), u(FAM, SENT, HO, kin, ani, put, Object.values(KIN3)).map(L.tone), need.map(L.need),
-        u(FAM.map(f => f.slice(0, 3))).map(L.spot), u(ANI2.map(p => p[1]), ANI3[1].thing, ANI3[2].thing).map(L.thing), put.map(w => [L.place(w), AT[w][1]]), HO.map(w => L.also(w, tone(w))));
+        u(FAM.map(f => f.slice(0, 3))).map(L.spot), u(ANI2.map(p => p[1]), ANI3[1].thing, ANI3[2].thing).map(L.thing), put.map(w => [L.place(w), AT[w][1]]), HO.map(w => L.also(w, tone(w))), doc('sáo'));
     } });
   KB.k2 = { W, FAM, SENT, KIN, REP, AT, PAIR, ANI2, ANI3, KIN3, HO, P, L, tone, bare, seat, sp, ink, isAni, THX };       // cho máy kiểm kho câu
 })();

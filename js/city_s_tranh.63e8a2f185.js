@@ -1,3 +1,148 @@
+// ===== Cốt truyện chính của Bum: Bức Tranh Thần. Miu kẹt trong tranh, sáu mảnh tranh bay khắp phố, mỗi chương tìm được một mảnh =====
+// Chương là một chuỗi nhiệm vụ có sẵn (C.CHUONG). Khung (city_2play.js) hỏi C.chinh() để biết nhiệm vụ chính đang chờ và đánh dấu 🧩 cho người giao.
+// Lưu city_tranh { n: số mảnh, b: bước trong chương, phim: đã xem phim mở đầu, cho: mảnh vừa tìm được mà chưa gắn }. Chỉ Bum có truyện này.
+(function () {
+  const G = window.G, C = G.CITY, W = C.W, P = C.player, PI = Math.PI, KEY = 'city_tranh', INK = '#2b2140';
+  const CH = (C.CHUONG = [
+    { id: 'thamtul', icon: '🕵️', ten: 'Vụ án chiếc mũ', chuoi: ['thamtul1', 'thamtul2', 'thamtul3', 'thamtul4'], goi: 'Tượng gấu bị mất mũ rồi. Con tới giúp bác Thị Trưởng nhé!', mieu: 'Tớ thấy trời xanh rồi! Cảm ơn cậu nhé!' },
+    { id: 'khobau', icon: '🗺️', ten: 'Bản đồ kho báu', chuoi: ['khobau1', 'khobau2', 'khobau3', 'khobau4'], goi: 'Mảnh thứ hai nằm trong một cái rương. Con đi tìm bản đồ nhé!', mieu: 'Tớ thấy cầu vồng rồi! Đẹp quá!' },
+    { id: 'thuy', icon: '🩺', ten: 'Đội cứu hộ thú', chuoi: ['thuy1', 'thuy2', 'thuy3', 'thuy4'], goi: 'Các bạn thú đang cần bác sĩ nhí. Biết đâu có mảnh tranh ở đó!', mieu: 'Tớ thò được một tay ra rồi này!' },
+    { id: 'tramvutru', icon: '🚀', ten: 'Trạm Sao Mai', chuoi: ['tramvutru1', 'tramvutru2', 'tramvutru3', 'tramvutru4'], goi: 'Có một mảnh bay tít lên trời. Con làm phi hành gia nhé!', mieu: 'Tớ nhìn thấy cậu rồi! Tớ vẫy tay đây!' },
+    { id: 'lehoi', icon: '🏮', ten: 'Lễ hội Ngàn Đèn', chuoi: ['lehoi1', 'lehoi2', 'lehoi3', 'lehoi4'], goi: 'Phố mình sắp có lễ hội đèn. Mảnh tranh đang lấp lánh ở đó!', mieu: 'Chỉ còn một mảnh nữa thôi!' },
+    { id: 'may', icon: '🏰', ten: 'Lâu đài trên mây', chuoi: ['tranh6'], goi: 'Năm mảnh rồi! Mảnh cuối cùng ở tít trên mây.', mieu: 'Đủ sáu mảnh rồi! Tớ ra đây!' },
+  ]);
+  const SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu'], THU = ['', 'nhất', 'hai', 'ba', 'tư', 'năm', 'sáu'], MAU = ['#ff8fab', '#ffd23f', '#7ed9a0', '#7fd0ff', '#c9a6ff', '#ffb070'];
+  const L = (h, s, f) => ({
+    choi: `${h}, ${s} và ${f} chơi trốn tìm ở Quảng Trường!`, tron: `${f} trốn vào Bức Tranh Thần. Suỵt, đừng nói ai nhé!`, may: 'Ơ, Quái Mây bay tới kìa!', hat: 'Quái Mây hắt xì một cái thật to!', vo: 'Ôi! Bức tranh vỡ thành sáu mảnh, bay khắp phố rồi!',
+    ket: `${h} ơi, tớ kẹt trong tranh rồi!`, du: 'Cậu tìm đủ sáu mảnh thì tớ ra được!', loi: 'Tớ lỡ hắt xì thôi mà! Tớ xin lỗi!', di: 'Con đi tìm mảnh đầu tiên nhé. Đi theo dấu mảnh ghép!', om: `${f} ra khỏi tranh rồi! ${h} và ${s} giỏi quá!`, ban: 'Quái Mây ơi, mình chơi cùng nhau nhé!', may2: 'Tớ vui quá! Lần sau tớ sẽ che miệng khi hắt xì!', het: 'Sáu mảnh tranh đủ cả rồi. Phố mình vui quá!',
+  });
+  const manh = n => `Mảnh tranh thứ ${THU[n]} đây rồi!`, co = n => (n ? `Con đã tìm được ${SO[n]} mảnh rồi.` : 'Bức tranh còn thiếu cả sáu mảnh.');
+  const ten = () => [G.state.heroName, G.state.sibName, G.state.friendName || 'Miu'];
+
+  // ---------- sổ truyện
+  const so = v => (Number.isInteger(v) && v >= 0 ? v : 0), doc = () => { const o = G.LS.get(KEY, {}) || {}; return { n: Math.min(CH.length, so(o.n)), b: Math.min(3, so(o.b)), phim: !!o.phim, cho: !!o.cho }; }, ghi = o => G.LS.set(KEY, o);
+  const nv = id => C.missions.find(d => d.id === id);
+  C.chinh = () => { if (G.KID === 'bean') return (C.chinhBe && C.chinhBe()) || null; if (!C.missions) return null; const o = doc(), c = CH[o.n]; return !o.phim || o.cho || !c ? null : nv(c.chuoi[o.b]) || null; };
+
+  // ---------- bức tranh ở quảng trường: khung gỗ, bên trong là đồng cỏ có Miu, ngoài phủ sáu ô sương; mỗi mảnh gắn vào thì một ô sương tan
+  const X = 5.8, Z = -2.9, RW = 3.9, RH = 3.3, Y0 = .85, o3 = i => ({ x: (i % 3 - 1) * RW / 3, y: Y0 + RH * (i < 3 ? .75 : .25) }), THUTU = [2, 3, 0, 5, 1, 4];      // ô có mặt Miu mở sau cùng
+  const gach = (p, i) => { const c = MAU[i]; p.soft(0, -.75, 0, 1.16, 1.5, .16, c, { b: .05 }); p.ball(.66, .1, 0, .24, c, { seg: 8, sz: .34 }); p.ball(.1, .82, 0, .24, c, { seg: 8, sz: .34 }); p.ball(0, .05, .06, .34, '#fffaf0', { seg: 5, sz: .3, flat: 1 }); p.ball(0, .05, .1, .22, '#ffd23f', { seg: 5, sz: .4, flat: 1 }); };
+  let T = null, mieu = null, suong = [], lac = 0, tranhG = null, o6 = null;
+  C.toy({
+    id: 'tranhthan', block: 'plaza', at: [X, Z], icon: '🧩', name: 'Bức Tranh Thần', r: 3.6, kid: 'bum',
+    lines: (h, s) => { const l = L(h || G.state.heroName, s || G.state.sibName, G.state.friendName || 'Miu'); return [...Object.values(l), ...CH.flatMap(c => [c.goi, c.mieu]), ...[0, 1, 2, 3, 4, 5, 6].map(co), ...[1, 2, 3, 4, 5, 6].map(manh)]; },
+    build(p) {
+      const g = '#c98a4b', d = '#a86f3d', w = RW / 2, y = Y0;
+      p.cyl(0, 0, 0, 2.5, .2, d, { seg: 16 }); for (const s of [-1, 1]) { p.box(s * (w - .3), .1, -.5, .3, y + 1.4, .3, d); p.box(s * (w + .2), y - .3, 0, .4, RH + .6, .5, g); p.ball(s * (w + .2), y + RH + .35, .05, .34, '#ffd23f', { seg: 9 }); p.ball(s * (w + .2), y - .3, .05, .3, '#ffd23f', { seg: 9 }); }
+      p.box(0, y - .35, 0, RW + .5, .35, .6, g); p.box(0, y + RH, 0, RW + .5, .35, .6, g); p.ball(0, y + RH + .42, .05, .42, '#ff8fab', { seg: 9 }); for (const s of [-1, 1]) p.ball(s * .62, y + RH + .36, .05, .28, '#fff3d6', { seg: 8 });
+      // đồng cỏ trong tranh
+      p.box(0, y - .3, -1.1, RW + 1.1, RH + .55, .08, '#a9e2ff', { flat: 1 }); for (const s of [-1, 1]) p.box(s * (w + .32), y - .3, -.62, .08, RH + .55, 1, '#a9e2ff', { flat: 1 }); p.box(0, y - .06, -.55, RW + .5, .1, 1.1, '#8fd676', { flat: 1 }); p.ball(-1.1, y + .1, -.95, .85, '#79c463', { seg: 10, sz: .2, sy: .8, flat: 1 }); p.ball(1.2, y, -.98, 1, '#a3da8a', { seg: 10, sz: .16, sy: .8, flat: 1 });
+      [['#ff7a8a', 1.5], ['#ffd23f', 1.32], ['#7ed9a0', 1.14], ['#7fb8ff', .96]].forEach(([c, r], i) => p.ring(.2, y + 1.1, -1.03 + i * .012, r, .09, c, { seg: 16, flat: 1 })); p.ball(1.4, y + 2.75, -.98, .34, '#ffe066', { seg: 10, sz: .2, flat: 1 });
+      for (const [x, k] of [[-1.5, '#ff8fab'], [-1.1, '#ffffff'], [1.05, '#ffd23f'], [1.6, '#ff8fab']]) p.ball(x, y + .16, -.3, .11, k, { seg: 6 });
+      p.solid(0, -.2, RW + .9, 1.6);
+    },
+    async run(m) {
+      const o = doc(), l = L(...ten()); if (!o.phim) return phim(m); if (o.cho) return gan(m);
+      m.freeze(true); m.shot({ x: X, z: Z, y: 2.6, yaw: .12, dist: 9, pitch: .1 }); C.pal.spot = { x: X + 2.2, z: Z + 3 }; await m.walk(X - 1.6, Z + 3); P.yaw = 2.7; vay(true); await m.say(co(o.n), '🧩'); await m.say(CH[o.n] ? CH[o.n].goi : l.het, '🧩'); vay(false); const d = C.chinh(), n = d && C.who(d.giver); if (n) setTimeout(() => { if (!C.busy && C.on) C.trailTo(n); }, 50);
+    },
+  });
+  const cho = () => { if (!mieu) return; const o = doc(), ra = o.phim && !o.cho && o.n >= 6, A = mieu.a.root; A.rotation.y = 0; if (ra) A.position.set(-3.1, 0, 1.3); else A.position.set(0, Y0, -.5); mieu.dang = ra ? 'wave' : 'idle'; };         // chỗ đứng của Miu: trong tranh, hoặc cạnh tranh khi đã được cứu
+  const vay = v => { if (mieu) mieu.dang = v ? 'wave' : 'idle'; };
+  function ve() {                                                                          // Miu và sáu ô sương, dựng một lần
+    if (mieu || !window.KID3D || !W.ticks) return; T = window.THREE; const b = C.blocks.plaza; if (!b) return; tranhG = new T.Group(); tranhG.position.set(b.x + X, .14, b.z + Z); C.scene.add(tranhG);
+    const a = KID3D.actor({ kind: 'friend' }); mieu = { a, dang: 'idle', nha: { x: 0, y: Y0, z: -.5 } }; a.root.scale.setScalar(2.45 / (a.height || 2.2) * .98); a.root.position.set(0, Y0, -.5); tranhG.add(a.root);
+    const v = document.createElement('canvas'); v.width = v.height = 128; const x = v.getContext('2d'); x.fillStyle = '#b9aee6'; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 26; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,.28)' : 'rgba(126,108,196,.25)'; x.beginPath(); x.arc((i * 47) % 128, (i * 71) % 128, 12 + (i * 13) % 22, 0, 7); x.fill(); } x.strokeStyle = '#fffaf0'; x.lineWidth = 5; x.strokeRect(2, 2, 124, 124); x.fillStyle = '#fffaf0'; x.font = '900 62px sans-serif'; x.textAlign = 'center'; x.fillText('?', 64, 86);
+    const t = new T.CanvasTexture(v); t.colorSpace = T.SRGBColorSpace; o6 = new T.PlaneGeometry(RW / 3, RH / 2);
+    suong = [0, 1, 2, 3, 4, 5].map(i => { const q = new T.Mesh(o6, new T.MeshBasicMaterial({ map: t, transparent: true, opacity: .8, depthWrite: false })), c = o3(i); q.position.set(c.x, c.y, .1); q.renderOrder = 3; tranhG.add(q); return q; }); phu(doc());
+  }
+  const phu = o => { const n = o.phim ? o.n - (o.cho ? 1 : 0) : 6; suong.forEach((q, i) => { q.visible = THUTU.indexOf(i) >= n; q.material.opacity = .8; }); };
+
+  // ---------- Quái Mây trong phim: đám mây tím nhạt, xoáy tóc, má hồng
+  const may = (p, vui) => p.part(0, 0, 0, q => {
+    const c = vui === 1 ? '#fff0f6' : '#d9d3f5', d = vui === 1 ? '#ffc9dd' : '#b9aee6'; for (const [x, y, z, r] of [[0, .1, 0, 1.15], [-1, -.1, 0, .8], [1, -.1, 0, .8], [-.55, .75, -.1, .72], [.55, .8, -.1, .78]]) q.ball(x, y, z, r, c, { seg: 12, sy: .9 }); for (const [x, r] of [[-.95, .5], [-.3, .6], [.4, .58], [1, .48]]) q.ball(x, -.62, 0, r, d, { seg: 9, sy: .75 });
+    q.ring(.15, 1.72, 0, .3, .12, c, { seg: 12 }); for (const s of [-1, 1]) { q.ball(s * .4, .42, .98, .27, '#ffffff', { seg: 10, sz: .5 }); q.ball(s * .36, .4, 1.1, .14, INK, { seg: 8, sz: .5 }); q.ball(s * .33, .46, 1.17, .05, '#ffffff', { seg: 5 }); q.ball(s * .78, .02, .92, .19, '#ff9fc0', { seg: 7, sz: .4, sy: .7 }); q.ball(s * 1.75, -.05, .35, .28, c, { seg: 8 }); }
+    for (let i = -2; i <= 2; i++) q.ball(i * .1, -.1 + i * i * .02, 1.14, .07, INK, { seg: 6 });
+  }, (g, t) => { g.position.y = Math.sin(t * 2.1) * .16; g.rotation.z = Math.sin(t * 1.4) * .06; });
+
+  // ---------- khung phim: hai dải đen, nút bỏ qua ⏭. Bấm bỏ qua thì ném 'bo', người gọi dọn về cảnh cuối
+  const CSS = `.TT{position:absolute;inset:0;z-index:58;pointer-events:none}.TT:before,.TT:after{content:"";position:absolute;left:0;right:0;height:64px;background:${INK};animation:TT-v .5s both}.TT:before{top:0}.TT:after{bottom:0;animation-name:TT-w}@keyframes TT-v{from{transform:translateY(-100%)}}@keyframes TT-w{from{transform:translateY(100%)}}
+.TT button{position:absolute;right:26px;top:80px;width:96px;height:96px;border-radius:50%;background:#fffaf0;border:5px solid ${INK};box-shadow:0 6px 0 rgba(43,33,64,.35);font-size:46px;z-index:2;pointer-events:auto;padding:0;color:${INK}}
+.CT-phim .CT-map,.CT-phim .CT-star,.CT-phim .CT-home,.CT-phim .CT-hud,.CT-phim .CT-labs,.CT-phim .CT-act,.CT-phim .TT-n,.CT-phim .CT-ear{visibility:hidden}.CT-phim .CT-say{bottom:78px;z-index:60}
+.TT-c{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:57;pointer-events:none;background:#fffaf0;border:6px solid ${INK};border-radius:36px;padding:12px 34px 14px 24px;display:grid;grid-template-columns:auto auto;gap:0 20px;align-items:center;font-size:27px;font-weight:800;color:${INK};line-height:1.2;box-shadow:0 10px 0 rgba(43,33,64,.3);animation:TT-t .5s cubic-bezier(.3,1.6,.6,1) both;white-space:nowrap}.TT-c b{font-size:74px;line-height:1}.TT-c u{text-decoration:none;font-size:42px;font-weight:900}.TT-c p{grid-column:1/3;margin:6px 0 0;display:flex;gap:12px;justify-content:center}.TT-c i{width:22px;height:22px;border-radius:50%;border:4px solid ${INK};background:#fff;box-sizing:border-box}.TT-c .x{background:#7ed957}.TT-c .o{background:#ffd23f}.TT-c.out{opacity:0;transition:opacity .5s}@keyframes TT-t{from{transform:translateX(-50%) scale(.4);opacity:0}}
+.TT-n{position:absolute;right:204px;top:86px;z-index:28;background:#fffaf0;border:5px solid ${INK};border-radius:40px;padding:2px 16px;font-size:27px;font-weight:900;pointer-events:none}@media(max-height:700px){.TT-n{right:158px;top:66px;font-size:21px;border-width:4px}}`;
+  let chip = null;
+  const kieu = () => { if (chip) return; const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); chip = G.el('div', 'TT-n'); C.el.appendChild(chip); };
+  const dem = () => { kieu(); const o = doc(); chip.hidden = G.KID !== 'bum' || !o.phim; chip.textContent = `🧩 ${o.n - (o.cho ? 1 : 0)}/6`; };
+  async function chieu(m, f) {
+    kieu(); let bo = null; const cat = new Promise((_, rej) => { bo = () => rej('bo'); }); cat.catch(() => {}); const b = G.el('div', 'TT'), nut = G.el('button', '', '⏭'); nut.setAttribute('aria-label', 'Bỏ qua phim'); b.appendChild(nut); C.el.appendChild(b); C.el.classList.add('CT-phim'); const t0 = performance.now(); nut.onclick = () => { if (performance.now() - t0 < 700) return; G.sfx('tap'); bo(); };
+    const don = () => { b.remove(); C.el.classList.remove('CT-phim'); }; m.clean(don); let het = false; const qua = p => { p.catch(() => {}); const r = Promise.race([p, cat]).then(v => { if (het) throw 'bo'; return v; }); r.catch(() => {}); return r; };
+    const k = { say: (t, w) => qua(m.say(t, w)), nap: ms => qua(m.nap(ms)), tween: (ms, g) => qua(m.tween(ms, u => { if (!het) g(u); })), walk: (x, z) => qua(m.walk(x, z)), qua };
+    try { await f(k); } catch (e) { if (e !== 'bo') throw e; G.stop(); } finally { het = true; don(); }
+  }
+  const loe = c => { const s = G.el('div'); s.style.cssText = `position:absolute;inset:0;background:${c || '#fff'};z-index:57;pointer-events:none`; C.el.appendChild(s); s.animate([{ opacity: .95 }, { opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'both' }).onfinish = () => s.remove(); };
+
+  const vang = (m, x, z) => { const an = new Map(), quet = () => { for (const n of W.npcs) if (!an.has(n) && Math.hypot(n.x - x, n.z - z - 2) < 12) { an.set(n, n.hidden); n.hidden = true; } }; quet(); W.ticks.add(quet); m.clean(() => { W.ticks.delete(quet); an.forEach((c, n) => { n.hidden = c; }); }); };      // người dân đứng gần thì tạm tránh khỏi khung hình
+  // ---------- phim mở đầu
+  async function phim(m) {
+    ve(); const b = C.blocks.plaza, bx = b.x, bz = b.z, [h, s, f] = ten(), l = L(h, s, f), A = mieu.a.root, at = (x, y, z) => A.position.set(x - X, y, z - Z), props = []; let q = null;
+    m.freeze(true); suong.forEach(v => { v.visible = false; }); vang(m, bx + 4, bz + 1);
+    P.x = bx + 1.4; P.z = bz + 3.4; C.pal.x = bx + 3; C.pal.z = bz + 4.4; C.pal.spot = { x: bx + 3, z: bz + 4.4 };
+    m.clean(() => { cho(); lac = 0; tranhG.rotation.z = 0; if (q) q.remove(); props.forEach(r => r.remove()); phu(doc()); });
+    await chieu(m, async k => {
+      at(4.6, 0, 1.6); A.rotation.y = -.6; mieu.dang = 'wave'; P.yaw = 2.3; m.shot({ x: bx + 3.4, z: bz + 1.6, y: 1.7, yaw: .3, dist: 10.5, pitch: .2 }); P.anim = 'cheer'; await k.nap(500); await k.say(l.choi, '🎈'); P.anim = 'idle';
+      P.yaw = 0; mieu.dang = 'run'; A.rotation.y = 2.8; m.shot({ x: bx + X - .4, z: bz + Z + 1, y: 2.2, yaw: .1, dist: 9.5, pitch: .14 }); const noi = k.say(l.tron, '🤫');
+      await k.tween(1100, u => at(4.6 + (X - 4.6) * u, 0, 1.6 + (Z + 1.5 - 1.6) * u)); G.sfx('pop'); await k.tween(650, u => at(X, Y0 * u + Math.sin(u * PI) * .8, Z + 1.5 - 2 * u)); A.rotation.y = 0; mieu.dang = 'wave'; loe('#fff3d6'); G.sfx('star'); await noi; await k.nap(300);
+      // Quái Mây lững lờ bay tới, ngứa mũi
+      q = m.prop(may, bx - 3, 9, bz - 1, { shadow: false }); m.shot({ x: bx + 3.4, z: bz - .6, y: 3.1, yaw: -.1, dist: 12.5, pitch: .1 }); const noi2 = k.say(l.may, '☁️'); await k.qua(q.move(bx + 1.6, 3.2, bz + .2, 1900)); q.g.rotation.y = .9; P.yaw = PI; await noi2;
+      await k.tween(900, u => { const w = 1 + u * .32 + Math.sin(u * 26) * .03; q.g.scale.set(w, w, w); q.g.rotation.x = -u * .35; });
+      G.sfx('pop'); G.BK && G.BK.noise(.7, 1500, .3); loe(); q.g.scale.setScalar(.92); q.g.rotation.x = .3; lac = 1; suong.forEach(v => { v.visible = true; }); mieu.dang = 'idle';
+      for (let i = 0; i < 6; i++) { const c = o3(i), r = m.prop(p => gach(p, i), bx + X + c.x, c.y, bz + Z + .5, { shadow: false }), a = -1.35 + i * .54; props.push(r); m.tween(3200, u => { r.g.rotation.set(u * 5, u * 7, u * 3); }).catch(() => {}); r.move(bx + X + Math.sin(a) * 24, 9 + (i % 3) * 3, bz + Z + 6 + Math.cos(a) * 16, 3200, 3).catch(() => {}); }
+      m.shot({ x: bx + 3.6, z: bz, y: 3.6, yaw: 0, dist: 19, pitch: .16 }); await k.say(l.hat, '☁️'); lac = 0; await k.say(l.vo, '🧩'); props.splice(0).forEach(r => r.remove());
+      m.shot({ x: bx + X, z: bz + Z, y: 2.5, yaw: .05, dist: 7.6, pitch: .06 }); mieu.dang = 'wave'; q.g.visible = false; await k.nap(500); await k.say(l.ket, '👧'); await k.say(l.du, '👧');
+      q.g.visible = true; q.g.rotation.set(0, .5, 0); m.shot({ x: bx + 3, z: bz + 1.4, y: 2.2, yaw: .1, dist: 12, pitch: .16 }); const noi3 = k.say(l.loi, '☁️'); await k.nap(900); q.move(bx - 9, 13, bz - 6, 2600).catch(() => {}); await noi3; P.yaw = .3; P.anim = 'cheer'; await k.say(l.di, '🧩'); P.anim = 'idle';
+    });
+    const o = doc(); if (!o.phim) ghi({ ...o, phim: true }); P.x = bx + 1.4; P.z = bz + 4; P.yaw = 0; sau();
+  }
+  // ---------- đủ sáu mảnh: Miu nhảy ra khỏi tranh, Quái Mây xuống chơi cùng, cả nhóm nhảy mừng
+  async function raNgoai(m, k, l, bx, bz) {
+    const A = mieu.a.root, q = m.prop(p => may(p, 1), bx - 4, 11, bz - 2, { shadow: false }), dat = (x, y, z) => A.position.set(x - X, y, z - Z);
+    m.shot({ x: bx + X - .8, z: bz + .8, y: 2.1, yaw: .1, dist: 11.5, pitch: .16 }); mieu.dang = 'cheer'; G.sfx('star'); await k.tween(900, u => dat(X, Y0 * (1 - u) + Math.sin(u * PI) * 1.6, Z - .5 + 3.3 * u)); G.sfx('pop'); loe('#fff3d6'); C.pal.anim = 'cheer'; await k.say(l.om, '🎉');
+    const noi = k.say(l.ban, '☁️'); await k.qua(q.move(bx + 1.4, 2.7, bz + .3, 2000)); q.g.rotation.y = .5; await noi; for (let i = 0; i < 3; i++) m.tween(2600, u => { q.g.scale.setScalar(1 + Math.abs(Math.sin(u * 9)) * .12); }).catch(() => {}); await k.say(l.may2, '☁️'); await k.nap(700);
+  }
+  // ---------- phim ngắn sau mỗi chương: mảnh tranh bay về khung, sương tan một ô, Miu nói một câu
+  async function gan(m) {
+    ve(); const o = doc(), n = o.n, i = THUTU[n - 1], b = C.blocks.plaza, bx = b.x, bz = b.z, l = L(...ten()), c = o3(i); phu(o); let r = null; m.freeze(true); if (Math.hypot(P.x - bx - X, P.z - bz - Z) > 14) { P.x = bx + X - 1.8; P.z = bz + 3.6; C.pal.x = bx + X + 2; C.pal.z = bz + 3.4; } C.pal.spot = { x: bx + X + 2.2, z: bz + 2.4 };
+    m.clean(() => { cho(); phu(doc()); }); vang(m, bx + 5, bz + 1);
+    await chieu(m, async k => {
+      m.shot({ x: bx + X, z: bz + .4, y: 2.4, yaw: .1, dist: 11.5, pitch: .14 }); await k.walk(bx + X - 1.8, bz + 2.6); P.yaw = 2.8; P.anim = 'cheer'; r = m.prop(p => gach(p, i), P.x, 3.2, P.z, { shadow: false }); G.sfx('star'); m.tween(1500, u => { r.g.rotation.y = u * PI * 2; }).catch(() => {}); await k.say(manh(n), '🧩'); P.anim = 'idle';
+      m.shot({ x: bx + X, z: bz + Z, y: 2.5, yaw: .05, dist: 8, pitch: .06 }); await k.qua(r.move(bx + X + c.x, c.y, bz + Z + .35, 1300, 1.2)); G.sfx('correct'); loe('#fff3d6'); r.remove(); const v = suong[i]; await k.tween(700, u => { v.material.opacity = .8 * (1 - u); }); v.visible = false; vay(true); await k.say(CH[n - 1].mieu, '👧'); P.anim = 'cheer'; if (CH[n]) await k.say(CH[n].goi, '🧩'); else await raNgoai(m, k, l, bx, bz); P.anim = 'idle';
+    });
+    ghi({ ...doc(), cho: false }); cho(); sau();
+  }
+  const sau = () => setTimeout(() => { if (!C.on || C.busy) return; dem(); phu(doc()); C.offers(); const d = C.chinh(), n = d && C.who(d.giver); if (n) C.trailTo(n); }, 60);
+
+  // ---------- nối với khung: xong nhiệm vụ chính thì sang bước sau; hết chương thì có mảnh; vào phố lần đầu thì chiếu phim
+  // phim mở đầu đợi giọng về máy và đợi bé rảnh tay rồi mới chiếu
+  let dangDoi = false; const doi = async () => { if (dangDoi) return; dangDoi = true; const l = L(...ten()); await Promise.all([G.coTieng([l.choi, l.tron, l.may, l.hat, l.vo, l.ket, l.du, l.loi, l.di].filter(Boolean)), new Promise(r => setTimeout(r, 250))]); (function k() { if (!C.on || G.KID !== 'bum' || doc().phim) { dangDoi = false; return; } if (C.busy || C.in || P.car || P.frozen > 0) return setTimeout(k, 400); dangDoi = false; choi(); })(); };
+  const choi = () => { const y = C.toys.tranhthan; if (y && C.on && !C.busy && !C.in && !P.car) C.playToy(y); };
+  document.addEventListener('city:done', e => {
+    if (G.KID !== 'bum') return; const o = doc(), c = CH[o.n]; if (!o.phim || o.cho || !c || e.detail.id !== c.chuoi[o.b]) return;
+    if (o.b + 1 < c.chuoi.length) ghi({ ...o, b: o.b + 1 }); else { ghi({ ...o, n: o.n + 1, b: 0, cho: true }); if (!C.auto) (function doi() { if (!C.on || !doc().cho) return; if (C.busy || C.in || P.car || G.isSpeaking() || G.LS.get('chestPending', false) || P.frozen) return setTimeout(doi, 900); choi(); })(); } sau();
+  });
+  const jobs0 = C.jobs; if (jobs0) C.jobs = () => jobs0().filter(d => !d.chuong || C.auto || (G.KID === 'bum' && doc().phim && (doc().n >= d.chuong || C.chinh() === d)));       // d.chuong: nhiệm vụ chỉ mở khi truyện tới chương đó
+  // bảng tên chương hiện 2,6 giây khi bé nhận nhiệm vụ chính: hình, tên chương, bốn chấm cho bốn phần
+  const the = () => { kieu(); const o = doc(), c = CH[o.n], e = G.el('div', 'TT-c', `<b>${c.icon}</b><span>Chương ${o.n + 1}<br><u>${c.ten}</u></span><p>${c.chuoi.map((_, i) => `<i class="${i < o.b ? 'x' : i === o.b ? 'o' : ''}"></i>`).join('')}</p>`); C.el.appendChild(e); setTimeout(() => e.classList.add('out'), 2600); setTimeout(() => e.remove(), 3200); };
+  const start0 = C.start; C.start = (d, ...a) => { if (!C.auto && G.KID === 'bum' && d && d === C.chinh()) the(); return start0(d, ...a); };
+  C.truyen = { doc, choi, phim: () => { ghi({ ...doc(), phim: false }); choi(); } };
+  C.sys({
+    id: 'tranh',
+    init() { const f = C.onOpen; C.onOpen = () => { const can = G.KID === 'bum' && !doc().phim && !C.quiet && !C.auto && !G.MUTE_PHIM; const q = C.quiet; if (can) C.quiet = true; f(); C.quiet = q; ve(); dem(); if (can) doi(); else if (doc().cho && !C.auto) setTimeout(choi, 1500); }; },
+    open() { if (suong.length) { cho(); phu(doc()); } }, close() {},
+    tick(now) { if (!mieu) return; const gan = !C.in && Math.hypot(C.view.x - tranhG.position.x, C.view.z - tranhG.position.z) < 46; tranhG.visible = gan && G.KID === 'bum'; if (!tranhG.visible) return; const y = C.toys.tranhthan; if (lac) tranhG.position.x = y.x + Math.sin(now * 50) * .06; else tranhG.position.x = y.x; const p = mieu.a.root.position.y; mieu.a.pose(mieu.dang, now); },
+  });
+})();
+
+
 // ===== Hệ thống: thú cưng chạy theo bé trong phố =====
 // Bé đang chọn thú nào trong tủ đồ (look.pet) thì kid3d.js đã vẽ sẵn con đó bên chân bé. Ở đây MƯỢN chính con đó (không vẽ con thứ hai):
 // cho chạy theo sau với dáng riêng, ngồi khi bé đứng yên, lên xe cùng, bấm vào thì nhảy một vòng quanh bé. Vào nhà hoặc đóng phố thì trả lại chỗ cũ.
