@@ -412,12 +412,32 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <script src="js/quest_vetheo.afdd51634d.js" onerror="hong()"></script>
 <script src="js/quest_xoayhinh.ec0c8c413b.js" onerror="hong()"></script>
 <script src="js/man.65de3ea26f.js" onerror="hong()"></script>
-<script>window.BAN='e6ee71dd34';if(window.__ready&&!window.thieu)try{delete sessionStorage.hong}catch(e){}
-if('serviceWorker' in navigator)addEventListener('load',()=>{const w=navigator.serviceWorker,sp=document.getElementById('splash');let reg,ban=0;
+<style>#capnhat{position:absolute;right:20px;top:118px;width:118px;z-index:6;border:0;background:none;padding:0;font:800 19px/1.15 "Baloo 2",sans-serif;color:#2b2140;text-align:center}
+#capnhat i{display:block;width:72px;height:72px;margin:0 auto 4px;border-radius:50%;background:#fffaf0;box-shadow:0 6px 0 rgba(43,33,64,.35);font:normal 38px/72px sans-serif}
+#capnhat span{display:block;background:rgba(255,250,240,.92);border-radius:14px;padding:3px 0}#capnhat.quay i{animation:cn-q 1s linear infinite}@keyframes cn-q{to{transform:rotate(360deg)}}
+#cnbao{position:absolute;right:150px;top:126px;max-width:430px;z-index:7;background:#fffaf0;border:5px solid #2b2140;border-radius:24px;padding:8px 20px;font:700 26px/1.3 "Baloo 2",sans-serif;color:#2b2140;display:none}</style>
+<script>window.BAN='12f17e0283';window.SOBAN='2.19';if(window.__ready&&!window.thieu)try{delete sessionStorage.hong}catch(e){}
+if('serviceWorker' in navigator)addEventListener('load',()=>{const w=navigator.serviceWorker,sp=document.getElementById('splash');let reg,ban=0,hoi=0;
 const on=i=>document.getElementById(i).classList.contains('on'),ranh=()=>!document.hidden&&on('splash')&&!sp.classList.contains('wait')&&!on('parent')&&!document.querySelector('#rml.on')&&document.getElementById('gate').style.display!=='flex';
-const xem=async()=>{if(ban||!reg||!ranh())return;ban=1;try{if(reg.waiting)for(const x of[reg.waiting,reg.active])x&&x.postMessage('doi');
+const xem=async()=>{if(reg&&!document.hidden&&Date.now()-hoi>60000){hoi=Date.now();reg.update().catch(()=>{})}if(ban||!reg||!ranh())return;ban=1;try{if(reg.waiting)for(const x of[reg.waiting,reg.active])x&&x.postMessage('doi');
 if(w.controller){const r=await fetch('index.html'),t=r.ok?await r.text():'';if(/window\.BAN='[0-9a-f]{10}'/.test(t)&&!t.includes("window.BAN='"+BAN+"'")&&ranh())location.reload()}}catch(e){}ban=0};
-w.register('sw.js').then(r=>{reg=r;return r.update()}).catch(()=>{});
-w.addEventListener('controllerchange',xem);document.addEventListener('visibilitychange',xem);new MutationObserver(xem).observe(sp,{attributeFilter:['class']});setInterval(xem,10000)});</script>
+w.register('sw.js').then(r=>{reg=r;hoi=Date.now();return r.update()}).catch(()=>{});
+w.addEventListener('controllerchange',xem);document.addEventListener('visibilitychange',xem);new MutationObserver(xem).observe(sp,{attributeFilter:['class']});setInterval(xem,10000)});
+addEventListener('load',()=>{const sp=document.getElementById('splash'),w=navigator.serviceWorker,nap=t=>new Promise(r=>setTimeout(r,t));
+sp.insertAdjacentHTML('beforeend','<button id="capnhat" aria-label="Cập nhật game"><i>🔄</i><span>Cập nhật<br>bản '+SOBAN+'</span></button><div id="cnbao" role="status"></div>');
+const nut=document.getElementById('capnhat'),o=document.getElementById('cnbao');let hen,ban=0;
+const bao=(t,ms)=>{clearTimeout(hen);o.textContent=t;o.style.display='block';if(ms)hen=setTimeout(()=>o.style.display='none',ms)};
+const cua=async(u,m)=>{const r=await fetch(u,m);if(!r.ok)throw 0;return await r.text()},ma=t=>(/bum-([0-9a-f]{10})/.exec(t)||/window\.BAN='([0-9a-f]{10})'/.exec(t)||[])[1];
+const ranh=()=>sp.classList.contains('on')&&!sp.classList.contains('wait')&&!document.getElementById('parent').classList.contains('on');
+try{if(sessionStorage.capnhat){if(sessionStorage.capnhat!==BAN)bao('Đã lên bản mới: '+SOBAN+' ✓',8000);delete sessionStorage.capnhat}}catch(e){}
+const nap_lai=()=>{if(ranh())location.reload()};
+nut.onclick=async()=>{if(ban)return;ban=1;nut.classList.add('quay');bao('Đang tìm bản mới…');try{
+let moi;try{moi=ma(await Promise.race([cua('sw.js?'+Date.now(),{cache:'no-store'}),nap(15000).then(()=>{throw 0})]))}catch(e){bao('Không có mạng. Bật wifi rồi bấm lại nhé.',8000);return}
+if(!moi)throw 0;if(moi===BAN){await nap(400);bao('Đây đã là bản mới nhất: '+SOBAN+' ✓',8000);return}
+bao('Có bản mới. Đang tải, đợi một chút…');try{sessionStorage.capnhat=BAN}catch(e){}const reg=w&&await w.getRegistration();
+if(!reg||!w.controller){await fetch(location.href,{cache:'reload'});nap_lai();return}
+reg.update().catch(()=>{});for(let i=0;i<120;i++){await nap(500);if(!ranh())return;for(const x of reg.waiting?[reg.waiting,reg.active]:[])x&&x.postMessage('doi');
+if(ma((await cua('index.html').catch(()=>'')).replace(/bum-[0-9a-f]{10}/g,''))===moi){nap_lai();return}if(i%20===19)reg.update().catch(()=>{})}
+throw 0}catch(e){bao('Chưa tải xong. Đợi một phút rồi bấm lại nhé.',8000)}finally{ban=0;nut.classList.remove('quay')}}});</script>
 </body>
 </html>
