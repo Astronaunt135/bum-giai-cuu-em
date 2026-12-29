@@ -335,7 +335,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="gate"><div class="gtxt">Ba mẹ giữ nút 2 giây</div><div class="hold" id="holdBtn">🔒<i></i></div><div class="gx">(chạm ra ngoài để đóng)</div></div>
 
 <script type="module">try{const T=await import("./three.module.3e690ac7d1.js");const c=document.createElement("canvas");if(c.getContext("webgl2")||c.getContext("webgl"))window.THREE=T;}catch(e){}</script>
-<script src="js/core.453abf6c12.js" onerror="hong()"></script>
+<script src="js/core.0ebe67d56c.js" onerror="hong()"></script>
 <script src="js/art_bg.0d4fe8ba21.js" onerror="hong()"></script>
 <script src="js/man.74d9f33806.js" onerror="hong()"></script>
 <script src="js/kid3d.6a4cfc1b59.js" onerror="hong()"></script>
@@ -351,7 +351,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <script src="js/bean_story.6068f3cc49.js" onerror="hong()"></script>
 <script src="js/battle.aaf8b77954.js" onerror="hong()"></script>
 <script src="js/finale.84525054b9.js" onerror="hong()"></script>
-<script src="js/review_0art.791f5b5245.js" onerror="hong()"></script>
+<script src="js/review_0art.c7365909d3.js" onerror="hong()"></script>
 <script src="js/quest_9gach_xuong.410b62a1e9.js" onerror="hong()"></script>
 <script>// ===== Nút "Nghe lại" cho các bài chưa có nút riêng: đọc lại câu hỏi đang hỏi, vì bé hay quên đề =====
 // Nghe mọi G.say trong bài, giữ câu cuối trước khi bé trả lời. Sai rồi hỏi lại thì vẫn đọc đúng câu hỏi gốc.
@@ -497,7 +497,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #capnhat i{display:block;width:72px;height:72px;margin:0 auto 4px;border-radius:50%;background:#fffaf0;box-shadow:0 6px 0 rgba(43,33,64,.35);font:normal 38px/72px sans-serif}
 #capnhat span{display:block;background:rgba(255,250,240,.92);border-radius:14px;padding:3px 0}#capnhat.quay i{animation:cn-q 1s linear infinite}@keyframes cn-q{to{transform:rotate(360deg)}}
 #cnbao{position:absolute;right:150px;top:126px;max-width:430px;z-index:7;background:#fffaf0;border:5px solid #2b2140;border-radius:24px;padding:8px 20px;font:700 26px/1.3 "Baloo 2",sans-serif;color:#2b2140;display:none}</style>
-<script>window.BAN='9b32238927';window.SOBAN='3.2';if(window.__ready&&!window.thieu)try{delete sessionStorage.hong}catch(e){}
+<script>window.BAN='4a8b0346a1';window.SOBAN='3.3';if(window.__ready&&!window.thieu)try{delete sessionStorage.hong}catch(e){}
 if('serviceWorker' in navigator)addEventListener('load',()=>{const w=navigator.serviceWorker,sp=document.getElementById('splash');let reg,ban=0,hoi=0;
 const on=i=>document.getElementById(i).classList.contains('on'),ranh=()=>!document.hidden&&on('splash')&&!sp.classList.contains('wait')&&!on('parent')&&!document.querySelector('#rml.on')&&document.getElementById('gate').style.display!=='flex';
 const xem=async()=>{if(reg&&!document.hidden&&Date.now()-hoi>60000){hoi=Date.now();reg.update().catch(()=>{})}if(ban||!reg||!ranh())return;ban=1;try{if(reg.waiting)for(const x of[reg.waiting,reg.active])x&&x.postMessage('doi');

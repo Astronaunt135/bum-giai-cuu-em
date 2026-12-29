@@ -435,7 +435,7 @@
 
 
 // ===== Sức học theo môn (G.skill) — chỉ tính toán trên sổ học G.learn, không đụng DOM. Dùng chung cho báo cáo tuần và nhiệm vụ phụ =====
-// Mạnh yếu chỉ tính trên câu bài thường (src 'lesson'): câu ôn vốn là câu khó, tính chung thì môn được ôn nhiều sẽ bị báo yếu oan.
+// Mạnh yếu chỉ tính trên câu bài thường (src 'lesson', và việc trong thành phố mức 1, 2): câu ôn vốn là câu khó, tính chung thì môn được ôn nhiều sẽ bị báo yếu oan.
 // Ngày luôn là chuỗi 'YYYY-MM-DD' như trong G.learn. Tuần bắt đầu từ thứ Hai.
 (function () {
   const G = window.G, L = G.learn;
@@ -446,6 +446,8 @@
   const areas = () => ORDER.filter(id => (G.KID === 'bum' && CORE.includes(id)) || inLessons(id) || inQuests(id)).map(id => ({ id, ...L.SUBJECTS[id] }));
   // môn chỉ có nhiệm vụ phụ (Robot, Vẽ) thì đành tính trên nhiệm vụ, không thì mãi "chưa đủ dữ liệu"
   const srcOf = id => (CORE.includes(id) || inLessons(id) ? ['lesson'] : ['lesson', 'quest', 'adv']);
+  // việc trong thành phố (mã 'c_…') là bài thường của bản 3.x: mức 1, 2 tính như bài học; mức 3 ('adv') là nâng cao nên không tính
+  const fromCity = r => r.src === 'quest' && r.lesson.startsWith('c_'), counts = (use, r) => use.includes(r.src) || fromCity(r);
   const CFG = {
     days: 28, last: 60,                                   // xét tối đa 60 câu gần nhất trong 28 ngày
     minN: 8, minDays: 2,                                  // ít hơn thì chưa kết luận
@@ -489,7 +491,7 @@
   // evs: các câu của một môn, theo thứ tự thời gian
   function levelOf(a, evs, day) {
     // mỗi câu chỉ tính lần đầu trong ngày: thua rồi chơi lại thì bé đã được giảng, tính tiếp sẽ thành giỏi oan
-    const use = srcOf(a.id), seen = new Set(), normal = evs.filter(e => { const k = e.day + e.id; if (!use.includes(e.src) || seen.has(k)) return false; seen.add(k); return true; }), at = (d, prev) => { const w = windowOf(normal, d), base = w.slice(-CFG.last), days = nDays(w); return { base, days, status: judge(base, days, prev) }; };
+    const use = srcOf(a.id), seen = new Set(), normal = evs.filter(e => { const k = e.day + e.id; if (!counts(use, e) || seen.has(k)) return false; seen.add(k); return true; }), at = (d, prev) => { const w = windowOf(normal, d), base = w.slice(-CFG.last), days = nDays(w); return { base, days, status: judge(base, days, prev) }; };
     let status = 'new';
     for (let k = -CFG.back; k < 0; k++) status = at(add(weekStart(day, k), 6), status).status;
     const now = at(day, status), base = now.base, c = count(base); status = now.status;
@@ -516,7 +518,7 @@
   function week(start) {
     const today = L.today(), end = add(start, 6), day = end < today ? end : today;
     const rows = L.daily({ to: day }), inWeek = rows.filter(r => r.day >= start);
-    const span = (id, a, b) => sum(rows.filter(r => r.sub === id && srcOf(id).includes(r.src) && r.day >= a && r.day <= b));
+    const span = (id, a, b) => sum(rows.filter(r => r.sub === id && counts(srcOf(id), r) && r.day >= a && r.day <= b));
     const areas = all({ day }).map(a => {
       const hist = [-5, -4, -3, -2, -1, 0].map(k => { const s = weekStart(start, k); return { start: s, ...span(a.id, s, add(s, 6)) }; });
       return { ...a, hist, trend: trend(sum(hist.slice(4)), sum(hist.slice(2, 4))) };

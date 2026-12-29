@@ -400,7 +400,7 @@
       c.rec = [Date.now(), d, c.id, c.skill, ok ? 1 : 0, ok ? 0 : 1, SRC.indexOf(c.src)];
       if (c.label) c.rec.push(c.label);
       // tổng theo ngày: câu bài thường chỉ tính lần đầu trong ngày (thua rồi chơi lại thì bé vừa được giảng, tính nữa sẽ thành giỏi oan)
-      let again = false; if (c.src === 'lesson') for (let i = ev.length - 1; i >= 0 && ev[i][1] === d && !again; i--) again = ev[i][2] === c.id && ev[i][6] === 0;
+      let again = false; const nor = c.src === 'lesson' || (c.src === 'quest' && c.id.startsWith('c_')); if (nor) for (let i = ev.length - 1; i >= 0 && ev[i][1] === d && !again; i--) again = ev[i][2] === c.id && ev[i][6] === c.rec[6];
       ev.push(c.rec); if (ev.length > MAX_EV) ev = ev.slice(-MAX_EV);
       if (!again) { const t = (days[d] = days[d] || {}), n = (t[dk] = t[dk] || [0, 0]); n[0]++; if (ok) n[1]++; }
       schedule(c.id, ok, d);
