@@ -433,6 +433,115 @@
 })();
 
 
+// ===== Sao lưu tiến độ ra file và khôi phục (góc ba mẹ) =====
+// Tiến độ chỉ nằm trong localStorage: xoá dữ liệu trang là mất, nên file phải nằm ngoài trang (thư mục Tải xuống).
+// File là chữ JSON { app, v, at, ban, data: { khoá: chuỗi } }, đuôi .txt để Android mở và gửi được. Lấy mọi khoá bum_*, bean_*, nên khoá mới của game tự có trong file.
+// KHÔNG lấy: ảnh mặt bé, ảnh chụp trong phố nếu bé đang dùng ảnh mặt, giờ chơi hôm nay, mã nối email (bb_mail).
+// Khôi phục: ghi tạm vào sessionStorage 'bb_nap' rồi nạp lại trang; core.js đổ vào localStorage trước khi game đọc, để không phần nào kịp ghi đè.
+(function () {
+  const G = window.G, APP = 'duong-pho-vui-ve', TRUOC = 'bb_truoc', LUU = 'bb_luu', MAX = 6e6, $ = s => document.querySelector(s);
+  const KHOA = /^(bum|bean)_[a-z0-9_]{1,60}$/i, BO = /^(bum|bean)_(playtime|trial_\w+)$/;
+  const doc = (d, k) => { try { return JSON.parse(d[k]); } catch (e) { return null; } };
+  const ngay = t => { const d = new Date(t), p = x => String(x).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())} ngày ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
+  const tenFile = () => { const d = new Date(), p = x => String(x).padStart(2, '0'); return `tien-do-bum-bean-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.txt`; };
+
+  // anh: giữ cả ảnh (chỉ dùng cho bản "trước khi khôi phục", không ra khỏi máy)
+  function gom(anh) {
+    const o = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (KHOA.test(k) && !BO.test(k)) o[k] = localStorage.getItem(k); }
+    if (!anh) {
+      let mat = false;
+      for (const k of ['bum_state', 'bean_state']) { const s = doc(o, k); if (!s) continue; for (const l of [s.look, s.sibLook]) if (l && l.faceImg) { mat = true; l.faceImg = null; } o[k] = JSON.stringify(s); }
+      if (mat) for (const k of ['bum_city_nhiepanh', 'bean_city_nhiepanh']) delete o[k];
+    }
+    return o;
+  }
+  const goi = () => JSON.stringify({ app: APP, v: 1, at: Date.now(), ban: window.SOBAN || '', data: gom() });
+
+  // chữ trong file -> gói đã kiểm, hoặc ném câu báo cho ba mẹ
+  function mo(t) {
+    let f; try { f = JSON.parse(t); } catch (e) { throw 'File này không đọc được, có thể bị hỏng hoặc chọn nhầm file.'; }
+    if (!f || f.app !== APP || !f.data || typeof f.data !== 'object') throw 'Đây không phải file sao lưu của game.';
+    if (f.v !== 1) throw 'File này của bản game mới hơn. Bấm 🔄 Cập nhật rồi thử lại.';
+    const data = {};
+    for (const [k, v] of Object.entries(f.data)) { if (!KHOA.test(k) || BO.test(k)) continue; if (typeof v !== 'string') throw 'File sao lưu bị hỏng.'; try { JSON.parse(v); } catch (e) { throw 'File sao lưu bị hỏng.'; } data[k] = v; }
+    const co = ['bum', 'bean'].filter(b => { const s = doc(data, b + '_state'); return s && typeof s === 'object' && !Array.isArray(s); });
+    if (!co.length) throw 'File này không có tiến độ của bé nào.';
+    return { at: +f.at || 0, data, co };
+  }
+  const tom = (d, b) => {
+    const s = doc(d, b + '_state') || {}, c = doc(d, b + '_city') || {}, t = b === 'bum' ? doc(d, 'bum_city_tranh') : doc(d, 'bean_city_mina');
+    const n = (Array.isArray(s.keys) ? s.keys.length : 0), m = c.last && typeof c.last === 'object' ? Object.keys(c.last).length : 0;
+    return `⭐ ${+s.stars || 0} sao, ${n} bài, ${m} nhiệm vụ trong phố` + (t ? (b === 'bum' ? `, 🧩 ${+t.n || 0} mảnh tranh` : `, ${Array.isArray(t.co) ? t.co.length : 0} hình dán`) : '');
+  };
+
+  // ---------- lưu: G.luuFile đổi được (bản chơi thử trên artifact có cách tải file riêng)
+  G.luuFile = async (ten, chu) => {
+    const a = document.createElement('a'), u = URL.createObjectURL(new Blob([chu], { type: 'text/plain' }));
+    a.href = u; a.download = ten; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60e3);
+  };
+  const file = () => new File([goi()], tenFile(), { type: 'text/plain' });
+  const guiDuoc = () => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(['a'], 'a.txt', { type: 'text/plain' })] }); } catch (e) { return false; } };
+  const daLuu = () => { try { localStorage.setItem(LUU, Date.now()); } catch (e) {} };
+
+  // ---------- khôi phục
+  function nap(data, be) {
+    try { localStorage.setItem(TRUOC, JSON.stringify({ at: Date.now(), be, data: gom(true) })); } catch (e) { try { localStorage.removeItem(TRUOC); } catch (x) {} throw 'Máy hết chỗ trống nên chưa khôi phục. Tiến độ trong máy vẫn như cũ.'; }
+    chuyen({ data, be });
+  }
+  function chuyen(o) {
+    try { sessionStorage.setItem('bb_nap', JSON.stringify(o)); } catch (e) { throw 'Máy hết chỗ trống nên chưa khôi phục. Tiến độ trong máy vẫn như cũ.'; }
+    location.reload();
+  }
+  const truoc = () => { try { const o = JSON.parse(localStorage.getItem(TRUOC)); return o && o.data && Date.now() - o.at < 14 * 864e5 ? o : null; } catch (e) { return null; } };
+
+  // ---------- giao diện
+  let o, cho = null;                                            // cho: gói vừa mở, đợi ba mẹ đồng ý
+  const nut = (id, chu, k) => { const b = document.createElement('button'); b.dataset.sl = id; b.textContent = chu; if (k) b.className = k; return b; };
+  const dong = (chu, dam) => { const p = document.createElement('p'); p.textContent = chu; if (dam) p.style.fontWeight = 800; return p; };
+  function ve(bao) {
+    const nay = gom(), kq = o.querySelector('.slb'), hang = o.querySelector('.row'); kq.textContent = ''; hang.textContent = '';
+    if (cho) {
+      kq.append(dong(`File lưu lúc ${ngay(cho.at)}. Khôi phục sẽ thay tiến độ đang có trong máy.`, true));
+      for (const b of cho.co) kq.append(dong(`${G.kidName(b)} trong máy: ${tom(nay, b)}`), dong(`${G.kidName(b)} trong file: ${tom(cho.data, b)}`));
+      if (cho.co.length > 1) hang.append(nut('ca', 'Khôi phục cả hai bé', 'di'));
+      for (const b of cho.co) hang.append(nut(b, `Chỉ ${G.kidName(b)}`, cho.co.length > 1 ? '' : 'di'));
+      hang.append(nut('thoi', 'Thôi'));
+    } else {
+      let l = 0; try { l = +localStorage.getItem(LUU) || 0; } catch (e) {}
+      kq.append(dong(bao || (l ? `Lần lưu gần nhất: ${ngay(l)}.` : 'Chưa lưu lần nào. Nên lưu mỗi tuần một lần.'), !!bao));
+      hang.append(nut('luu', '💾 Lưu ra file')); if (guiDuoc()) hang.append(nut('gui', '📤 Gửi file đi')); hang.append(nut('mo', '📂 Khôi phục từ file'));
+      if (truoc()) hang.append(nut('lui', '↩️ Bỏ lần khôi phục vừa rồi'));
+    }
+  }
+  async function bam(id) {
+    G.sfx('tap');
+    if (id === 'luu') { try { await G.luuFile(tenFile(), goi()); daLuu(); ve('Đã lưu. File nằm trong thư mục Tải xuống (Download) của máy.'); } catch (e) { ve('Chưa lưu được file.'); } }
+    else if (id === 'gui') { try { await navigator.share({ files: [file()] }); daLuu(); ve('Đã gửi file.'); } catch (e) { ve(e && e.name === 'AbortError' ? '' : 'Chưa gửi được. Dùng nút Lưu ra file nhé.'); } }
+    else if (id === 'mo') { const i = o.querySelector('input'); i.value = ''; i.click(); }
+    else if (id === 'thoi') { cho = null; ve(); }
+    else if (id === 'lui') { const t = truoc(); if (t) try { localStorage.removeItem(TRUOC); chuyen({ data: t.data, be: t.be, anh: true }); } catch (e) { ve(e); } }
+    else if (cho) { const c = cho; cho = null; try { nap(c.data, id === 'ca' ? c.co : [id]); } catch (e) { ve(e); } }
+  }
+  function init() {
+    const st = document.createElement('style'); st.textContent = '#saoluu p{margin:4px 0;font-size:21px}#parent #saoluu .di{background:#7ed957}#slbao{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:8;background:#fffaf0;border:5px solid #2b2140;border-radius:24px;padding:10px 26px;font-size:28px;font-weight:800;color:#2b2140}'; document.head.appendChild(st);
+    o = $('#saoluu'); if (!o) return;
+    o.innerHTML = '<label>Sao lưu tiến độ của hai bé (sao, đồ, bài học, truyện)</label><div class="slb" role="status"></div><div class="row" style="justify-content:flex-start;margin-top:8px"></div><input type="file" accept=".txt,.json,text/plain,application/json" hidden>';
+    o.addEventListener('click', e => { const b = e.target.closest('[data-sl]'); if (b) bam(b.dataset.sl); });
+    o.querySelector('input').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { if (f.size > MAX) throw 'File này quá lớn, không phải file sao lưu của game.'; cho = mo(await f.text()); ve(); } catch (x) { cho = null; ve(typeof x === 'string' ? x : 'Không mở được file này.'); }
+      o.scrollIntoView({ block: 'center' });
+    });
+    new MutationObserver(() => { if ($('#parent').classList.contains('on')) { if (!o.dataset.mo) { o.dataset.mo = 1; cho = null; ve(); } } else delete o.dataset.mo; }).observe($('#parent'), { attributeFilter: ['class'] });
+    let kq = ''; try { kq = sessionStorage.getItem('bb_nap_kq'); sessionStorage.removeItem('bb_nap_kq'); } catch (e) {}
+    if (kq) { const b = document.createElement('div'); b.id = 'slbao'; b.setAttribute('role', 'status'); b.textContent = kq === 'xong' ? 'Đã khôi phục tiến độ ✓' : 'Chưa khôi phục được. Tiến độ trong máy vẫn như cũ.'; $('#splash').appendChild(b); setTimeout(() => b.remove(), 7000); }
+  }
+  G.saoluu = { goi, mo, gom };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+
 // ===== Thành phố 3D nhập vai (G.CITY): khung đăng ký và cọ vẽ hình khối =====
 // Mỗi khu, nhân vật, xe, nhiệm vụ nằm ở file riêng city_b_*, city_n_*, city_v_*, city_m_*. Luật và cách viết: SPEC_CITY.md.
 (function () {

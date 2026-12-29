@@ -6,6 +6,20 @@
   // Bum giữ tiền tố cũ 'bum_' nên dữ liệu có từ trước vẫn là của Bum; Bean dùng 'bean_'.
   const PRE = { bum: 'bum_', bean: 'bean_' };
   G.KIDS = ['bum', 'bean'];
+  // khôi phục từ file sao lưu (backup.js): đổ vào localStorage trước khi có phần nào đọc. Thay trọn ngăn của bé được chọn; lỗi giữa chừng thì trả lại như cũ.
+  (() => {
+    let g; try { g = JSON.parse(sessionStorage.getItem('bb_nap')); sessionStorage.removeItem('bb_nap'); } catch (e) {} if (!g || !g.data) return;
+    const cua = k => (g.be || []).some(b => PRE[b] && k.startsWith(PRE[b])), old = {}, giu = /_(playtime|city_nhiepanh)$/; let kq = 'xong';
+    for (const k of Object.keys(localStorage)) if (cua(k)) old[k] = localStorage.getItem(k);
+    const dat = o => { for (const k of Object.keys(localStorage)) if (cua(k)) localStorage.removeItem(k); for (const k in o) if (cua(k)) localStorage.setItem(k, o[k]); };
+    try {
+      const moi = Object.assign({}, g.data);
+      for (const k in old) if (giu.test(k) && !(k in moi)) moi[k] = old[k];                       // file không có hai phần này thì giữ của máy
+      if (!g.anh && old.bum_state && moi.bum_state) { const f = (JSON.parse(old.bum_state).look || {}).faceImg, s = JSON.parse(moi.bum_state); if (f) { s.look = Object.assign({}, s.look, { faceImg: f }); moi.bum_state = JSON.stringify(s); } }
+      dat(moi);
+    } catch (e) { kq = 'loi'; try { dat(old); } catch (x) {} }
+    try { sessionStorage.setItem('bb_nap_kq', kq); } catch (e) {}
+  })();
   const asked = new URLSearchParams(location.search).get('kid');              // ?kid=bean: chỉ để test
   G.KID = PRE[asked] ? asked : 'bum';
   G.kidKey = k => PRE[G.KID] + k;
